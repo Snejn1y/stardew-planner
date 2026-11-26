@@ -5,7 +5,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import { outdatedDataCaches, shouldCheckForUpdate } from './update';
 
-const GAME_DATA = '/game-data/';
+const GAME_DATA = `${import.meta.env.BASE_URL}game-data/`;
 const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 
 let applyUpdate: ((reload?: boolean) => Promise<void>) | null = null;

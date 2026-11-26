@@ -15,6 +15,8 @@ function gameDataVersion(): string {
 const DATA_VERSION = gameDataVersion();
 
 export default defineConfig({
+  // Sub-path deploys (GitHub Pages project site) set BASE_PATH=/<repo>/; dev, tests and e2e use '/'.
+  base: process.env.BASE_PATH ?? '/',
   define: { __GAME_DATA_VERSION__: JSON.stringify(DATA_VERSION) },
   plugins: [
     react(),

@@ -1,41 +1,36 @@
 # Розгортання та встановлення на iPad
 
-## 1. Приватний репозиторій на GitHub
+## 1. Публічний репозиторій на GitHub
 
-1. Відкрийте https://github.com/new, назва наприклад `stardew-farm-planner`, оберіть **Private**, без README/.gitignore/ліцензії. Натисніть **Create repository**.
+1. Відкрийте https://github.com/new, назва наприклад `stardew-farm-planner`, оберіть **Public** (GitHub Pages безкоштовно працює для публічних репозиторіїв), без README/.gitignore/ліцензії.
 2. У папці проєкту:
 
    ```bash
    git remote add origin https://github.com/<ваш-логін>/stardew-farm-planner.git
-   git push -u origin feat/stage1
+   git push -u origin main
    ```
 
-   (Якщо хочете деплоїти з `main`, спершу злийте гілку в `main` і запуште `main`.)
+## 2. GitHub Pages
 
-## 2. Cloudflare Pages
+1. У репозиторії: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Деплой робить `.github/workflows/pages.yml`: при кожному push у `main` (або вручну: **Actions → Deploy to GitHub Pages → Run workflow**) він ставить залежності, запускає `npm test`, збирає застосунок з `BASE_PATH=/<назва-репозиторію>/` і публікує `dist`. Перший деплой відбудеться після першого push у `main`.
+3. Сайт буде на `https://<ваш-логін>.github.io/<назва-репозиторію>/` (HTTPS, потрібний для service worker).
+4. Застосунок працює з підшляху: базовий шлях береться зі змінної `BASE_PATH` (локально це `/`). Перевірити збірку під підшляхом: `BASE_PATH=/sfp-test/ npm run build && BASE_PATH=/sfp-test/ node tools/check-subpath.mjs`.
+5. Обмеження: GitHub Pages не підтримує `_headers`, тому `public/_headers` там не діє (файл залишено для Cloudflare). Сторінки віддаються з `Cache-Control: max-age=600`, тож нова версія може з'явитися з затримкою до ~10 хвилин; банер оновлення працює як звичайно.
 
-1. https://dash.cloudflare.com → **Workers & Pages** → **Create** → вкладка **Pages** → **Connect to Git**.
-2. Авторизуйте GitHub і виберіть репозиторій (доступ можна обмежити лише ним).
-3. Налаштування збірки:
-   - **Production branch**: `main` (або `feat/stage1`, якщо ще не злили);
-   - **Framework preset**: None (або Vite);
-   - **Build command**: `npm run build`;
-   - **Build output directory**: `dist`;
-   - **Environment variables**: `NODE_VERSION` = `22`.
-4. **Save and Deploy**. Після збірки застосунок буде на `https://<проєкт>.pages.dev` (HTTPS, потрібний для service worker).
-5. Кожен push у вибрану гілку перезбирає сайт автоматично.
+**Альтернатива: Cloudflare Pages.** Підключіть репозиторій у Workers & Pages, build command `npm run build`, output `dist`, змінна `NODE_VERSION=22`, `BASE_PATH` не задавайте (корінь `/`). Там `public/_headers` працює.
 
 ## Оновлення застосунку
 
 - Нова версія завантажується у фоні. Коли вона готова, у застосунку з'являється банер **«Доступна нова версія» → «Оновити»**. Кнопка неактивна, поки ви малюєте мазок; після натискання застосунок перезавантажиться.
 - Перевірка оновлень відбувається при запуску та при поверненні до застосунку (не частіше разу на годину). iPad не закриває застосунок, а призупиняє його, тому, якщо банер не з'явився: змахніть застосунок угору в перемикачі програм і відкрийте знову (інколи потрібно два запуски).
 - Дані гри (`game-data`) кешуються за хешем вмісту `catalog.json` і `farms/*.json`: зміна даних (наприклад, після `npm run extract`) автоматично створює новий кеш, старі кеші видаляються. Окремо нічого чистити не потрібно.
-- Файли `/sw.js` та `/manifest.webmanifest` віддаються з `Cache-Control: no-cache` (файл `public/_headers`), щоб оновлення не застрягали в кеші.
+- На Cloudflare файли `sw.js` та `manifest.webmanifest` віддаються з `Cache-Control: no-cache` (файл `public/_headers`); на GitHub Pages цього немає (див. вище), браузер у будь-якому разі перевіряє `sw.js` оновленням service worker.
 - **Увага:** очищення даних сайтів Safari (Налаштування → Safari → Дані сайтів) видаляє офлайн-кеш **і збережені плани**. Спершу експортуйте плани у файл.
 
 ## 3. Встановлення на iPad
 
-1. Відкрийте адресу `https://<проєкт>.pages.dev` у **Safari** (саме Safari, не Chrome).
+1. Відкрийте адресу `https://<ваш-логін>.github.io/<назва-репозиторію>/` у **Safari** (саме Safari, не Chrome).
 2. Натисніть **Поділитися** → **На початковий екран** → **Додати**.
 3. Запустіть застосунок з іконки. Один раз відкрийте ферму онлайн: після цього вона (і всі пори року цієї ферми) працює без мережі. Інші ферми кешуються при першому відкритті.
 
@@ -43,4 +38,4 @@
 
 1. Комп'ютер та iPad в одній Wi-Fi мережі.
 2. `npm run dev -- --host`, у виводі знайдіть адресу `http://192.168.x.x:5173`, відкрийте її в Safari на iPad (за потреби дозвольте вхідні з'єднання у брандмауері Windows).
-3. Обмеження: це **HTTP**, тому service worker (офлайн) і буфер обміну (копіювання посилання) не працюють, а у dev-режимі service worker вимкнено взагалі. Це лише для швидкої перевірки дотику та Pencil. Офлайн та встановлення перевіряйте на `pages.dev`, або локально через `npm run build && npm run preview -- --host` (теж HTTP, тож для офлайну потрібен HTTPS-тунель).
+3. Обмеження: це **HTTP**, тому service worker (офлайн) і буфер обміну (копіювання посилання) не працюють, а у dev-режимі service worker вимкнено взагалі. Це лише для швидкої перевірки дотику та Pencil. Офлайн та встановлення перевіряйте на розгорнутому сайті, або локально через `npm run build && npm run preview -- --host` (теж HTTP, тож для офлайну потрібен HTTPS-тунель).
