@@ -45,3 +45,25 @@ describe('re-render granularity', () => {
     act(() => root.unmount());
   });
 });
+
+describe('toolbar delete button', () => {
+  it('is hidden for a selected Farmhouse (movable only) and shown for a deletable item', () => {
+    let seq = 0;
+    const store = createStore({ map, catalog, uid: () => `d${seq++}` });
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    act(() => root.render(<StoreContext.Provider value={store}><Toolbar onOpenCatalog={() => {}} /></StoreContext.Provider>));
+    const hasDelete = () => [...el.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === 'Видалити');
+
+    const farmhouse = store.getState().plan.placements.find((p) => p.itemId === '(BLD)Farmhouse')!;
+    act(() => { store.setMode('select'); store.setSelection(farmhouse.uid); });
+    expect(hasDelete()).toBe(false);
+
+    act(() => { store.selectItem('hoedirt'); store.setMode('rect'); store.beginStroke(); store.applyStroke([{ tx: area.x, ty: area.y }]); store.endStroke(); store.setMode('select'); });
+    const tile = store.getState().plan.placements.find((p) => p.itemId === 'hoedirt')!;
+    act(() => store.setSelection(tile.uid));
+    expect(hasDelete()).toBe(true);
+    act(() => root.unmount());
+  });
+});

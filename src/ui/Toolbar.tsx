@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { CatalogItem } from '../stardew/data/types';
 import { EraseIcon, GridIcon, RectIcon, SelectIcon, TrashIcon } from './icons';
 import { ItemButton } from './ItemButton';
+import { isMovableOnly } from '../stardew/rules/world';
 import { usePlanner, useStore, type AppState } from './store';
 import { T } from './text';
 
@@ -17,6 +18,9 @@ export function Toolbar({ onOpenCatalog }: { onOpenCatalog(): void }) {
   const byId = (id: string): CatalogItem | undefined => s.item(id);
   const favItems = favourites.map(byId).filter((i): i is CatalogItem => !!i);
   const recentItems = recents.filter((id) => !favourites.includes(id)).map(byId).filter((i): i is CatalogItem => !!i);
+  // Farmhouse/Greenhouse can be moved but not deleted: no delete button for them.
+  const selected = selection ? s.selectedPlacement() : undefined;
+  const deletable = !!selected && !isMovableOnly(s.item(selected.itemId));
   const placing = mode === 'paint' || mode === 'rect';
   const toolBtn = (label: string, active: boolean, onClick: () => void, icon: ReactNode, extra = '') => (
     <button type="button" className={`tool-btn${active ? ' is-active' : ''}${extra}`} aria-pressed={active} aria-label={label}
@@ -33,7 +37,7 @@ export function Toolbar({ onOpenCatalog }: { onOpenCatalog(): void }) {
         {toolBtn(T.erase, mode === 'erase', () => s.toggleTool('erase'), <EraseIcon />)}
         {toolBtn(T.rect, mode === 'rect', s.toggleRect, <RectIcon />)}
         {toolBtn(T.pan, mode === 'pan', s.togglePan, <span className="hand" aria-hidden="true">✋</span>)}
-        {mode === 'select' && selection && (
+        {mode === 'select' && deletable && (
           <button type="button" className="tool-btn is-danger" aria-label={T.remove} title={T.remove} onClick={s.deleteSelected}>
             <TrashIcon /><span className="tool-label">{T.remove}</span>
           </button>
