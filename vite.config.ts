@@ -1,17 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { gameDataVersion } from './tools/data-version';
 
-/** Content hash of the extracted game data (catalog + farm JSON); changes whenever the extractor output changes. */
-function gameDataVersion(): string {
-  const root = 'public/game-data/stardew';
-  const h = createHash('sha256');
-  const files = ['catalog.json', ...readdirSync(`${root}/farms`).filter((f) => f.endsWith('.json')).sort().map((f) => `farms/${f}`)];
-  for (const f of files) h.update(f).update(readFileSync(`${root}/${f}`));
-  return h.digest('hex').slice(0, 10);
-}
+/** Names the runtime game-data cache; covers every JSON and PNG under public/game-data. */
 const DATA_VERSION = gameDataVersion();
 
 export default defineConfig({
