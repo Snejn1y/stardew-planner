@@ -195,7 +195,8 @@ export class Scene {
     this.above.texture = above ? this.bgTextures[this.bgTextures.length - 1] : Texture.EMPTY;
     for (const t of oldBg) t.destroy(true);
 
-    const seasonChanged = season !== this.season;
+    // Connected pieces depend on both the season (sprites) and the map (size / edges).
+    const seasonChanged = season !== this.season || map !== this.map;
     this.map = map;
     this.season = season;
     if (seasonChanged) {
