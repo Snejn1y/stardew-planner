@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deletePlan, getPlan, listPlans, putPlan, type StoredPlan } from '../../../src/core/storage/db';
 
 const plan = (id: string, updatedAt: number, extra: Partial<StoredPlan> = {}): StoredPlan => ({ id, name: `plan ${id}`, updatedAt, data: `{"id":"${id}"}`, ...extra });
@@ -34,5 +34,26 @@ describe('plan storage', () => {
     await deletePlan('a');
     expect(await getPlan('a')).toBeUndefined();
     await deletePlan('a');
+  });
+});
+
+describe('connection failures', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('a transaction that throws resets the connection and the retry succeeds', async () => {
+    await putPlan(plan('a', 1));
+    const spy = vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementationOnce(() => { throw new DOMException('closing', 'InvalidStateError'); });
+    await putPlan(plan('b', 2));
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect((await listPlans()).map((p) => p.id).sort()).toEqual(['a', 'b']);
+  });
+
+  it('a failed open is not cached', async () => {
+    await listPlans(); // connection open
+    vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementationOnce(() => { throw new DOMException('closing', 'InvalidStateError'); });
+    vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => { throw new Error('boom'); });
+    await expect(putPlan(plan('c', 3))).rejects.toThrow(); // both attempts hit the failing open? first attempt: transaction throws; retry: open throws
+    await putPlan(plan('c', 3));
+    expect((await getPlan('c'))?.id).toBe('c');
   });
 });

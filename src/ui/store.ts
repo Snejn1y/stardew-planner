@@ -12,7 +12,7 @@ import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from
 import { History, type Command } from '../core/history';
 import type { ToolMode } from '../core/input/controller';
 import type { TilePos } from '../core/input/stroke';
-import type { Catalog, CatalogItem, FarmMap, FarmTypeId, Season } from '../stardew/data/types';
+import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/types';
 import {
   addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, type LiveIndex, type Placement, type Plan,
 } from '../stardew/plan/model';
@@ -287,20 +287,6 @@ export class PlannerStore {
     this.ctxCache = null;
     this.warnedFor = null;
     this.set({ selection: null, planId });
-    this.syncPlan();
-  };
-
-  /** Replace the plan with a fresh one for `farm` (new history). Tool, item, recents and season stay. */
-  newPlan = (farm: FarmTypeId, map: FarmMap): void => {
-    this.stroke = null;
-    this.alias = null;
-    this.map = map;
-    const plan = { ...newPlan(farm, map, this.catalog, this.uid), season: this.season };
-    this.name = plan.name;
-    this.history = new History(plan);
-    this.ctxCache = null;
-    this.warnedFor = null;
-    this.set({ selection: null, planId: this.uid() });
     this.syncPlan();
   };
 

@@ -7,14 +7,16 @@ import { decodeHash, encodeHash, toFile } from '../core/storage/share';
 import type { Catalog, FarmMap, FarmTypeId } from '../stardew/data/types';
 import { deserialize, newPlan, serialize, type Plan } from '../stardew/plan/model';
 import type { PlannerStore } from './store';
-import { T } from './text';
+import { FARM_NAMES, T } from './text';
 
 export const CURRENT_PLAN_KEY = 'sfp.currentPlan';
 export const SAVE_DELAY_MS = 1000;
 export const THUMB_EVERY_MS = 10_000;
 export const THUMB_WIDTH = 256;
+export const RETRY_MS = 5000;
 
-export interface Notice { kind: 'info' | 'error'; text: string }
+export interface Notice { kind: 'info' | 'error'; text: string; action?: { label: string; run(): void } }
+export type UnsavedChoice = 'save' | 'go' | 'cancel';
 export type PlanSummary = Omit<StoredPlan, 'data'> & { farm?: string };
 
 export interface PlanManagerDeps {
@@ -24,6 +26,8 @@ export interface PlanManagerDeps {
   /** PNG of the current farm, or undefined when the scene is not available. */
   thumbnail(maxW: number): Promise<Blob | undefined>;
   notify(n: Notice): void;
+  /** Asked when the current plan could not be saved and the user is about to leave it. */
+  confirmUnsaved(): Promise<UnsavedChoice>;
   /** Where the current plan id is remembered (localStorage); null when unavailable. */
   storage?: { getItem(k: string): string | null; setItem(k: string, v: string): void } | null;
   now?: () => number;
@@ -40,16 +44,64 @@ export function droppedText(ids: string[]): string {
   return T.importDropped(ids.join(', '));
 }
 
+/** A new plan for `farm` with a Ukrainian default name. */
+export function freshPlan(farm: FarmTypeId, map: FarmMap, catalog: Catalog, season?: Plan['season']): Plan {
+  return { ...newPlan(farm, map, catalog), name: T.defaultName(FARM_NAMES[farm]), ...(season ? { season } : {}) };
+}
+
+const named = (plan: Plan): Plan => (plan.name.trim() ? plan : { ...plan, name: T.defaultName(FARM_NAMES[plan.farm]) });
+
+function parseObject(data: string): Record<string, unknown> | null {
+  try {
+    const v: unknown = JSON.parse(data);
+    return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Share links carry placements without uids; give each one a fresh uid (anything unparseable is returned as is). */
+export function fillUids(data: string): string {
+  const o = parseObject(data);
+  if (!o || !Array.isArray(o.placements)) return data;
+  return JSON.stringify({
+    ...o,
+    placements: o.placements.map((p: unknown) => (typeof p === 'object' && p !== null && !('uid' in p) ? { uid: newId(), ...p } : p)),
+  });
+}
+
+/** The payload of a share link: the plan without placement uids (shorter). */
+export function linkPayload(data: string): string {
+  const o = parseObject(data);
+  if (!o || !Array.isArray(o.placements)) return data;
+  return JSON.stringify({
+    ...o,
+    placements: o.placements.map((p: unknown) => {
+      if (typeof p !== 'object' || p === null) return p;
+      const { uid: _uid, ...rest } = p as Record<string, unknown>;
+      return rest;
+    }),
+  });
+}
+
+export const LONG_LINK = 8000;
+
 const newId = (): string => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('');
 
 export class PlanManager {
   private readonly d: PlanManagerDeps;
   private readonly now: () => number;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  /** The committed plan that is already stored (no save needed while it is the current one). */
-  private saved: Plan;
+  /** The committed plan that is already stored; null after a failed save (so the next flush retries). */
+  private saved: Plan | null;
+  /** The last save of the current plan failed. */
+  private failed = false;
+  private failNotified = false;
   private thumb: { id: string; blob: Blob | undefined; at: number } = { id: '', blob: undefined, at: -Infinity };
   private switching: Promise<unknown> = Promise.resolve();
+  /** All storage writes run one after another, in the order they were requested. */
+  private queue: Promise<unknown> = Promise.resolve();
+  private readonly deleted = new Set<string>();
   private unsubscribe: (() => void) | undefined;
   private readonly onHidden = () => { if (document.visibilityState === 'hidden') void this.flush(false); };
 
@@ -60,13 +112,13 @@ export class PlanManager {
   }
 
   /** Start autosaving (committed changes after 1 s, and when the page is hidden). */
-  start(): void {
+  start(opts: { remember?: boolean } = {}): void {
     this.dispose();
     this.unsubscribe = this.d.store.subscribe(() => {
-      if (this.d.store.getState().committed !== this.saved) this.schedule();
+      if (this.d.store.getState().committed !== this.saved) this.schedule(SAVE_DELAY_MS);
     });
     document.addEventListener('visibilitychange', this.onHidden);
-    this.remember(this.d.store.getState().planId);
+    if (opts.remember !== false) this.remember(this.d.store.getState().planId);
   }
 
   dispose(): void {
@@ -80,53 +132,88 @@ export class PlanManager {
     try { this.d.storage?.setItem(CURRENT_PLAN_KEY, id); } catch { /* blocked storage */ }
   }
 
-  private schedule(): void {
+  private schedule(ms: number): void {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => { void this.flush(true); }, SAVE_DELAY_MS);
+    this.timer = setTimeout(() => { void this.flush(true); }, ms);
   }
 
-  /** Save the current plan now if it changed. `withThumb`: refresh the thumbnail (at most every 10 s). */
-  async flush(withThumb = true): Promise<void> {
+  private enqueue<R>(fn: () => Promise<R>): Promise<R> {
+    const next = this.queue.then(fn, fn);
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  /**
+   * Save the current plan now if it changed; false when it could not be stored (a notice says so and a retry is scheduled).
+   * `withThumb`: refresh the thumbnail (at most every 10 s).
+   */
+  async flush(withThumb = true): Promise<boolean> {
     clearTimeout(this.timer);
-    const st = this.d.store.getState();
-    const plan = st.committed;
-    if (plan === this.saved) return;
-    this.saved = plan;
-    await this.save(st.planId, plan, withThumb);
+    const plan = this.d.store.getState().committed;
+    if (plan === this.saved) { await this.queue; return !this.failed; }
+    const ok = await this.saveCurrent(withThumb);
+    if (!ok) this.schedule(RETRY_MS);
+    return ok;
   }
 
   /** Make sure the current plan exists in storage (first launch, a new or imported plan). */
-  async saveCurrent(): Promise<void> {
+  async saveCurrent(withThumb = true): Promise<boolean> {
     const st = this.d.store.getState();
-    this.saved = st.committed;
-    await this.save(st.planId, st.committed, true);
+    const plan = st.committed;
+    this.saved = plan;
+    const ok = await this.save(st.planId, plan, withThumb);
+    if (!ok && this.saved === plan) this.saved = null;
+    return ok;
   }
 
-  private async save(id: string, plan: Plan, withThumb: boolean): Promise<void> {
-    if (this.thumb.id !== id) this.thumb = { id, blob: undefined, at: -Infinity };
-    const t = this.thumb;
-    if (withThumb && this.now() - t.at >= THUMB_EVERY_MS) {
-      t.at = this.now();
-      try { t.blob = (await this.d.thumbnail(THUMB_WIDTH)) ?? t.blob; } catch { /* keep the old thumbnail */ }
-    }
-    const rec: StoredPlan = { id, name: plan.name, updatedAt: this.now(), data: serialize(plan), ...(t.blob ? { thumbnail: t.blob } : {}) };
-    try {
-      await putPlan(rec);
-    } catch (e) {
-      try { await putPlan({ id, name: rec.name, updatedAt: rec.updatedAt, data: rec.data }); } catch { console.warn('Autosave failed', e); }
-    }
+  private save(id: string, plan: Plan, withThumb: boolean): Promise<boolean> {
+    return this.enqueue(async () => {
+      if (this.deleted.has(id)) return true;
+      if (this.thumb.id !== id) this.thumb = { id, blob: undefined, at: -Infinity };
+      const t = this.thumb;
+      if (withThumb && this.now() - t.at >= THUMB_EVERY_MS) {
+        t.at = this.now();
+        try { t.blob = (await this.d.thumbnail(THUMB_WIDTH)) ?? t.blob; } catch { /* keep the old thumbnail */ }
+      }
+      const rec: StoredPlan = { id, name: plan.name, updatedAt: this.now(), data: serialize(plan), ...(t.blob ? { thumbnail: t.blob } : {}) };
+      let ok = true;
+      try {
+        await putPlan(rec);
+      } catch {
+        try { await putPlan({ id, name: rec.name, updatedAt: rec.updatedAt, data: rec.data }); } catch (e) { console.warn('Autosave failed', e); ok = false; }
+      }
+      if (this.deleted.has(id)) { await deletePlan(id).catch(() => undefined); return true; }
+      if (id === this.d.store.getState().planId) this.failed = !ok;
+      if (ok) this.failNotified = false;
+      else if (!this.failNotified) {
+        this.failNotified = true;
+        this.d.notify({ kind: 'error', text: T.saveFailed, action: { label: T.saveAsFile, run: () => { void this.exportFile(id); } } });
+      }
+      return ok;
+    });
   }
 
   // --- opening and creating ------------------------------------------------
 
-  /** Show a plan under `id`: the previous plan is saved first; the undo history starts over. */
-  private async show(id: string, plan: Plan): Promise<void> {
+  /**
+   * Show a plan under `id`: the previous plan is saved first (when that fails the user chooses); the undo history starts over.
+   * False when the switch did not happen.
+   */
+  private async show(id: string, plan: Plan): Promise<boolean> {
     const map = await this.d.loadMap(plan.farm);
-    await this.flush();
+    if (!(await this.flush())) {
+      const choice = await this.d.confirmUnsaved();
+      if (choice === 'save') { await this.exportFile(this.d.store.getState().planId); return false; }
+      if (choice === 'cancel') return false;
+    }
+    clearTimeout(this.timer);
     this.d.store.openPlan(id, plan, map);
     this.saved = this.d.store.getState().committed;
+    this.failed = false;
+    this.failNotified = false;
     this.thumb = { id, blob: undefined, at: -Infinity };
     this.remember(id);
+    return true;
   }
 
   /** Run plan-switching operations one after another. */
@@ -136,47 +223,47 @@ export class PlanManager {
     return next;
   }
 
-  /** Stored plans, newest first, with the farm read from each plan's data. */
+  /** Stored plans, newest first, with the farm read from each plan's data. A storage error shows a notice and gives []. */
   async list(): Promise<PlanSummary[]> {
     try {
       const all = await listPlans();
       return await Promise.all(all.map(async (p) => {
         const rec = await getPlan(p.id).catch(() => undefined);
-        let farm: string | undefined;
-        try { farm = (JSON.parse(rec?.data ?? '') as { farm?: string }).farm; } catch { /* unreadable plan: no farm label */ }
-        return farm ? { ...p, farm } : p;
+        const farm = parseObject(rec?.data ?? '')?.farm;
+        return typeof farm === 'string' ? { ...p, farm } : p;
       }));
     } catch (e) {
       console.warn('Listing plans failed', e);
+      this.d.notify({ kind: 'error', text: T.storageReadFailed });
       return [];
     }
   }
 
-  /** Open a stored plan. False when it is missing or unreadable (a notice says why). */
+  /** Open a stored plan. False when it is missing, unreadable or the switch was cancelled. */
   open(id: string): Promise<boolean> {
     return this.serial(async () => {
       if (id === this.d.store.getState().planId) return true;
       const rec = await getPlan(id).catch(() => undefined);
       const r = rec ? deserialize(rec.data, this.d.catalog) : null;
       if (!r?.plan) { this.d.notify({ kind: 'error', text: T.openFailed }); return false; }
-      await this.show(id, r.plan);
+      if (!(await this.show(id, r.plan))) return false;
       if (r.dropped.length) this.d.notify({ kind: 'info', text: droppedText(r.dropped) });
       return true;
     });
   }
 
-  /** A new stored plan for `farm`; it is saved at once, the previous plan stays in the list. */
-  create(farm: FarmTypeId): Promise<void> {
+  /** A new stored plan for `farm`; it is saved at once, the previous plan stays in the list. True when it was opened. */
+  create(farm: FarmTypeId): Promise<boolean> {
     return this.serial(async () => {
       const map = await this.d.loadMap(farm);
-      const plan = { ...newPlan(farm, map, this.d.catalog), season: this.d.store.getState().committed.season };
-      await this.add(plan);
+      return this.add(freshPlan(farm, map, this.d.catalog, this.d.store.getState().committed.season));
     });
   }
 
-  private async add(plan: Plan): Promise<void> {
-    await this.show(newId(), plan);
+  private async add(plan: Plan): Promise<boolean> {
+    if (!(await this.show(newId(), plan))) return false;
     await this.saveCurrent();
+    return true;
   }
 
   /** Import a plan file or link payload as a new plan. Never throws; true when a plan was opened. */
@@ -184,14 +271,16 @@ export class PlanManager {
     return this.serial(async () => {
       const r = deserialize(text, this.d.catalog);
       if (!r.plan) { this.d.notify({ kind: 'error', text: importErrorText(r.error ?? '') }); return false; }
+      const plan = named(r.plan);
       try {
-        await this.add(r.plan);
+        if (!(await this.add(plan))) return false;
       } catch (e) {
         console.error(e);
         this.d.notify({ kind: 'error', text: `${T.importFailed} ${T.importBroken}` });
         return false;
       }
-      this.d.notify(r.dropped.length ? { kind: 'info', text: droppedText(r.dropped) } : { kind: 'info', text: T.imported(r.plan.name) });
+      if (r.dropped.length) this.d.notify({ kind: 'info', text: droppedText(r.dropped) });
+      else if (!this.failNotified) this.d.notify({ kind: 'info', text: T.imported(plan.name) });
       return true;
     });
   }
@@ -202,23 +291,25 @@ export class PlanManager {
       this.d.notify({ kind: 'error', text: `${T.importFailed} ${T.linkBroken}` });
       return Promise.resolve(false);
     }
-    return this.importText(data);
+    return this.importText(fillUids(data));
   }
 
   // --- per-plan actions ----------------------------------------------------
 
-  /** Stored record of a plan (the current one is flushed first). */
+  /** The record of a plan; the open plan comes from memory (it is right even when storage is failing). */
   private async record(id: string): Promise<StoredPlan | undefined> {
-    if (id === this.d.store.getState().planId) await this.flush();
+    const st = this.d.store.getState();
+    if (id === st.planId) return { id, name: st.committed.name, updatedAt: this.now(), data: serialize(st.committed) };
     return getPlan(id);
   }
 
   async duplicate(id: string): Promise<void> {
     const rec = await this.record(id);
-    if (!rec) return;
+    const o = rec && parseObject(rec.data);
+    if (!rec || !o) { this.d.notify({ kind: 'error', text: T.openFailed }); return; }
     const name = T.copyName(rec.name);
-    const data = JSON.stringify({ ...(JSON.parse(rec.data) as object), name });
-    await putPlan({ ...rec, id: newId(), name, data, updatedAt: this.now() });
+    const copy: StoredPlan = { ...rec, id: newId(), name, data: JSON.stringify({ ...o, name }), updatedAt: this.now() };
+    await this.enqueue(() => putPlan(copy));
   }
 
   async rename(id: string, name: string): Promise<void> {
@@ -231,23 +322,30 @@ export class PlanManager {
     }
     const rec = await getPlan(id);
     if (!rec) return;
-    await putPlan({ ...rec, name: clean, data: JSON.stringify({ ...(JSON.parse(rec.data) as object), name: clean }) });
+    const o = parseObject(rec.data);
+    await this.enqueue(() => putPlan({ ...rec, name: clean, data: o ? JSON.stringify({ ...o, name: clean }) : rec.data }));
   }
 
   /** Delete a plan. Deleting the open one switches to the newest other plan, or a new Standard plan. */
   remove(id: string): Promise<void> {
     return this.serial(async () => {
       const wasCurrent = id === this.d.store.getState().planId;
-      if (wasCurrent) { clearTimeout(this.timer); this.saved = this.d.store.getState().committed; }
-      await deletePlan(id);
+      if (wasCurrent) { clearTimeout(this.timer); this.saved = this.d.store.getState().committed; this.failed = false; }
+      this.deleted.add(id);
+      try {
+        await this.enqueue(() => deletePlan(id));
+      } catch (e) {
+        this.deleted.delete(id);
+        throw e;
+      }
       if (!wasCurrent) return;
       for (const p of await this.list()) {
         const rec = await getPlan(p.id).catch(() => undefined);
         const r = rec ? deserialize(rec.data, this.d.catalog) : null;
-        if (r?.plan) { await this.show(p.id, r.plan); return; }
+        if (r?.plan && (await this.show(p.id, r.plan))) return;
       }
       const map = await this.d.loadMap('standard');
-      await this.add(newPlan('standard', map, this.d.catalog));
+      await this.add(freshPlan('standard', map, this.d.catalog));
     });
   }
 
@@ -269,7 +367,7 @@ export class PlanManager {
   async shareLink(id: string): Promise<string | null> {
     const rec = await this.record(id);
     if (!rec) return null;
-    return `${location.origin}${location.pathname}${encodeHash(rec.data)}`;
+    return `${location.origin}${location.pathname}${encodeHash(linkPayload(rec.data))}`;
   }
 }
 
@@ -278,11 +376,18 @@ export function clearHash(): void {
   try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ }
 }
 
-export interface Initial { id: string; plan: Plan; map: FarmMap; /** Not stored yet. */ fresh: boolean; notice?: Notice }
+export interface Initial {
+  id: string; plan: Plan; map: FarmMap;
+  /** Not stored yet. */
+  fresh: boolean;
+  /** Reading storage failed: do not store or remember anything that could replace the user's real plans. */
+  storageFailed: boolean;
+  notice?: Notice;
+}
 
 /**
  * The plan to start with: a "#p=" link (imported as a new plan), else the remembered or newest stored plan,
- * else a new plan for `fallback`. Storage problems fall through to the next option.
+ * else a new plan for `fallback`. A storage error falls back to a new plan with an error notice.
  */
 export async function resolveInitial(opts: {
   catalog: Catalog;
@@ -293,14 +398,16 @@ export async function resolveInitial(opts: {
 }): Promise<Initial> {
   const { catalog, loadMap, storage, fallback, hash } = opts;
   let notice: Notice | undefined;
+  let storageFailed = false;
   if (hash.startsWith('#p=')) {
     const data = decodeHash(hash);
-    const r = data === null ? null : deserialize(data, catalog);
+    const r = data === null ? null : deserialize(fillUids(data), catalog);
     if (r?.plan) {
-      const map = await loadMap(r.plan.farm);
+      const plan = named(r.plan);
+      const map = await loadMap(plan.farm);
       return {
-        id: newId(), plan: r.plan, map, fresh: true,
-        notice: { kind: 'info', text: r.dropped.length ? droppedText(r.dropped) : T.imported(r.plan.name) },
+        id: newId(), plan, map, fresh: true, storageFailed,
+        notice: { kind: 'info', text: r.dropped.length ? droppedText(r.dropped) : T.imported(plan.name) },
       };
     }
     notice = { kind: 'error', text: data === null ? `${T.importFailed} ${T.linkBroken}` : importErrorText(r?.error ?? '') };
@@ -311,15 +418,17 @@ export async function resolveInitial(opts: {
     try { remembered = storage?.getItem(CURRENT_PLAN_KEY) ?? null; } catch { /* blocked storage */ }
     const ids = [...(remembered ? [remembered] : []), ...list.map((p) => p.id)];
     for (const id of ids) {
-      const rec = await getPlan(id).catch(() => undefined);
+      const rec = await getPlan(id);
       const r = rec ? deserialize(rec.data, catalog) : null;
       if (!r?.plan) continue;
       const map = await loadMap(r.plan.farm);
-      return { id, plan: r.plan, map, fresh: false, notice: notice ?? (r.dropped.length ? { kind: 'info', text: droppedText(r.dropped) } : undefined) };
+      return { id, plan: r.plan, map, fresh: false, storageFailed, notice: notice ?? (r.dropped.length ? { kind: 'info', text: droppedText(r.dropped) } : undefined) };
     }
   } catch (e) {
     console.warn('Reading stored plans failed', e);
+    storageFailed = true;
+    notice = { kind: 'error', text: T.storageReadFailed };
   }
   const map = await loadMap(fallback.farm);
-  return { id: newId(), plan: { ...newPlan(fallback.farm, map, catalog), season: fallback.season }, map, fresh: true, notice };
+  return { id: newId(), plan: freshPlan(fallback.farm, map, catalog, fallback.season), map, fresh: true, storageFailed, notice };
 }

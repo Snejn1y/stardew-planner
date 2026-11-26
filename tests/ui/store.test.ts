@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { catalog, findOpenArea, loadFarm } from '../stardew/rules/helpers';
 import { createStore, DEFAULT_RECENTS, randomUid, type KeyValueStorage } from '../../src/ui/store';
-import { indexPlan, type Placement } from '../../src/stardew/plan/model';
+import { indexPlan, newPlan, type Placement } from '../../src/stardew/plan/model';
 import { canPlace } from '../../src/stardew/rules/place';
 import { occupantsAt, makeWorld } from '../../src/stardew/rules/world';
 
@@ -246,7 +246,7 @@ describe('store', () => {
     expect(s.getState().selection).toBeNull();
   });
 
-  it('switching season keeps the plan; a new plan for another farm replaces it and its history', () => {
+  it('switching season keeps the plan; opening another plan replaces it and its history', () => {
     const s = make();
     s.selectItem(SPRINKLER);
     s.applyStroke([{ tx: area.x, ty: area.y }]);
@@ -256,12 +256,13 @@ describe('store', () => {
     expect(s.getState().plan.placements).toEqual(before);
     expect(s.getState().canUndo).toBe(true);
     const beach = loadFarm('beach');
-    s.newPlan('beach', beach);
+    s.openPlan('other', { ...newPlan('beach', beach, catalog, () => 'x'), season: 'winter' }, beach);
     const st = s.getState();
     expect(st.plan.farm).toBe('beach');
     expect(st.plan.season).toBe('winter');
     expect(st.map).toBe(beach);
     expect(st.canUndo).toBe(false);
+    expect(st.planId).toBe('other');
     expect(st.selectedItem).toBe(SPRINKLER);
   });
 

@@ -200,3 +200,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 .notice.is-error { border-color: var(--danger); }
 .notice p { margin: 0; flex: 1; overflow-wrap: anywhere; }
+
+.dialog-actions-wrap { flex-wrap: wrap; }
+.notice .btn { flex: none; }

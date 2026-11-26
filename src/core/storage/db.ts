@@ -13,6 +13,7 @@ function open(): Promise<IDBDatabase> {
     req.onsuccess = () => {
       const db = req.result;
       db.onversionchange = () => { db.close(); opened = null; };
+      db.onclose = () => { opened = null; };
       resolve(db);
     };
     req.onerror = () => reject(req.error ?? new Error('IndexedDB open failed'));
@@ -21,17 +22,31 @@ function open(): Promise<IDBDatabase> {
   return opened;
 }
 
-async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function attempt<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open();
   return new Promise<T>((resolve, reject) => {
-    const tx = db.transaction(STORE, mode);
-    const req = fn(tx.objectStore(STORE));
-    let result: T;
-    req.onsuccess = () => { result = req.result; };
-    tx.oncomplete = () => resolve(result);
-    tx.onerror = () => reject(tx.error ?? req.error);
-    tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+    try {
+      const tx = db.transaction(STORE, mode);
+      const req = fn(tx.objectStore(STORE));
+      let result: T;
+      req.onsuccess = () => { result = req.result; };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = () => reject(tx.error ?? req.error);
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+    } catch (e) {
+      reject(e);
+    }
   });
+}
+
+/** One request; on any failure the cached connection is dropped and the request is retried once on a fresh one. */
+async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  try {
+    return await attempt(mode, fn);
+  } catch {
+    opened = null;
+    return attempt(mode, fn);
+  }
 }
 
 /** All plans without their data, newest first. */

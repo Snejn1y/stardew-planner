@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FarmTypeId } from '../stardew/data/types';
 import { ConfirmDialog } from './Dialog';
-import type { PlanManager, PlanSummary } from './plans';
+import { LONG_LINK, type PlanManager, type PlanSummary } from './plans';
 import { useStore } from './store';
 import { FARM_NAMES, FARMS, T } from './text';
 
@@ -64,7 +64,7 @@ export function PlansDialog({ manager, onClose }: { manager: PlanManager; onClos
   const act = async (fn: () => Promise<unknown>) => {
     if (busy) return;
     setBusy(true);
-    try { await fn(); } catch (e) { console.error(e); } finally { setBusy(false); }
+    try { setMessage(null); await fn(); } catch (e) { console.error(e); setMessage(T.actionFailed); } finally { setBusy(false); }
     await reload();
   };
 
@@ -79,7 +79,7 @@ export function PlansDialog({ manager, onClose }: { manager: PlanManager; onClos
   const share = (id: string) => act(async () => {
     const url = await manager.shareLink(id);
     if (!url) { setMessage(T.linkFailed); return; }
-    setMessage(null);
+    setMessage(url.length > LONG_LINK ? T.linkLong : null);
     let copied = false;
     try { if (navigator.clipboard) { await navigator.clipboard.writeText(url); copied = true; } } catch { /* fall back to the text field */ }
     setLink({ text: url, copied });

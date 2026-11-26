@@ -3,9 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadCatalog, loadFarm } from '../stardew/data/load';
 import type { Catalog, FarmTypeId } from '../stardew/data/types';
 import { CatalogPanel } from './CatalogPanel';
-import { ConfirmDialog } from './Dialog';
+import { ConfirmDialog, UnsavedDialog } from './Dialog';
 import { MapView, type MapApi } from './MapView';
-import { clearHash, PlanManager, resolveInitial, type Initial, type Notice } from './plans';
+import { clearHash, PlanManager, resolveInitial, type Initial, type Notice, type UnsavedChoice } from './plans';
 import { PlansDialog } from './PlansDialog';
 import { browserStorage, createStore, StoreContext, type PlannerStore } from './store';
 import { FARM_NAMES, FARMS, SEASONS, T } from './text';
@@ -51,18 +51,20 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
   const [plansOpen, setPlansOpen] = useState(false);
   const [pendingFarm, setPendingFarm] = useState<FarmTypeId | null>(null);
   const [notice, setNotice] = useState<Notice | null>(initial.notice ?? null);
+  const [unsaved, setUnsaved] = useState<((c: UnsavedChoice) => void) | null>(null);
   const mapApi = useRef<MapApi>(null);
   const closeCatalog = useCallback(() => setCatalogOpen(false), []);
   const closePlans = useCallback(() => setPlansOpen(false), []);
   const cancelFarm = useCallback(() => setPendingFarm(null), []);
 
   const manager = useMemo(() => new PlanManager({
-    store, catalog, loadMap: loadFarm, notify: setNotice, storage: browserStorage(),
+    store, catalog, loadMap: loadFarm, notify: setNotice,
+    confirmUnsaved: () => new Promise<UnsavedChoice>((resolve) => setUnsaved(() => resolve)), storage: browserStorage(),
     thumbnail: async (w) => mapApi.current?.thumbnail(w),
   }), [store, catalog]);
   useEffect(() => {
-    manager.start();
-    if (initial.fresh) void manager.saveCurrent();
+    manager.start({ remember: !initial.storageFailed });
+    if (initial.fresh && !initial.storageFailed) void manager.saveCurrent();
     const onHash = () => {
       if (!location.hash.startsWith('#p=')) return;
       const hash = location.hash;
@@ -94,9 +96,11 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
         <ConfirmDialog title={T.newPlanFor(FARM_NAMES[pendingFarm])} message={T.newPlanHint} confirmLabel={T.newPlan}
           onConfirm={confirmFarm} onCancel={cancelFarm} />
       )}
+      {unsaved && <UnsavedDialog onChoose={(c) => { unsaved(c); setUnsaved(null); }} />}
       {notice && (
         <div className={`notice${notice.kind === 'error' ? ' is-error' : ''}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
           <p>{notice.text}</p>
+          {notice.action && <button type="button" className="btn btn-primary" onClick={notice.action.run}>{notice.action.label}</button>}
           <button type="button" className="btn" onClick={() => setNotice(null)}>{T.dismiss}</button>
         </div>
       )}

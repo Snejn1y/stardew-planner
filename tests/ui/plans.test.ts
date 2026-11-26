@@ -1,31 +1,47 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
+import * as db from '../../src/core/storage/db';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { deletePlan, getPlan, listPlans } from '../../src/core/storage/db';
 import { encodeHash } from '../../src/core/storage/share';
+import { decodeHash } from '../../src/core/storage/share';
 import { PlanManager, resolveInitial, type Notice } from '../../src/ui/plans';
 import { createStore } from '../../src/ui/store';
 import { serialize } from '../../src/stardew/plan/model';
 import { catalog, findOpenArea, loadFarm } from '../stardew/rules/helpers';
+
+const { deletePlan, getPlan, listPlans } = db;
+vi.mock('../../src/core/storage/db', async (orig) => {
+  const real = await orig<typeof import('../../src/core/storage/db')>();
+  return {
+    ...real,
+    putPlan: async (p: Parameters<typeof real.putPlan>[0]) => { await ctl.beforePut?.(p); if (ctl.failPut) throw new Error('quota'); return real.putPlan(p); },
+    listPlans: async () => { if (ctl.failList) throw new Error('idb dead'); return real.listPlans(); },
+  };
+});
+const ctl: { failPut: boolean; failList: boolean; beforePut?: (p: { data: string }) => Promise<void> } = vi.hoisted(() => ({ failPut: false, failList: false }));
 
 const map = loadFarm('standard');
 const area = findOpenArea(map, 6);
 const loadMap = async (f: string) => loadFarm(f as 'standard');
 
 let notices: Notice[];
+let choice: 'save' | 'go' | 'cancel';
+let asked: number;
 let thumbs: number;
-function setup() {
+function setup(gate?: Promise<void>) {
   const store = createStore({ map, catalog, planId: 'cur' });
   const manager = new PlanManager({
     store, catalog, loadMap, notify: (n) => notices.push(n),
-    thumbnail: async () => { thumbs++; return new Blob(['x'], { type: 'image/png' }); },
+    confirmUnsaved: async () => { asked++; return choice; },
+    thumbnail: async () => { thumbs++; await gate; return new Blob(['x'], { type: 'image/png' }); },
   });
   manager.start();
   return { store, manager };
 }
 
 beforeEach(async () => {
-  notices = []; thumbs = 0;
+  notices = []; thumbs = 0; choice = 'cancel'; asked = 0;
+  ctl.failPut = false; ctl.failList = false; ctl.beforePut = undefined;
   for (const p of await listPlans()) await deletePlan(p.id);
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 });
@@ -61,6 +77,7 @@ describe('PlanManager', () => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
     document.dispatchEvent(new Event('visibilitychange'));
     await vi.advanceTimersByTimeAsync(0);
+    await manager.flush(); // waits for the queued save
     expect(JSON.parse((await getPlan('cur'))!.data).placements.filter((p: { itemId: string }) => p.itemId === '(O)645')).toHaveLength(3);
     manager.dispose();
   });
@@ -119,6 +136,92 @@ describe('PlanManager', () => {
     await manager.duplicate('cur');
     const names = (await manager.list()).map((p) => p.name).sort();
     expect(names).toEqual(['Моя ферма', 'Моя ферма (копія)']);
+    manager.dispose();
+  });
+});
+
+describe('storage failures', () => {
+  it('a failed save is not marked saved, shows a persistent notice with a file action, and retries', async () => {
+    const { store, manager } = setup();
+    ctl.failPut = true;
+    store.selectItem('(O)645');
+    store.applyStroke([{ tx: area.x, ty: area.y }]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(notices.filter((n) => n.kind === 'error')).toHaveLength(1);
+    expect(notices[0].action?.label).toBeTruthy();
+    await vi.advanceTimersByTimeAsync(5000); // retry fails again: no second notice
+    expect(notices).toHaveLength(1);
+    ctl.failPut = false;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(JSON.parse((await getPlan('cur'))!.data).placements.some((p: { itemId: string }) => p.itemId === '(O)645')).toBe(true);
+    manager.dispose();
+  });
+
+  it('switching is blocked when the flush failed (cancel / export), allowed after "go anyway"', async () => {
+    const { store, manager } = setup();
+    store.selectItem('(O)645');
+    store.applyStroke([{ tx: area.x, ty: area.y }]);
+    ctl.failPut = true;
+    choice = 'cancel';
+    expect(await manager.create('beach')).toBe(false);
+    expect(asked).toBe(1);
+    expect(store.getState().planId).toBe('cur');
+    expect(store.getState().plan.placements.some((p) => p.itemId === '(O)645')).toBe(true);
+    choice = 'go';
+    expect(await manager.create('beach')).toBe(true);
+    expect(store.getState().plan.farm).toBe('beach');
+    manager.dispose();
+  });
+
+  it('list and resolveInitial surface a storage error instead of looking empty, and remember nothing', async () => {
+    const { manager } = setup();
+    ctl.failList = true;
+    expect(await manager.list()).toEqual([]);
+    expect(notices.at(-1)).toMatchObject({ kind: 'error' });
+    const r = await resolveInitial({ catalog, loadMap, storage: null, fallback: { farm: 'standard', season: 'spring' }, hash: '' });
+    expect(r).toMatchObject({ storageFailed: true, fresh: true });
+    expect(r.notice?.kind).toBe('error');
+    manager.dispose();
+  });
+});
+
+describe('save ordering', () => {
+  it('a slow save in flight cannot overwrite a newer one; a deleted plan is not resurrected', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const { store, manager } = setup(gate);
+    store.selectItem('(O)645');
+    store.applyStroke([{ tx: area.x, ty: area.y }]);
+    await vi.advanceTimersByTimeAsync(1000); // timer save starts, stuck on the thumbnail
+    store.applyStroke([{ tx: area.x + 1, ty: area.y }]);
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    release();
+    await vi.advanceTimersByTimeAsync(10);
+    await manager.flush();
+    const n = JSON.parse((await getPlan('cur'))!.data).placements.filter((p: { itemId: string }) => p.itemId === '(O)645').length;
+    expect(n).toBe(2);
+    await manager.remove('cur');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(await getPlan('cur')).toBeUndefined();
+    manager.dispose();
+  });
+});
+
+describe('share link', () => {
+  it('has no uids; importing regenerates them; plans get Ukrainian default names', async () => {
+    const { store, manager } = setup();
+    await manager.saveCurrent();
+    expect(store.getState().committed.name).toBe('Standard Farm plan'); // model name; only UI-created plans are renamed
+    const url = (await manager.shareLink('cur'))!;
+    const payload = decodeHash(url.slice(url.indexOf('#')))!;
+    expect(payload).not.toContain('"uid"');
+    expect(await manager.importHash(url.slice(url.indexOf('#')))).toBe(true);
+    const imported = store.getState().plan;
+    expect(imported.placements.length).toBeGreaterThan(0);
+    expect(imported.placements.every((p) => p.uid.length > 0)).toBe(true);
+    await manager.create('beach');
+    expect(store.getState().plan.name).toBe('План: Пляжна ферма');
     manager.dispose();
   });
 });
