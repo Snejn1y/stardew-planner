@@ -20,6 +20,7 @@ function App() {
     const farm = FARMS.find((f) => f === q.get('farm')) ?? 'standard';
     const season = SEASONS.find((s) => s === q.get('season')) ?? 'spring';
     let scene: Scene | undefined;
+    let minimap: Minimap | undefined;
     let cancelled = false;
     void (async () => {
       const [map, catalog] = await Promise.all([loadFarm(farm), loadCatalog()]);
@@ -29,19 +30,19 @@ function App() {
       const plan = { ...newPlan(farm, map, catalog), season };
       const view = { w: canvas.clientWidth, h: canvas.clientHeight };
       let cam = fitCamera(map.width * TILE, map.height * TILE, view.w, view.h);
-      const minimap = new Minimap(miniRef.current!);
-      minimap.onJump((wx, wy) => {
+      const mini = minimap = new Minimap(miniRef.current!);
+      mini.onJump((wx, wy) => {
         cam = { ...cam, x: wx - view.w / cam.scale / 2, y: wy - view.h / cam.scale / 2 };
         scene!.setCamera(cam);
-        minimap.update(map, season, plan, cam, view);
+        mini.update(map, season, plan, cam, view);
       });
       scene.setCamera(cam);
       scene.setPlan(plan, []);
-      minimap.update(map, season, plan, cam, view);
+      mini.update(map, season, plan, cam, view);
       if (debugEnabled()) installDebugHook(scene, map, catalog, plan);
       await scene.setFarm(map, season);
     })();
-    return () => { cancelled = true; scene?.destroy(); };
+    return () => { cancelled = true; scene?.destroy(); minimap?.destroy(); };
   }, []);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh' }}>

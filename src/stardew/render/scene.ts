@@ -11,6 +11,7 @@ import { assetUrl } from '../data/load';
 import type { Catalog, CatalogItem, FarmMap, Season, SpriteRef } from '../data/types';
 import type { Plan } from '../plan/model';
 import { aoeTiles } from '../rules/aoe';
+import { groundZ, mainZ, STRIDE } from './depth';
 import type { PlacementCheck } from '../rules/check';
 import type { Warning } from '../rules/warnings';
 
@@ -18,10 +19,6 @@ export interface Ghost { itemId: string; tx: number; ty: number; check: Placemen
 
 const SEASON_INDEX: Record<Season, number> = { spring: 0, summer: 1, fall: 2, winter: 3 };
 const BUSH_TEXTURE = 'game-data/stardew/textures/TileSheets/bushes.png';
-/** Tile key stride (wider than any farm). */
-const STRIDE = 4096;
-/** zIndex = (bottomY * STRIDE + x) * ORDER + plan order; bushes take order 0. */
-const ORDER = 16384;
 const GRID_MIN_SCALE = 2;
 
 const AOE_COLOR = 0x3fa9f5;
@@ -56,6 +53,21 @@ function loadImageSource(rel: string): Promise<ImageSource> {
   const img = new Image();
   img.src = assetUrl(rel);
   return img.decode().then(() => new ImageSource({ resource: img, scaleMode: 'nearest' }));
+}
+
+const warned = new Set<string>();
+/** Like loadImageSource, but a failed load warns once per URL and yields null (drawn as Texture.EMPTY). */
+function tryLoadImageSource(rel: string): Promise<ImageSource | null> {
+  return loadImageSource(rel).catch((e: unknown) => {
+    if (!warned.has(rel)) { warned.add(rel); console.warn(`Scene: texture failed to load, drawing nothing for it: ${rel}`, e); }
+    return null;
+  });
+}
+
+/** Per-channel multiply of two 0xRRGGBB colours. */
+function multiplyColor(a: number, b: number): number {
+  const ch = (shift: number) => Math.round((((a >> shift) & 0xff) * ((b >> shift) & 0xff)) / 255) << shift;
+  return ch(16) | ch(8) | ch(0);
 }
 
 function spriteRefs(item: CatalogItem, season: Season): SpriteRef {
@@ -132,7 +144,7 @@ export class Scene {
         resolution: window.devicePixelRatio || 1, autoDensity: true, antialias: false, roundPixels: true,
         backgroundColor: 0x1b1b1b, autoStart: false, sharedTicker: false, preference: 'webgl',
       }),
-      ...[...textures].map((t) => loadImageSource(t).then((s) => { this.sources.set(t, s); })),
+      ...[...textures].map((t) => tryLoadImageSource(t).then((s) => { if (s) this.sources.set(t, s); })),
     ]).then(() => {
       this.app.ticker.stop();
       this.app.stage.addChild(this.world);
@@ -151,13 +163,13 @@ export class Scene {
     this.canvas.dataset.ready = 'false';
     await this.ready;
     const bg = map.backgrounds[season];
-    const [below, above] = await Promise.all([loadImageSource(bg.below), loadImageSource(bg.above)]);
-    if (this.destroyed || token !== this.farmToken) { below.destroy(); above.destroy(); return; }
+    const [below, above] = await Promise.all([tryLoadImageSource(bg.below), tryLoadImageSource(bg.above)]);
+    if (this.destroyed || token !== this.farmToken) { below?.destroy(); above?.destroy(); return; }
 
     const oldBg = this.bgTextures;
-    this.bgTextures = [new Texture({ source: below }), new Texture({ source: above })];
-    this.below.texture = this.bgTextures[0];
-    this.above.texture = this.bgTextures[1];
+    this.bgTextures = [below, above].filter((src): src is ImageSource => src !== null).map((source) => new Texture({ source }));
+    this.below.texture = below ? this.bgTextures[0] : Texture.EMPTY;
+    this.above.texture = above ? this.bgTextures[this.bgTextures.length - 1] : Texture.EMPTY;
     for (const t of oldBg) t.destroy(true);
 
     const seasonChanged = season !== this.season;
@@ -244,8 +256,13 @@ export class Scene {
     this.live = false;
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
-    void this.ready.then(() => {
-      this.app.destroy({ removeView: false }, { children: true, texture: false, context: true });
+    // Runs whether or not initialisation succeeded, so a failed init never leaks the app.
+    void this.ready.catch(() => undefined).finally(() => {
+      try {
+        this.app.destroy({ removeView: false }, { children: true, texture: false, context: true });
+      } catch (e) {
+        console.warn('Scene: app.destroy failed', e);
+      }
       for (const t of this.frames.values()) t.destroy();
       for (const s of this.sources.values()) s.destroy();
       for (const t of this.bgTextures) t.destroy(true);
@@ -295,7 +312,7 @@ export class Scene {
       if (!s) { s = new Sprite(); node.addChild(s); }
       s.texture = this.frame(r);
       s.position.set(r.offsetX, r.offsetY);
-      s.tint = r.tint ?? tint;
+      s.tint = r.tint === undefined ? tint : tint === 0xffffff ? r.tint : multiplyColor(parseInt(r.tint.slice(1), 16), tint);
       i++;
       if (r.overlays) for (const o of r.overlays) put(o);
     };
@@ -312,7 +329,7 @@ export class Scene {
       const node = new Container();
       this.fillNode(node, spec.ref, 0xffffff);
       node.position.set(b.x * TILE, b.y * TILE);
-      node.zIndex = ((b.y + 1) * STRIDE + b.x) * ORDER;
+      node.zIndex = mainZ(b.y + 1, b.x, 0);
       this.main.addChild(node);
       this.bushes.push(node);
     }
@@ -348,7 +365,7 @@ export class Scene {
         e.x = p.x; e.y = p.y;
         e.node.position.set(p.x * TILE, p.y * TILE);
       }
-      const z = item.layer === 'ground' ? idx : ((p.y + item.footprint.h) * STRIDE + p.x) * ORDER + idx + 1;
+      const z = item.layer === 'ground' ? groundZ(idx) : mainZ(p.y + item.footprint.h, p.x, idx + 1);
       if (e.node.zIndex !== z) e.node.zIndex = z;
       seen.add(p.uid);
     }

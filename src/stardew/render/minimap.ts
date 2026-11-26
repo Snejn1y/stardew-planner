@@ -12,7 +12,9 @@ interface State { map: FarmMap; season: Season; plan: Plan; cam: Camera; view: {
 export class Minimap {
   private readonly el: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
-  private readonly images = new Map<string, HTMLImageElement>();
+  /** Only the current farm + season pair (below, above); older images are released. */
+  private images = new Map<string, HTMLImageElement>();
+  private readonly controller = new AbortController();
   private state: State | null = null;
   private jump: ((worldX: number, worldY: number) => void) | null = null;
   private dragging = false;
@@ -21,20 +23,37 @@ export class Minimap {
     this.el = el;
     this.ctx = el.getContext('2d')!;
     el.style.touchAction = 'none';
+    const opts = { signal: this.controller.signal };
     el.addEventListener('pointerdown', (e) => {
       this.dragging = true;
       el.setPointerCapture(e.pointerId);
       this.report(e);
-    });
-    el.addEventListener('pointermove', (e) => { if (this.dragging) this.report(e); });
+    }, opts);
+    el.addEventListener('pointermove', (e) => { if (this.dragging) this.report(e); }, opts);
     const end = () => { this.dragging = false; };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerup', end, opts);
+    el.addEventListener('pointercancel', end, opts);
   }
 
   update(map: FarmMap, season: Season, plan: Plan, cam: Camera, view: { w: number; h: number }): void {
     this.state = { map, season, plan, cam, view };
+    const bg = map.backgrounds[season];
+    if (!this.images.has(bg.below) || !this.images.has(bg.above)) {
+      const keep = new Map<string, HTMLImageElement>();
+      for (const rel of [bg.below, bg.above]) keep.set(rel, this.images.get(rel) ?? this.loadImage(rel));
+      for (const [rel, img] of this.images) if (!keep.has(rel)) releaseImage(img);
+      this.images = keep;
+    }
     this.draw();
+  }
+
+  /** Removes the pointer listeners and releases the background images. */
+  destroy(): void {
+    this.controller.abort();
+    for (const img of this.images.values()) releaseImage(img);
+    this.images.clear();
+    this.state = null;
+    this.jump = null;
   }
 
   onJump(cb: (worldX: number, worldY: number) => void): void {
@@ -60,15 +79,16 @@ export class Minimap {
     this.jump(wx, wy);
   }
 
+  private loadImage(rel: string): HTMLImageElement {
+    const img = new Image();
+    img.onload = () => { if (this.images.get(rel) === img) this.draw(); };
+    img.src = assetUrl(rel);
+    return img;
+  }
+
   private image(rel: string): HTMLImageElement | null {
-    let img = this.images.get(rel);
-    if (!img) {
-      img = new Image();
-      img.onload = () => this.draw();
-      img.src = assetUrl(rel);
-      this.images.set(rel, img);
-    }
-    return img.complete && img.naturalWidth > 0 ? img : null;
+    const img = this.images.get(rel);
+    return img && img.complete && img.naturalWidth > 0 ? img : null;
   }
 
   private draw(): void {
@@ -91,4 +111,10 @@ export class Minimap {
     ctx.lineWidth = Math.max(1, this.el.width / 160);
     ctx.strokeRect(ox + x * scale, oy + y * scale, (s.view.w / cs) * scale, (s.view.h / cs) * scale);
   }
+}
+
+/** Drops the decoded bitmap (Safari frees it once no element references the data). */
+function releaseImage(img: HTMLImageElement): void {
+  img.onload = null;
+  img.removeAttribute('src');
 }

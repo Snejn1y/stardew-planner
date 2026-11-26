@@ -80,3 +80,12 @@ test('thumbnail renders the whole farm at the requested width', async ({ page })
   });
   expect(size).toEqual({ type: 'image/png', w: 256, h: 256 });
 });
+
+test('a missing texture does not stop the scene', async ({ page }) => {
+  const warnings: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'warning') warnings.push(m.text()); });
+  await page.route('**/textures/Maps/springobjects.png', (r) => r.fulfill({ status: 404, body: '' }));
+  await openFarm(page, 'farm=beach&debug=1');
+  await page.evaluate(() => (window as unknown as { __planner: { placeMany(n: number): void } }).__planner.placeMany(10));
+  expect(warnings.filter((w) => w.includes('Maps/springobjects.png'))).toHaveLength(1);
+});
