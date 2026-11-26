@@ -9,6 +9,7 @@ import { StarIcon } from './icons';
 import { ItemButton } from './ItemButton';
 import { usePlanner, useStore } from './store';
 import { T } from './text';
+import { useWheelScrollX } from './useWheelScrollX';
 
 const stripSlice = (st: { mode: string; selectedItem: string | null; favourites: string[] }) => ({
   mode: st.mode, selectedItem: st.selectedItem, favourites: st.favourites,
@@ -18,6 +19,8 @@ export function ItemStrip() {
   const s = usePlanner();
   const { mode, selectedItem, favourites } = useStore(stripSlice);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  useWheelScrollX(strip);
   const pinned = favourites.map((id) => s.item(id)).filter((i): i is CatalogItem => !!i);
   const selected = s.item(selectedItem);
   const temp = selected && !favourites.includes(selected.id) ? selected : undefined;
@@ -25,7 +28,7 @@ export function ItemStrip() {
   const menuItem = menuFor !== null && favourites.includes(menuFor) ? s.item(menuFor) : undefined;
 
   return (
-    <div className="item-strip">
+    <div className="item-strip" ref={strip}>
       {temp && (
         <div className="strip-temp">
           <ItemButton item={temp} selected className={`is-temp${dim}`} onSelect={s.selectItem} />

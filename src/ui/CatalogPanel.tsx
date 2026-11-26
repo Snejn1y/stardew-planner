@@ -4,6 +4,7 @@ import { CloseIcon, StarIcon } from './icons';
 import { ItemButton } from './ItemButton';
 import { useStore } from './store';
 import { categoryName, T } from './text';
+import { useWheelScrollX } from './useWheelScrollX';
 
 const FAV = '\u0000fav';
 const ALL = '\u0000all';
@@ -18,6 +19,7 @@ export function CatalogPanel({ onClose }: { onClose(): void }) {
   const [tab, setTab] = useState(() => s.store.item(s.selectedItem)?.category ?? categories[0] ?? ALL);
 
   const tabs = useRef<HTMLDivElement>(null);
+  useWheelScrollX(tabs);
   useEffect(() => {
     tabs.current?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, []);

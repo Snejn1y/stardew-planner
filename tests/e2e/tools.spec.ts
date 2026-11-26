@@ -369,6 +369,17 @@ test('the zones menu shows only the chosen kinds, with their legend', async ({ p
   await expect(legend).toBeHidden();
 });
 
+test('mouse wheel scrolls the catalog tabs sideways', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'mouse wheel on desktop');
+  await openApp(page);
+  await page.getByRole('button', { name: 'Каталог' }).click();
+  const tabs = page.getByRole('tablist');
+  await page.setViewportSize({ width: 700, height: 800 }); // narrow: the tabs overflow
+  await tabs.hover();
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => tabs.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
 test('switching farm asks first and never changes the current plan', async ({ page }) => {
   await openApp(page);
   await zoomToArea(page);

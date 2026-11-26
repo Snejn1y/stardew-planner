@@ -262,3 +262,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   position: absolute; top: 3px; left: 5px; font-size: 13px; line-height: 1; color: var(--accent);
   text-shadow: 0 0 2px #000;
 }
+
+/* Mouse and trackpad: a thin scrollbar under the sideways strips (touch keeps them clean). */
+@media (pointer: fine) {
+  .tabs, .item-strip { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .tabs::-webkit-scrollbar, .item-strip::-webkit-scrollbar { display: block; height: 6px; }
+  .tabs::-webkit-scrollbar-thumb, .item-strip::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+}
