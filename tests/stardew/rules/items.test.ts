@@ -187,10 +187,10 @@ describe('tea bush and tappers', () => {
     expect(canPlace(at(pl(OAK, tx + 1, ty)), 'bush:tea', tx, ty)).toEqual(OK);
     expect(canPlace(at(pl('hoedirt', tx, ty)), 'bush:tea', tx, ty)).toEqual({ ok: false, reason: 'occupied', badTiles: [[tx, ty]] });
   });
-  it('tapper: needs a tappable wild tree on the tile (Mossy, drawn as type 10, has no TapItems)', () => {
+  it('tapper: needs a tappable wild tree on the tile (Mossy allowed: its random variant 12 is tappable)', () => {
     expect(canPlace(at(pl(OAK, tx, ty)), '(BC)105', tx, ty)).toEqual(OK);
     expect(canPlace(at(), '(BC)105', tx, ty)).toEqual({ ok: false, reason: 'needsTree', badTiles: [[tx, ty]] });
-    expect(canPlace(at(pl(MOSSY, tx, ty)), '(BC)105', tx, ty)).toEqual({ ok: false, reason: 'needsTree', badTiles: [[tx, ty]] });
+    expect(canPlace(at(pl(MOSSY, tx, ty)), '(BC)105', tx, ty)).toEqual(OK);
     expect(canPlace(at(pl(APPLE, tx, ty)), '(BC)105', tx, ty)).toEqual({ ok: false, reason: 'needsTree', badTiles: [[tx, ty]] });
     expect(canPlace(at(pl(OAK, tx, ty), pl('(BC)105', tx, ty)), '(BC)264', tx, ty)).toEqual({ ok: false, reason: 'occupied', badTiles: [[tx, ty]] });
   });

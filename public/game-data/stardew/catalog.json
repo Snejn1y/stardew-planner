@@ -8740,7 +8740,8 @@
    },
    "meta": {
     "seedItemId": "MossySeed",
-    "randomVariants": "10,11,12"
+    "randomVariants": "10,11,12",
+    "canBeTapped": true
    }
   },
   {

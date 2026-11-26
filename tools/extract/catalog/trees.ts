@@ -90,8 +90,9 @@ export function buildWildTrees(): CatalogItem[] {
     const [key, d] = types[0];
     const meta: Record<string, string | number | boolean> = { seedItemId };
     if (types.length > 1) meta.randomVariants = types.map(([k]) => k).join(',');
-    // WildTreeData.CanBeTapped (TapItems non-empty) of the drawn (first) type; tappers need it.
-    if ((d.TapItems?.length ?? 0) > 0) meta.canBeTapped = true;
+    // WildTreeData.CanBeTapped (TapItems non-empty); tappers need it. With random variants (Mossy 10/11/12, only 12
+    // tappable) the planted type is unknown, so it is set when any variant is tappable: forbid only what the game must.
+    if (types.some(([, t]) => (t.TapItems?.length ?? 0) > 0)) meta.canBeTapped = true;
     return {
       id: `tree:${key}`,
       name: WILD_TREE_NAMES[key] ?? `Tree ${key}`,
