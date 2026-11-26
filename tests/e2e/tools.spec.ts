@@ -321,12 +321,18 @@ test('the grid button turns the grid off and on, and it stays as set after a rel
   await expect(page.getByRole('button', { name: 'Сітка' })).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('all zones on shows the legend', async ({ page }) => {
+test('the zones menu shows only the chosen kinds, with their legend', async ({ page }) => {
   await openApp(page);
-  await page.getByRole('button', { name: 'Усі зони дії' }).click();
-  await expect(page.getByRole('note', { name: 'Усі зони дії' })).toContainText('Без опудала');
-  await page.getByRole('button', { name: 'Усі зони дії' }).click();
-  await expect(page.getByRole('note', { name: 'Усі зони дії' })).toBeHidden();
+  await page.getByRole('button', { name: 'Зони дії' }).click();
+  const menu = page.getByRole('group', { name: 'Зони дії' });
+  await menu.getByRole('checkbox', { name: 'Опудала' }).check();
+  const legend = page.getByRole('note', { name: 'Легенда зон' });
+  await expect(legend).toContainText('Без опудала');
+  await expect(legend).not.toContainText('Полив');
+  await menu.getByRole('button', { name: 'Усі' }).click();
+  await expect(legend).toContainText('Полив');
+  await menu.getByRole('button', { name: 'Сховати' }).click();
+  await expect(legend).toBeHidden();
 });
 
 test('switching farm asks first and never changes the current plan', async ({ page }) => {

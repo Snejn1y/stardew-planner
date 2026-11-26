@@ -143,7 +143,7 @@ export class Scene {
   private readonly dirty = new Map<string, Set<number>>([['fence', new Set()], ['flooring', new Set()], ['hoedirt', new Set()]]);
   private readonly seen = new Set<string>();
   private ghostStates: Ghost[] = [];
-  private showAllAoe = false;
+  private aoeKinds = new Set<AoeKind>();
   private showGrid = true;
   private selection: string[] = [];
   private marquee: { x0: number; y0: number; x1: number; y1: number } | null = null;
@@ -287,8 +287,9 @@ export class Scene {
     this.requestRender();
   }
 
-  setShowAllAoe(on: boolean): void {
-    this.showAllAoe = on;
+  /** Zone kinds drawn for every placement (empty: only the selection's zones). */
+  setAoeKinds(kinds: readonly AoeKind[]): void {
+    this.aoeKinds = new Set(kinds);
     if (this.live) { this.drawAoe(); this.requestRender(); }
   }
 
@@ -529,7 +530,7 @@ export class Scene {
   }
 
   /**
-   * Zones of the selected placements, or of every placement when showAllAoe. Sprinkler coverage is filled blue;
+   * Zones of the selected placements, plus every placement's zones of the kinds turned on (setAoeKinds). Sprinkler coverage is filled blue;
    * scarecrow, bee house and Junimo hut zones get a light wash and the outline of their union in their own colour,
    * so overlapping kinds stay readable. With every zone shown, coverage gaps are marked too: tilled soil no sprinkler
    * reaches (once the plan has a sprinkler) and crops no scarecrow covers (once it has a scarecrow).
@@ -547,8 +548,13 @@ export class Scene {
       if (!set) zones.set(kind, set = new Set());
       for (const [tx, ty] of aoeTiles(e.item, e.x, e.y, map)) set.add(ty * STRIDE + tx);
     };
-    if (this.showAllAoe) for (const e of this.entries.values()) add(e);
-    else for (const uid of this.selection) { const e = this.entries.get(uid); if (e) add(e); }
+    const shown = this.aoeKinds;
+    if (shown.size) for (const e of this.entries.values()) { const k = aoeKind(e.item); if (k && shown.has(k)) add(e); }
+    for (const uid of this.selection) {
+      const e = this.entries.get(uid);
+      const k = e && aoeKind(e.item);
+      if (e && k && !shown.has(k)) add(e); // already drawn when its kind is on
+    }
     const line = 3 / this.cam.scale;
     for (const [kind, tiles] of zones) {
       if (tiles.size === 0) continue;
@@ -563,8 +569,9 @@ export class Scene {
         g.stroke({ width: line, color, alpha: 1 });
       }
     }
-    if (!this.showAllAoe) return;
-    const water = zones.get('water'), crows = zones.get('scarecrow');
+    // Gaps only for kinds shown farm-wide: a selected sprinkler alone says nothing about the rest of the field.
+    const water = shown.has('water') ? zones.get('water') : undefined;
+    const crows = shown.has('scarecrow') ? zones.get('scarecrow') : undefined;
     let dry = false, bare = false;
     for (const e of this.entries.values()) {
       const k = e.y * STRIDE + e.x;

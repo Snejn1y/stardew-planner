@@ -1,5 +1,6 @@
 /** Ukrainian UI text. Item names stay English (game data). */
 import type { Catalog, FarmTypeId, Season } from '../stardew/data/types';
+import type { AoeKind } from '../stardew/render/aoeStyle';
 import type { RejectReason } from '../stardew/rules/check';
 import type { Warning } from '../stardew/rules/warnings';
 
@@ -10,6 +11,8 @@ export const FARM_NAMES: Record<FarmTypeId, string> = {
   standard: 'Стандартна ферма', riverland: 'Річкова ферма', forest: 'Лісова ферма', hilltop: 'Ферма на пагорбі',
   wilderness: 'Дика ферма', fourcorners: 'Ферма «Чотири кути»', beach: 'Пляжна ферма', meadowlands: 'Лугова ферма',
 };
+
+export const ZONE_NAMES: Record<AoeKind, string> = { water: 'Полив', scarecrow: 'Опудала', bees: 'Вулики', junimo: 'Хатини джунімо' };
 
 export const SEASON_NAMES: Record<Season, string> = { spring: 'Весна', summer: 'Літо', fall: 'Осінь', winter: 'Зима' };
 
@@ -32,11 +35,10 @@ export const T = {
   redo: 'Повторити',
   plans: 'План',
   newPlan: 'Новий план',
-  allAoe: 'Усі зони дії',
-  legendWater: 'Полив',
-  legendScarecrow: 'Опудала',
-  legendBees: 'Вулики',
-  legendJunimo: 'Хатини джунімо',
+  allAoe: 'Зони дії',
+  zonesAll: 'Усі',
+  zonesNone: 'Сховати',
+  legend: 'Легенда зон',
   legendDry: 'Не полито',
   legendCrows: 'Без опудала',
   grid: 'Сітка',

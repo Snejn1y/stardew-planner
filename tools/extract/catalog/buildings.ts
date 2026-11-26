@@ -74,6 +74,24 @@ function tileProperties(d: BuildingData): CatalogItem['tileProperties'] {
   return groups.length ? groups : undefined;
 }
 
+/**
+ * FishPond.draw for an empty pond: the water base (0,80 80x80, tinted Color(60,126,150)) under the 80x80 stone frame;
+ * above it the water-edge highlight (16,160 48x7 at +16,+11) and netting style 0 (80,0 80x48, bottom 32 px above
+ * the pond's bottom edge; the game picks the style from the tile, (tileX/3 + tileY/3) % 3). The animated water
+ * tiles from Cursors are not drawn.
+ */
+function fishPondLayers(texture: string, h: number): Pick<SpriteRef, 'underlays' | 'overlays'> {
+  const url = textureUrl(texture);
+  const bottom = h * 16;
+  return {
+    underlays: [{ texture: url, x: 0, y: 80, w: 80, h: 80, offsetX: 0, offsetY: bottom - 80, tint: '#3C7E96' }],
+    overlays: [
+      { texture: url, x: 16, y: 160, w: 48, h: 7, offsetX: 16, offsetY: 11 },
+      { texture: url, x: 80, y: 0, w: 80, h: 48, offsetX: 0, offsetY: bottom - 32 - 80 },
+    ],
+  };
+}
+
 /** JunimoHut.cropHarvestRadius. */
 const JUNIMO_HARVEST_RADIUS = 8;
 
@@ -169,7 +187,7 @@ export function buildBuildings(): CatalogItem[] {
         // Building.draw: position (tileX, tileY + tilesHigh) + DrawOffset, origin (0, sourceRect.Height).
         offsetX: dx,
         offsetY: h * 16 - rect.h + dy,
-        ...drawLayers(d, rect.h, h),
+        ...(d.BuildingType === 'StardewValley.Buildings.FishPond' ? fishPondLayers(d.Texture, h) : drawLayers(d, rect.h, h)),
       },
     };
     const blocked = blockedTiles(d);

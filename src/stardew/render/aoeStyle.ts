@@ -3,6 +3,7 @@ import type { CatalogItem } from '../data/types';
 
 /** Zone kinds drawn apart when every zone is shown: sprinklers filled, the rest outlined in their colour. */
 export type AoeKind = 'water' | 'scarecrow' | 'bees' | 'junimo';
+export const AOE_KINDS: readonly AoeKind[] = ['water', 'scarecrow', 'bees', 'junimo'];
 /** Picked to stand out on sand, grass and water (orange and yellow vanished on the farm's sand). */
 export const AOE_COLORS: Record<AoeKind, number> = { water: 0x3fa9f5, scarecrow: 0xc94cff, bees: 0xff4fa3, junimo: 0x2ee86a };
 /** Tilled soil no sprinkler reaches. */

@@ -438,7 +438,39 @@
     "w": 80,
     "h": 80,
     "offsetX": 0,
-    "offsetY": 0
+    "offsetY": 0,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Fish Pond.png",
+      "x": 0,
+      "y": 80,
+      "w": 80,
+      "h": 80,
+      "offsetX": 0,
+      "offsetY": 0,
+      "tint": "#3C7E96"
+     }
+    ],
+    "overlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Fish Pond.png",
+      "x": 16,
+      "y": 160,
+      "w": 48,
+      "h": 7,
+      "offsetX": 16,
+      "offsetY": 11
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Fish Pond.png",
+      "x": 80,
+      "y": 0,
+      "w": 80,
+      "h": 48,
+      "offsetX": 0,
+      "offsetY": -32
+     }
+    ]
    },
    "meta": {
     "builder": "Robin",

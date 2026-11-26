@@ -171,3 +171,18 @@ describe('grid', () => {
     expect(make(storage).getState().showGrid).toBe(false);
   });
 });
+
+describe('zones menu', () => {
+  it('shows chosen zone kinds; all / none', () => {
+    const s = make();
+    s.toggleAoeKind('scarecrow');
+    s.toggleAoeKind('water');
+    expect(s.getState()).toMatchObject({ aoeKinds: ['water', 'scarecrow'], showAllAoe: true });
+    s.toggleAoeKind('water');
+    expect(s.getState().aoeKinds).toEqual(['scarecrow']);
+    s.setShowAllAoe(true);
+    expect(s.getState().aoeKinds).toEqual(['water', 'scarecrow', 'bees', 'junimo']);
+    s.setShowAllAoe(false);
+    expect(s.getState()).toMatchObject({ aoeKinds: [], showAllAoe: false });
+  });
+});

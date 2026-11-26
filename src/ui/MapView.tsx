@@ -93,7 +93,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     const loadFarm = () => { void scene.setFarm(st.map, st.plan.season); };
     scene.setPlan(st.plan, st.warnings);
     scene.setShowGrid(st.showGrid);
-    scene.setShowAllAoe(st.showAllAoe);
+    scene.setAoeKinds(st.aoeKinds);
     scene.setSelection(st.selection);
     setCam(cam);
     loadFarm();
@@ -104,7 +104,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       if (st.map !== prev.map) { loadFarm(); setCam(fit()); installDebug(); } else if (st.plan.season !== prev.plan.season) loadFarm();
       if (st.plan !== prev.plan || st.warnings !== prev.warnings) { scene.setPlan(st.plan, st.warnings); drawMinimap(); }
       if (st.selection !== prev.selection) scene.setSelection(st.selection);
-      if (st.showAllAoe !== prev.showAllAoe) scene.setShowAllAoe(st.showAllAoe);
+      if (st.aoeKinds !== prev.aoeKinds) scene.setAoeKinds(st.aoeKinds);
       if (st.showGrid !== prev.showGrid) scene.setShowGrid(st.showGrid);
       if (st.mode !== prev.mode || st.selectedItem !== prev.selectedItem || st.rectVariant !== prev.rectVariant) clearOverlays();
       else if (st.placeItem !== prev.placeItem) showHover(); // rotated: the ghost turns where it stands

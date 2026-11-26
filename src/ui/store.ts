@@ -14,6 +14,7 @@ import { randomUid } from '../core/uid';
 import type { ToolMode } from '../core/input/controller';
 import { placeGreedy, rectOutline, type TilePos } from '../core/input/stroke';
 import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/types';
+import { AOE_KINDS, type AoeKind } from '../stardew/render/aoeStyle';
 import {
   addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, replaceItemCmd, type LiveIndex, type Placement, type Plan,
 } from '../stardew/plan/model';
@@ -73,6 +74,9 @@ export interface AppState {
   showGrid: boolean;
   canUndo: boolean;
   canRedo: boolean;
+  /** Zone kinds shown for every placement (empty: only the selection's zones). */
+  aoeKinds: AoeKind[];
+  /** Any zone kind is shown for every placement. */
   showAllAoe: boolean;
   /** True while a stroke is collecting commands. */
   stroking: boolean;
@@ -176,7 +180,7 @@ export class PlannerStore {
       map: this.map, catalog: this.catalog, plan, committed: plan, warnings: [], mode: 'paint',
       selectedItem, favourites, rectVariant: this.rectVariantFor(selectedItem), placeItem: selectedItem, rotation: 0, selection: [],
       showGrid: readValue(this.storage, GRID_KEY) !== '0',
-      canUndo: false, canRedo: false, showAllAoe: false, stroking: false, planId: deps.planId ?? this.uid(),
+      canUndo: false, canRedo: false, aoeKinds: [], showAllAoe: false, stroking: false, planId: deps.planId ?? this.uid(),
     };
     this.state.warnings = planWarnings(this.context());
     this.warnedFor = plan;
@@ -398,7 +402,20 @@ export class PlannerStore {
     this.set({ favourites });
   }
 
-  setShowAllAoe = (on: boolean): void => { this.set({ showAllAoe: on }); };
+  /** Every zone kind on, or all off. */
+  setShowAllAoe = (on: boolean): void => { this.setAoeKinds(on ? [...AOE_KINDS] : []); };
+
+  /** Show these zone kinds for every placement (kept in AOE_KINDS order). */
+  setAoeKinds = (kinds: AoeKind[]): void => {
+    const aoeKinds = AOE_KINDS.filter((k) => kinds.includes(k));
+    this.set({ aoeKinds, showAllAoe: aoeKinds.length > 0 });
+  };
+
+  /** Turn one zone kind on or off. */
+  toggleAoeKind = (kind: AoeKind): void => {
+    const cur = this.state.aoeKinds;
+    this.setAoeKinds(cur.includes(kind) ? cur.filter((k) => k !== kind) : [...cur, kind]);
+  };
 
   /** Show or hide the tile grid (remembered). */
   setShowGrid = (on: boolean): void => {
