@@ -7,10 +7,12 @@ import { ConfirmDialog, UnsavedDialog } from './Dialog';
 import { MapView, type MapApi } from './MapView';
 import { clearHash, PlanManager, resolveInitial, type Initial, type Notice, type UnsavedChoice } from './plans';
 import { PlansDialog } from './PlansDialog';
-import { browserStorage, createStore, StoreContext, type PlannerStore } from './store';
+import { browserStorage, createStore, StoreContext, useStore, type PlannerStore } from './store';
 import { FARM_NAMES, FARMS, SEASONS, T } from './text';
 import { Toolbar } from './Toolbar';
 import { TopBar } from './TopBar';
+import { UpdateBanner } from './UpdateBanner';
+import { applyServiceWorkerUpdate, onUpdateAvailable } from '../pwa/register';
 import './app.css';
 
 function initialFromUrl() {
@@ -52,6 +54,9 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
   const [pendingFarm, setPendingFarm] = useState<FarmTypeId | null>(null);
   const [notice, setNotice] = useState<Notice | null>(initial.notice ?? null);
   const [unsaved, setUnsaved] = useState<((c: UnsavedChoice) => void) | null>(null);
+  const stroking = useStore((s) => s.stroking);
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => onUpdateAvailable(() => setUpdateReady(true)), []);
   const mapApi = useRef<MapApi>(null);
   const closeCatalog = useCallback(() => setCatalogOpen(false), []);
   const closePlans = useCallback(() => setPlansOpen(false), []);
@@ -97,6 +102,7 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
           onConfirm={confirmFarm} onCancel={cancelFarm} />
       )}
       {unsaved && <UnsavedDialog onChoose={(c) => { unsaved(c); setUnsaved(null); }} />}
+      {updateReady && <UpdateBanner stroking={stroking} onUpdate={applyServiceWorkerUpdate} />}
       {notice && (
         <div className={`notice${notice.kind === 'error' ? ' is-error' : ''}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
           <p>{notice.text}</p>

@@ -1,8 +1,21 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+
+/** Content hash of the extracted game data (catalog + farm JSON); changes whenever the extractor output changes. */
+function gameDataVersion(): string {
+  const root = 'public/game-data/stardew';
+  const h = createHash('sha256');
+  const files = ['catalog.json', ...readdirSync(`${root}/farms`).filter((f) => f.endsWith('.json')).sort().map((f) => `farms/${f}`)];
+  for (const f of files) h.update(f).update(readFileSync(`${root}/${f}`));
+  return h.digest('hex').slice(0, 10);
+}
+const DATA_VERSION = gameDataVersion();
 
 export default defineConfig({
+  define: { __GAME_DATA_VERSION__: JSON.stringify(DATA_VERSION) },
   plugins: [
     react(),
     VitePWA({
@@ -35,7 +48,7 @@ export default defineConfig({
         runtimeCaching: [{
           urlPattern: ({ url }) => url.pathname.includes('/game-data/'),
           handler: 'CacheFirst',
-          options: { cacheName: 'game-data', cacheableResponse: { statuses: [200] }, rangeRequests: true },
+          options: { cacheName: `game-data-${DATA_VERSION}`, cacheableResponse: { statuses: [200] }, rangeRequests: true },
         }],
       },
     }),

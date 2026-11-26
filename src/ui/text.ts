@@ -22,6 +22,8 @@ export const categoryName = (c: string): string => CATEGORY_NAMES[c] ?? c;
 
 export const T = {
   loading: 'Завантаження…',
+  updateAvailable: 'Доступна нова версія',
+  updateNow: 'Оновити',
   loadFailed: 'Не вдалося завантажити дані гри.',
   farm: 'Ферма',
   season: 'Сезон',
