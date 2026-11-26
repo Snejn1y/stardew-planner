@@ -1,11 +1,15 @@
 // Manual check: serve a build made with BASE_PATH under that sub-path and verify the app boots, caches offline and has no 404s.
 // Usage: BASE_PATH=/sfp-test/ npm run build && BASE_PATH=/sfp-test/ node tools/check-subpath.mjs
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const base = process.env.BASE_PATH ?? '/';
-const origin = 'http://localhost:4173';
-const srv = spawn('npx', ['vite', 'preview', '--strictPort'], { shell: true, stdio: 'ignore', env: process.env });
+// Dedicated port (not the e2e one) and no shell: srv.kill() must kill vite itself, not a wrapper shell (it leaked on Windows).
+const port = 4180;
+const origin = `http://localhost:${port}`;
+const viteBin = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url));
+const srv = spawn(process.execPath, [viteBin, 'preview', '--strictPort', '--port', String(port)], { stdio: 'ignore', env: process.env });
 const fail = (m) => { console.error('FAIL', m); srv.kill(); process.exit(1); };
 try {
   for (let i = 0; i < 50; i++) { try { if ((await fetch(origin + base)).ok) break; } catch { /* wait */ } await new Promise((r) => setTimeout(r, 300)); }
