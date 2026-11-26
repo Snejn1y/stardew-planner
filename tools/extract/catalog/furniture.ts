@@ -63,8 +63,10 @@ export function buildFurniture(): CatalogItem[] {
 
     // FurnitureDataDefinition.GetData: texture field 9, sprite index field 8 (else the numeric id).
     const texture = f[9] || 'TileSheets\\furniture';
-    const spriteIndex = f[8] ? Number(f[8]) : Number(key);
-    if (!Number.isInteger(spriteIndex)) throw new Error(`${qid}: no sprite index`);
+    // GetSpriteIndex: ArgUtility.GetInt(fields, 8, -1) if > -1, else the id if numeric.
+    const field8 = f[8] ? Number.parseInt(f[8], 10) : -1;
+    const spriteIndex = field8 > -1 ? field8 : /^-?\d+$/.test(key) ? Number(key) : -1;
+    if (spriteIndex < 0) throw new Error(`${qid}: no sprite index`);
     const texW = textureSize(texture).w;
     const [sw, sh] = size(f[2], DEFAULT_SPRITE[type] ?? [1, 2]);
     // RecalculateBoundingBox: no field => 1x1; "-1" => type default.

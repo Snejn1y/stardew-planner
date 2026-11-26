@@ -154,10 +154,22 @@ describe('trees and bushes', () => {
     expect(get('fruitTree:633').sprite.y).toBe(5 * 80 + 48); // Apple, row 5
   });
 
-  it.runIf(contentPresent)('every wild tree type from Data/WildTrees is present', () => {
-    for (const key of Object.keys(data<Record<string, unknown>>('WildTrees'))) {
-      expect(get(`tree:${key}`).kind, key).toBe('wildTree');
+  it.runIf(contentPresent)('every SeedPlantable wild tree is present (one entry per seed); non-plantable absent', () => {
+    const trees = data<Record<string, { SeedPlantable: boolean; SeedItemId: string | null }>>('WildTrees');
+    const seeds = new Map<string, string>(); // seed → first tree key
+    for (const [key, t] of Object.entries(trees)) {
+      if (t.SeedPlantable && t.SeedItemId && !seeds.has(t.SeedItemId)) seeds.set(t.SeedItemId, key);
     }
+    for (const [seed, key] of seeds) expect(get(`tree:${key}`), key).toMatchObject({ kind: 'wildTree', meta: { seedItemId: seed } });
+    expect(catalog.items.filter((i) => i.kind === 'wildTree')).toHaveLength(seeds.size);
+    for (const key of ['6', '9']) expect(byId.has(`tree:${key}`), key).toBe(false); // palms: SeedPlantable false
+  });
+
+  it('Mossy Seed trees collapse to one entry drawn as the first variant', () => {
+    const mossy = get('tree:10');
+    expect(mossy.meta).toMatchObject({ seedItemId: 'MossySeed', randomVariants: '10,11,12' });
+    expect(mossy.sprite.texture).toBe(tex('TerrainFeatures/tree1_greenRain'));
+    for (const key of ['11', '12']) expect(byId.has(`tree:${key}`), key).toBe(false);
   });
 
   it('Oak: mature stump + crown, per-season textures', () => {
@@ -170,16 +182,10 @@ describe('trees and bushes', () => {
   });
 
   it('season sprites only where the game draws differently', () => {
-    expect(get('tree:6').seasonSprites).toBeUndefined(); // palm: one texture
     expect(get('tree:13').seasonSprites).toBeUndefined(); // mystic: same texture every season
     expect(Object.keys(get('tree:3').seasonSprites ?? {}).sort()).toEqual(['fall', 'winter']); // pine: summer uses spring
     const mushroom = get('tree:7'); // IsStumpDuringWinter
     expect(mushroom.seasonSprites?.winter).toEqual({ texture: tex('TerrainFeatures/mushroom_tree'), x: 32, y: 96, w: 16, h: 32, offsetX: 0, offsetY: -16 });
-  });
-
-  it('non-plantable wild trees are flagged', () => {
-    expect(get('tree:6').meta?.seedPlantable).toBe(false);
-    expect(get('tree:1').meta?.seedPlantable).toBe(true);
   });
 
   it('tea bush: mature sprite per season', () => {

@@ -23,8 +23,9 @@ interface WildTreeData {
  * Unknown (modded) keys fall back to "Tree <key>".
  */
 const WILD_TREE_NAMES: Record<string, string> = {
-  1: 'Oak Tree', 2: 'Maple Tree', 3: 'Pine Tree', 6: 'Palm Tree', 7: 'Mushroom Tree', 8: 'Mahogany Tree',
-  9: 'Palm Tree (Island)', 10: 'Mossy Oak Tree', 11: 'Mossy Maple Tree', 12: 'Mossy Pine Tree', 13: 'Mystic Tree',
+  1: 'Oak Tree', 2: 'Maple Tree', 3: 'Pine Tree', 7: 'Mushroom Tree', 8: 'Mahogany Tree',
+  10: 'Mossy Tree', // Mossy Seed: random among 10/11/12
+  13: 'Mystic Tree',
 };
 
 /** FruitTree.draw at growthStage 4 (mature), cosmetic season = the farm's season. Fruit and shadow omitted. */
@@ -71,17 +72,23 @@ export function buildFruitTrees(): CatalogItem[] {
   }));
 }
 
+/**
+ * One entry per plantable wild tree seed (Tree.GetWildTreeSeedLookup); trees no player action creates (palms) are
+ * left out. When one seed maps to several types (Mossy Seed → 10/11/12, ResolveTreeTypeFromSeed picks at random),
+ * the entry is keyed and drawn by the first type in data order and lists all types in meta.randomVariants.
+ */
 export function buildWildTrees(): CatalogItem[] {
-  const all = readData<Record<string, WildTreeData>>('WildTrees');
-  // Tree.GetWildTreeSeedLookup: plantable seed → tree types (ResolveTreeTypeFromSeed picks one at random).
-  const typesPerSeed = new Map<string, number>();
-  for (const d of Object.values(all)) {
-    if (d.SeedPlantable && d.SeedItemId) typesPerSeed.set(d.SeedItemId, (typesPerSeed.get(d.SeedItemId) ?? 0) + 1);
+  const typesPerSeed = new Map<string, [string, WildTreeData][]>();
+  for (const [key, d] of Object.entries(readData<Record<string, WildTreeData>>('WildTrees'))) {
+    if (!d.SeedPlantable || !d.SeedItemId) continue;
+    const list = typesPerSeed.get(d.SeedItemId) ?? [];
+    list.push([key, d]);
+    typesPerSeed.set(d.SeedItemId, list);
   }
-  return Object.entries(all).map(([key, d]) => {
-    const meta: Record<string, string | number | boolean> = { seedPlantable: d.SeedPlantable && !!d.SeedItemId };
-    if (d.SeedItemId) meta.seedItemId = d.SeedItemId;
-    if (d.SeedPlantable && d.SeedItemId && typesPerSeed.get(d.SeedItemId)! > 1) meta.randomFromSeed = true;
+  return [...typesPerSeed].map(([seedItemId, types]) => {
+    const [key, d] = types[0];
+    const meta: Record<string, string | number | boolean> = { seedItemId };
+    if (types.length > 1) meta.randomVariants = types.map(([k]) => k).join(',');
     return {
       id: `tree:${key}`,
       name: WILD_TREE_NAMES[key] ?? `Tree ${key}`,

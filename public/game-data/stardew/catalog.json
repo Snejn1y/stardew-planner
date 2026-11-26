@@ -8339,7 +8339,6 @@
     }
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "(O)309"
    }
   },
@@ -8437,7 +8436,6 @@
     }
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "(O)310"
    }
   },
@@ -8515,44 +8513,7 @@
     }
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "(O)311"
-   }
-  },
-  {
-   "id": "tree:6",
-   "name": "Palm Tree",
-   "category": "Trees",
-   "kind": "wildTree",
-   "layer": "main",
-   "footprint": {
-    "w": 1,
-    "h": 1
-   },
-   "passable": false,
-   "sprite": {
-    "texture": "game-data/stardew/textures/TerrainFeatures/tree_palm.png",
-    "x": 32,
-    "y": 96,
-    "w": 16,
-    "h": 32,
-    "offsetX": 0,
-    "offsetY": -16,
-    "overlays": [
-     {
-      "texture": "game-data/stardew/textures/TerrainFeatures/tree_palm.png",
-      "x": 0,
-      "y": 0,
-      "w": 48,
-      "h": 96,
-      "offsetX": -16,
-      "offsetY": -80
-     }
-    ]
-   },
-   "meta": {
-    "seedPlantable": false,
-    "seedItemId": "(O)88"
    }
   },
   {
@@ -8598,7 +8559,6 @@
     }
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "(O)891"
    }
   },
@@ -8696,49 +8656,12 @@
     }
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "(O)292"
    }
   },
   {
-   "id": "tree:9",
-   "name": "Palm Tree (Island)",
-   "category": "Trees",
-   "kind": "wildTree",
-   "layer": "main",
-   "footprint": {
-    "w": 1,
-    "h": 1
-   },
-   "passable": false,
-   "sprite": {
-    "texture": "game-data/stardew/textures/TerrainFeatures/tree_palm2.png",
-    "x": 32,
-    "y": 96,
-    "w": 16,
-    "h": 32,
-    "offsetX": 0,
-    "offsetY": -16,
-    "overlays": [
-     {
-      "texture": "game-data/stardew/textures/TerrainFeatures/tree_palm2.png",
-      "x": 0,
-      "y": 0,
-      "w": 48,
-      "h": 96,
-      "offsetX": -16,
-      "offsetY": -80
-     }
-    ]
-   },
-   "meta": {
-    "seedPlantable": false,
-    "seedItemId": "(O)88"
-   }
-  },
-  {
    "id": "tree:10",
-   "name": "Mossy Oak Tree",
+   "name": "Mossy Tree",
    "category": "Trees",
    "kind": "wildTree",
    "layer": "main",
@@ -8810,156 +8733,8 @@
     }
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "MossySeed",
-    "randomFromSeed": true
-   }
-  },
-  {
-   "id": "tree:11",
-   "name": "Mossy Maple Tree",
-   "category": "Trees",
-   "kind": "wildTree",
-   "layer": "main",
-   "footprint": {
-    "w": 1,
-    "h": 1
-   },
-   "passable": false,
-   "sprite": {
-    "texture": "game-data/stardew/textures/TerrainFeatures/tree2_greenRain.png",
-    "x": 32,
-    "y": 96,
-    "w": 16,
-    "h": 32,
-    "offsetX": 0,
-    "offsetY": -16,
-    "overlays": [
-     {
-      "texture": "game-data/stardew/textures/TerrainFeatures/tree2_greenRain.png",
-      "x": 0,
-      "y": 0,
-      "w": 48,
-      "h": 96,
-      "offsetX": -16,
-      "offsetY": -80
-     }
-    ]
-   },
-   "seasonSprites": {
-    "fall": {
-     "texture": "game-data/stardew/textures/TerrainFeatures/tree2_greenRain_fall.png",
-     "x": 32,
-     "y": 96,
-     "w": 16,
-     "h": 32,
-     "offsetX": 0,
-     "offsetY": -16,
-     "overlays": [
-      {
-       "texture": "game-data/stardew/textures/TerrainFeatures/tree2_greenRain_fall.png",
-       "x": 0,
-       "y": 0,
-       "w": 48,
-       "h": 96,
-       "offsetX": -16,
-       "offsetY": -80
-      }
-     ]
-    },
-    "winter": {
-     "texture": "game-data/stardew/textures/TerrainFeatures/tree2_greenRain_winter.png",
-     "x": 32,
-     "y": 96,
-     "w": 16,
-     "h": 32,
-     "offsetX": 0,
-     "offsetY": -16,
-     "overlays": [
-      {
-       "texture": "game-data/stardew/textures/TerrainFeatures/tree2_greenRain_winter.png",
-       "x": 0,
-       "y": 0,
-       "w": 48,
-       "h": 96,
-       "offsetX": -16,
-       "offsetY": -80
-      }
-     ]
-    }
-   },
-   "meta": {
-    "seedPlantable": true,
-    "seedItemId": "MossySeed",
-    "randomFromSeed": true
-   }
-  },
-  {
-   "id": "tree:12",
-   "name": "Mossy Pine Tree",
-   "category": "Trees",
-   "kind": "wildTree",
-   "layer": "main",
-   "footprint": {
-    "w": 1,
-    "h": 1
-   },
-   "passable": false,
-   "sprite": {
-    "texture": "game-data/stardew/textures/TerrainFeatures/tree3_greenRain.png",
-    "x": 32,
-    "y": 96,
-    "w": 16,
-    "h": 32,
-    "offsetX": 0,
-    "offsetY": -16,
-    "overlays": [
-     {
-      "texture": "game-data/stardew/textures/TerrainFeatures/tree3_greenRain.png",
-      "x": 0,
-      "y": 0,
-      "w": 48,
-      "h": 96,
-      "offsetX": -16,
-      "offsetY": -80
-     }
-    ]
-   },
-   "seasonSprites": {
-    "fall": {
-     "texture": "game-data/stardew/textures/TerrainFeatures/tree3_greenRain_fall.png",
-     "x": 32,
-     "y": 96,
-     "w": 16,
-     "h": 32,
-     "offsetX": 0,
-     "offsetY": -16,
-     "overlays": [
-      {
-       "texture": "game-data/stardew/textures/TerrainFeatures/tree3_greenRain_fall.png",
-       "x": 0,
-       "y": 0,
-       "w": 48,
-       "h": 96,
-       "offsetX": -16,
-       "offsetY": -80
-      }
-     ]
-    },
-    "winter": {
-     "texture": "game-data/stardew/textures/TerrainFeatures/tree3_greenRain_winter.png",
-     "x": 32,
-     "y": 96,
-     "w": 16,
-     "h": 32,
-     "offsetX": 0,
-     "offsetY": -16
-    }
-   },
-   "meta": {
-    "seedPlantable": true,
-    "seedItemId": "MossySeed",
-    "randomFromSeed": true
+    "randomVariants": "10,11,12"
    }
   },
   {
@@ -8994,7 +8769,6 @@
     ]
    },
    "meta": {
-    "seedPlantable": true,
     "seedItemId": "MysticTreeSeed"
    }
   },
