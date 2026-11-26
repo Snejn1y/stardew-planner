@@ -119,6 +119,29 @@ test.describe('pencil', () => {
     expect(await where()).toEqual([[AREA.x + 3, AREA.y]]);
   });
 
+  test('select mode: the Pencil drags the selection while a palm rests on the screen', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
+    await page.getByRole('button', { name: 'Вибір' }).click();
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
+    await expect(page.getByRole('button', { name: 'Видалити' })).toBeVisible();
+    const palm = await at(4, 4);
+    const touch = (type: string) => page.evaluate(({ type, palm }) => {
+      document.querySelector('canvas[data-scene]')!.dispatchEvent(new PointerEvent(type, {
+        pointerId: 20, pointerType: 'touch', isPrimary: true, clientX: palm.x, clientY: palm.y, button: 0,
+        buttons: type === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true, composed: true,
+      }));
+    }, { type, palm });
+    await touch('pointerdown');
+    await pen(page, 'canvas[data-scene]', [await at(0, 0), await at(1, 1), await at(2, 1)]);
+    await touch('pointerup');
+    const where = await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements
+      .filter((p) => p.itemId === '(O)645').map((p) => [p.x, p.y]));
+    expect(where).toEqual([[AREA.x + 2, AREA.y + 1]]);
+  });
+
   test('a minimap tap moves the camera', async ({ page }) => {
     await openApp(page);
     await zoomToArea(page);

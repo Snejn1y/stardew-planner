@@ -18,6 +18,7 @@ import { Minimap } from '../stardew/render/minimap';
 import { Scene } from '../stardew/render/scene';
 import type { AppState, PlannerStore } from './store';
 import { T } from './text';
+import { mayStartMoveDrag } from './moveDrag';
 import { ZoomControls } from './ZoomControls';
 
 export interface MapApi { centreOn(uid: string): void; thumbnail(maxW: number): Promise<Blob | undefined> }
@@ -169,7 +170,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     });
 
     // --- DOM wiring -------------------------------------------------------------
-    const active = new Set<number>();
+    const active = new Map<number, PointerLike['pointerType']>();
     const like = (e: PointerEvent): PointerLike => {
       const r = canvas.getBoundingClientRect();
       const pointerType = e.pointerType === 'pen' || e.pointerType === 'touch' ? e.pointerType : 'mouse';
@@ -178,10 +179,10 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     const onDown = (e: PointerEvent) => {
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic or already gone */ }
-      active.add(e.pointerId);
       const p = like(e);
+      active.set(e.pointerId, p.pointerType);
       const s = store.getState();
-      if (!drag && active.size === 1 && s.mode === 'select' && s.selection && (p.pointerType !== 'mouse' || p.button === 0)) {
+      if (!drag && s.mode === 'select' && s.selection && mayStartMoveDrag(active, p)) {
         const sel = store.selectedPlacement();
         const item = sel && store.item(sel.itemId);
         const t = screenToTile(cam, p.clientX, p.clientY);
