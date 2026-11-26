@@ -26,6 +26,10 @@ describe('getProp (GameLocation.doesTileHaveProperty)', () => {
     expect(getProp(map, 'Back', 1, 0, 'Diggable', { ignoreTileSheet: true })).toBeUndefined();
     expect(getProp(map, 'Back', 2, 0, 'Type', { ignoreTileSheet: true })).toBe('Stone');
   });
+  it('tileSheetOnly reads only tileset properties', () => {
+    expect(getProp(map, 'Back', 0, 0, 'NoSpawn', { tileSheetOnly: true })).toBe('T');
+    expect(getProp(map, 'Back', 2, 0, 'Type', { tileSheetOnly: true })).toBeUndefined();
+  });
   it('missing tile / property / out of range → undefined; names are case-sensitive', () => {
     expect(getProp(map, 'Buildings', 0, 0, 'NoSpawn')).toBeUndefined();
     expect(getProp(map, 'Back', 0, 0, 'nospawn')).toBeUndefined();

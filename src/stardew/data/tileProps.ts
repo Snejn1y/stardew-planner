@@ -11,14 +11,16 @@ function sources(map: PropMap, layer: LayerName, x: number, y: number) {
 /**
  * Map part of GameLocation.doesTileHaveProperty: the per-tile property first, then (unless
  * ignoreTileSheet) the tileset property. Property names are case-sensitive, as in xTile.
+ * tileSheetOnly reads only the tileset property (code that reads Tile.TileIndexProperties directly,
+ * e.g. GameLocation.isTilePassable).
  */
 export function getProp(
   map: PropMap, layer: LayerName, x: number, y: number, name: string,
-  opts?: { ignoreTileSheet?: boolean },
+  opts?: { ignoreTileSheet?: boolean; tileSheetOnly?: boolean },
 ): string | undefined {
   const s = sources(map, layer, x, y);
   if (!s) return undefined;
-  if (s.tile && Object.hasOwn(s.tile, name)) return s.tile[name];
+  if (!opts?.tileSheetOnly && s.tile && Object.hasOwn(s.tile, name)) return s.tile[name];
   if (!opts?.ignoreTileSheet && s.index && Object.hasOwn(s.index, name)) return s.index[name];
   return undefined;
 }
