@@ -42,6 +42,6 @@ export function isMachine(qid: string): boolean {
  */
 export function flowerAoe(qid: string): Aoe | undefined {
   const m = readData<Record<string, MachineData>>('Machines')[qid];
-  if (m && JSON.stringify(m).includes('NEARBY_FLOWER_ID')) return { kind: 'radius', r: 5, metric: 'manhattan' };
+  if (m && JSON.stringify(m).includes('NEARBY_FLOWER_ID')) return { kind: 'radius', r: 5, metric: 'manhattan', strict: false };
   return undefined;
 }

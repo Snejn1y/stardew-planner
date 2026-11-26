@@ -82,13 +82,14 @@ describe('catalog core (generated output)', () => {
   });
 
   it('scarecrows use GetRadiusForScarecrow with Vector2.Distance', () => {
-    expect(get('(BC)8').aoe).toEqual({ kind: 'radius', r: 9, metric: 'euclid' });
-    expect(get('(BC)167').aoe).toEqual({ kind: 'radius', r: 17, metric: 'euclid' });
-    expect(get('(BC)110').aoe).toEqual({ kind: 'radius', r: 9, metric: 'euclid' }); // Rarecrow
+    expect(get('(BC)8').aoe).toEqual({ kind: 'radius', r: 9, metric: 'euclid', strict: true });
+    expect(get('(BC)167').aoe).toEqual({ kind: 'radius', r: 17, metric: 'euclid', strict: true });
+    expect(get('(BC)110').aoe).toEqual({ kind: 'radius', r: 9, metric: 'euclid', strict: true }); // Rarecrow
+    expect(get('(BC)8').meta?.aoeStrict).toBeUndefined();
   });
 
   it('bee house uses findCloseFlower range 5 (manhattan)', () => {
-    expect(get('(BC)10').aoe).toEqual({ kind: 'radius', r: 5, metric: 'manhattan' });
+    expect(get('(BC)10').aoe).toEqual({ kind: 'radius', r: 5, metric: 'manhattan', strict: false });
     expect(get('(BC)10').category).toBe('Machines');
   });
 
@@ -116,12 +117,33 @@ describe('catalog core (generated output)', () => {
   it('excludes non-placeable, consumed-on-placement, and Task-5 kinds', () => {
     for (const id of [
       '(BC)71', '(BC)216', '(BC)254', // staircase, mini-fridge, ostrich incubator: placementAction fails outdoors on the farm
-      '(O)287', '(O)893', '(O)297', '(O)805', '(O)419', '(O)926', '(O)TentKit', // consumed / temporary
+      '(O)287', '(O)893', '(O)805', '(O)419', '(O)926', '(O)TentKit', // consumed / temporary
       '(O)688', // not_placeable tag
       '(O)472', '(O)368', '(O)628', '(O)309', // seeds, fertilizer, sapling, tree seed (later tasks)
       '(O)328', '(O)322', // floor path, fence (later tasks)
       '(O)390', // stone (not placeable)
     ]) expect(byId.has(id), id).toBe(false);
+  });
+
+  it('grass starters place persistent Grass', () => {
+    for (const id of ['(O)297', '(O)BlueGrassStarter']) {
+      expect(get(id), id).toMatchObject({ kind: 'object', passable: true, category: 'Grass', meta: { terrainFeature: 'grass' } });
+    }
+  });
+
+  it('building placement tiles and tile properties', () => {
+    expect(get('(BLD)Farmhouse').placementTiles).toEqual([
+      { x: 9, y: 4, w: 1, h: 1, onlyPassable: false },
+      { x: 5, y: 5, w: 1, h: 1, onlyPassable: true },
+    ]);
+    expect(get('(BLD)Greenhouse').placementTiles).toContainEqual({ x: 2, y: 6, w: 3, h: 2, onlyPassable: true });
+    expect(get('(BLD)Barn').placementTiles).toBeUndefined();
+    const bowl = get('(BLD)Pet Bowl').tileProperties;
+    expect(bowl).toContainEqual({ layer: 'Back', x: 0, y: 0, w: 2, h: 2, props: { NoFurniture: 'T', Placeable: 'F' } });
+    expect(bowl).toContainEqual({ layer: 'Buildings', x: 1, y: 0, w: 1, h: 1, props: { PetBowl: 'T' } });
+    const porch = get('(BLD)Cabin').tileProperties?.find((g) => g.x === 0 && g.y === 2 && g.w === 5);
+    expect(porch?.props).toEqual({ NoSpawn: 'All', Buildable: 'f', Diggable: null, Type: 'Wood' });
+    expect(get('(BLD)Well').tileProperties).toEqual([{ layer: 'Back', x: 0, y: 0, w: 3, h: 3, props: { WaterSource: 'T' } }]);
   });
 
   it('every sprite texture file exists', () => {

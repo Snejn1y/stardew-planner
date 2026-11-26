@@ -21,6 +21,20 @@ interface BuildingData {
   BuildingToUpgrade: string | null;
   MagicalConstruction: boolean;
   DefaultAction: string | null;
+  AdditionalPlacementTiles: { TileArea: XYWH; OnlyNeedsToBePassable: boolean }[] | null;
+  TileProperties: { Name: string; Value: string | null; Layer: string; TileArea: XYWH }[] | null;
+}
+
+/** BuildingData.TileProperties grouped by layer + area (BuildingData.HasPropertyAtTile: later entries overwrite). */
+function tileProperties(d: BuildingData): CatalogItem['tileProperties'] {
+  const groups: NonNullable<CatalogItem['tileProperties']> = [];
+  for (const p of d.TileProperties ?? []) {
+    const a = p.TileArea;
+    let g = groups.find((x) => x.layer === p.Layer && x.x === a.X && x.y === a.Y && x.w === a.Width && x.h === a.Height);
+    if (!g) groups.push(g = { layer: p.Layer, x: a.X, y: a.Y, w: a.Width, h: a.Height, props: {} });
+    g.props[p.Name] = p.Value;
+  }
+  return groups.length ? groups : undefined;
 }
 
 /** JunimoHut.cropHarvestRadius. */
@@ -124,6 +138,13 @@ export function buildBuildings(): CatalogItem[] {
     if (blocked) item.blocked = blocked;
     if (doors.human || doors.animal) item.doors = doors;
     if (aoe) item.aoe = aoe;
+    if (d.AdditionalPlacementTiles?.length) {
+      item.placementTiles = d.AdditionalPlacementTiles.map((t) => ({
+        x: t.TileArea.X, y: t.TileArea.Y, w: t.TileArea.Width, h: t.TileArea.Height, onlyPassable: t.OnlyNeedsToBePassable,
+      }));
+    }
+    const props = tileProperties(d);
+    if (props) item.tileProperties = props;
     if (onePerFarm) item.onePerFarm = true;
     if (Object.keys(meta).length) item.meta = meta;
     return item;

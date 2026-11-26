@@ -42,7 +42,7 @@ export type Layer = 'ground'|'main';             // ground: flooring, hoedirt; m
 export interface SpriteRef { texture: string; x: number; y: number; w: number; h: number; offsetX: number; offsetY: number }
 export type Aoe =
   | { kind: 'tiles'; tiles: [number, number][] }  // relative to footprint top-left (sprinklers)
-  | { kind: 'radius'; r: number; metric: 'euclid' | 'manhattan' }  // as the game measures it
+  | { kind: 'radius'; r: number; metric: 'euclid' | 'manhattan'; strict: boolean }  // as the game measures it; strict: distance < r, else <= r
   | { kind: 'square'; minX: number; minY: number; maxX: number; maxY: number }; // relative (Junimo hut)
 export interface CatalogItem {
   id: string;                    // qualified: "(BLD)Barn", "(BC)10", "(O)645", "(FL)...", "(F)...", "crop:<seedId>", "tree:<id>"
@@ -56,6 +56,13 @@ export interface CatalogItem {
   passable: boolean;
   sprite: SpriteRef;
   aoe?: Aoe;
+  /** Buildings: Data/Buildings AdditionalPlacementTiles (TileArea relative to top-left) that must be clear (or only passable) when placing. */
+  placementTiles?: { x: number; y: number; w: number; h: number; onlyPassable: boolean }[];
+  /**
+   * Buildings: Data/Buildings TileProperties grouped by layer + TileArea (relative to top-left), in data order (later wins).
+   * A null value means the building reports the property with no value, which hides the map's own value.
+   */
+  tileProperties?: { layer: string; x: number; y: number; w: number; h: number; props: Record<string, string | null> }[];
   onePerFarm?: boolean;
   meta?: Record<string, string | number | boolean>; // kind-specific fields needed by rules
 }

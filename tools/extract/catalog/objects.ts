@@ -17,13 +17,16 @@ interface ObjectData {
 
 /**
  * Placeable (O) items for which Object.placementAction leaves no persistent object on the tile:
- * bombs and fireworks (temporary sprites), grass starters (Grass terrain feature), Tree Fertilizer and Vinegar
- * (applied to a tree), Cookout Kit (campfire destroyed overnight), Tent Kit (temporary Tent).
+ * bombs and fireworks (temporary sprites), Tree Fertilizer and Vinegar (applied to a tree),
+ * Cookout Kit (campfire destroyed overnight), Tent Kit (temporary Tent).
  */
 const NOT_PERSISTENT = new Set([
   '(O)286', '(O)287', '(O)288', '(O)893', '(O)894', '(O)895',
-  '(O)297', '(O)BlueGrassStarter', '(O)805', '(O)419', '(O)926', '(O)TentKit',
+  '(O)805', '(O)419', '(O)926', '(O)TentKit',
 ]);
+
+/** Object.placementAction adds a persistent Grass terrain feature for these (new Grass(1, 4) / new Grass(7, 4)). */
+const GRASS_STARTERS = new Set(['(O)297', '(O)BlueGrassStarter']);
 
 /** Object.isPassable's explicit list (non-big-craftable branch). */
 const PASSABLE = new Set(['(O)93', '(O)286', '(O)287', '(O)288', '(O)297', '(O)590', '(O)893', '(O)894', '(O)895', '(O)BlueGrassStarter', '(O)SeedSpot']);
@@ -70,7 +73,8 @@ export function buildObjects(): CatalogItem[] {
     const radius = sprinklerRadius(qid);
     const torch = tags.includes('torch_item'); // placed as a Torch, whose isPassable is !bigCraftable
     let category = 'Decor';
-    if (radius >= 0) category = 'Sprinklers';
+    if (GRASS_STARTERS.has(qid)) { category = 'Grass'; meta.terrainFeature = 'grass'; } // sprite: item icon
+    else if (radius >= 0) category = 'Sprinklers';
     else if (isMachine(qid) || qid === '(O)710') category = 'Machines';
     else if (torch) category = 'Lighting';
     if (qid === '(O)710') meta.requires = 'water'; // CrabPot.IsValidCrabPotLocationTile

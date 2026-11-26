@@ -256,6 +256,18 @@
     "offsetX": 0,
     "offsetY": -32
    },
+   "tileProperties": [
+    {
+     "layer": "Back",
+     "x": 0,
+     "y": 0,
+     "w": 3,
+     "h": 3,
+     "props": {
+      "WaterSource": "T"
+     }
+    }
+   ],
    "meta": {
     "builder": "Robin"
    }
@@ -435,6 +447,31 @@
      1
     ]
    },
+   "tileProperties": [
+    {
+     "layer": "Back",
+     "x": 0,
+     "y": 2,
+     "w": 5,
+     "h": 1,
+     "props": {
+      "NoSpawn": "All",
+      "Buildable": "f",
+      "Diggable": null,
+      "Type": "Wood"
+     }
+    },
+    {
+     "layer": "Back",
+     "x": 1,
+     "y": 2,
+     "w": 3,
+     "h": 1,
+     "props": {
+      "NoFurniture": "f"
+     }
+    }
+   ],
    "meta": {
     "builder": "Robin",
     "buildCondition": "CAN_BUILD_CABIN"
@@ -465,6 +502,29 @@
      1,
      0
     ]
+   ],
+   "tileProperties": [
+    {
+     "layer": "Back",
+     "x": 0,
+     "y": 0,
+     "w": 2,
+     "h": 2,
+     "props": {
+      "NoFurniture": "T",
+      "Placeable": "F"
+     }
+    },
+    {
+     "layer": "Buildings",
+     "x": 1,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "props": {
+      "PetBowl": "T"
+     }
+    }
    ],
    "meta": {
     "builder": "Robin",
@@ -929,6 +989,65 @@
      2
     ]
    },
+   "placementTiles": [
+    {
+     "x": 9,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "onlyPassable": false
+    },
+    {
+     "x": 5,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "onlyPassable": true
+    }
+   ],
+   "tileProperties": [
+    {
+     "layer": "Back",
+     "x": 4,
+     "y": 3,
+     "w": 4,
+     "h": 2,
+     "props": {
+      "NoFurniture": "t"
+     }
+    },
+    {
+     "layer": "Back",
+     "x": 4,
+     "y": 4,
+     "w": 3,
+     "h": 1,
+     "props": {
+      "NPCBarrier": "T"
+     }
+    },
+    {
+     "layer": "Back",
+     "x": 5,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "props": {
+      "NoFurniture": "t",
+      "Spawnable": "F"
+     }
+    },
+    {
+     "layer": "Back",
+     "x": 1,
+     "y": 3,
+     "w": 7,
+     "h": 2,
+     "props": {
+      "Type": "Wood"
+     }
+    }
+   ],
    "meta": {
     "builder": "None",
     "drawOffsetX": -16,
@@ -962,6 +1081,15 @@
      5
     ]
    },
+   "placementTiles": [
+    {
+     "x": 2,
+     "y": 6,
+     "w": 3,
+     "h": 2,
+     "onlyPassable": true
+    }
+   ],
    "meta": {
     "builder": "None",
     "buildingType": "StardewValley.Buildings.GreenhouseBuilding",
@@ -1159,10 +1287,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -1209,7 +1335,8 @@
    "aoe": {
     "kind": "radius",
     "r": 5,
-    "metric": "manhattan"
+    "metric": "manhattan",
+    "strict": false
    }
   },
   {
@@ -2842,10 +2969,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -2913,10 +3038,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3173,10 +3296,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3265,10 +3386,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3294,10 +3413,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3323,10 +3440,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3352,10 +3467,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3381,10 +3494,8 @@
    "aoe": {
     "kind": "radius",
     "r": 9,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -3893,10 +4004,8 @@
    "aoe": {
     "kind": "radius",
     "r": 17,
-    "metric": "euclid"
-   },
-   "meta": {
-    "aoeStrict": true
+    "metric": "euclid",
+    "strict": true
    }
   },
   {
@@ -4873,6 +4982,30 @@
    }
   },
   {
+   "id": "(O)297",
+   "name": "Grass Starter",
+   "category": "Grass",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": true,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 144,
+    "y": 192,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "terrainFeature": "grass"
+   }
+  },
+  {
    "id": "(O)326",
    "name": "Dwarvish Translation Guide",
    "category": "Decor",
@@ -5367,6 +5500,30 @@
     "h": 16,
     "offsetX": 0,
     "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)BlueGrassStarter",
+   "name": "Blue Grass Starter",
+   "category": "Grass",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": true,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Objects_2.png",
+    "x": 112,
+    "y": 272,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "terrainFeature": "grass"
    }
   }
  ]

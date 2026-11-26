@@ -42,8 +42,7 @@ export function buildBigCraftables(): CatalogItem[] {
     let category = 'Decor';
     if (isScarecrow(d.Name, tags)) {
       category = 'Scarecrows';
-      aoe = { kind: 'radius', r: scarecrowRadius(d.Name, tags), metric: 'euclid' };
-      meta.aoeStrict = true; // Vector2.Distance(...) < radius
+      aoe = { kind: 'radius', r: scarecrowRadius(d.Name, tags), metric: 'euclid', strict: true }; // Vector2.Distance(...) < radius
     } else if (isMachine(qid)) {
       category = 'Machines';
       aoe = flowerAoe(qid);
