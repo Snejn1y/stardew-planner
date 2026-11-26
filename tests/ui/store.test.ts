@@ -404,15 +404,22 @@ describe('store', () => {
     expect(ms).toBeLessThan(300);
   });
 
-  it('rect preview: checking every tile of a 40x40 rect 3 times (3 pointer moves) on 5000 placements takes under 300 ms', () => {
+  it('rect preview: checking every tile of a 40x40 rect does not scale with the plan size (5000 placements vs none)', () => {
     const { s, tiles } = bigPlan();
-    s.check(WELL, 0, 0);
-    const t0 = performance.now();
-    let ok = 0;
-    for (let i = 0; i < 3; i++) for (const t of tiles) if (s.check(WELL, t.tx, t.ty).ok) ok++;
-    const ms = performance.now() - t0;
-    expect(ok).toBeGreaterThan(0);
-    expect(ms).toBeLessThan(300);
+    const empty = createStore({ map, catalog, uid: () => `e${seq++}` });
+    const time = (st: typeof s) => {
+      st.check(WELL, 0, 0); // warm the context (built once per plan)
+      let ok = 0;
+      const t0 = performance.now();
+      for (let i = 0; i < 3; i++) for (const t of tiles) if (st.check(WELL, t.tx, t.ty).ok) ok++;
+      return { ms: performance.now() - t0, ok };
+    };
+    time(empty); // JIT warm-up
+    const base = time(empty), big = time(s);
+    expect(big.ok).toBeGreaterThan(0);
+    // Before the World cache every check rescanned all placements: ~25x slower on the big plan.
+    expect(big.ms).toBeLessThan(base.ms * 3 + 20);
+    expect(big.ms).toBeLessThan(1000);
   });
 });
 
