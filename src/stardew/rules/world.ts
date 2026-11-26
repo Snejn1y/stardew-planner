@@ -33,14 +33,34 @@ export function isMovableOnly(item: CatalogItem | undefined): boolean {
   return item?.meta?.movableOnly === true;
 }
 
-export function makeWorld(ctx: RuleContext, ignoreUid?: string): World {
-  const buildings: PlacedBuilding[] = [];
+const buildingLists = new WeakMap<PlanIndex, PlacedBuilding[]>();
+/** The plan's buildings in plan order, built once per index (a live index keeps it in step via stacksAdded/Removed). */
+function buildingsOf(ctx: RuleContext): PlacedBuilding[] {
+  let list = buildingLists.get(ctx.index);
+  if (list) return list;
+  list = [];
   for (const p of ctx.plan.placements) {
     const item = catalogItem(ctx.catalog, p.itemId);
-    if (item?.kind === 'building') buildings.push({ p, item });
+    if (item?.kind === 'building') list.push({ p, item });
   }
-  const world: World = { ctx, ignoreUid, buildings, prop: () => undefined };
+  buildingLists.set(ctx.index, list);
+  return list;
+}
+
+const worlds = new WeakMap<RuleContext, Map<string | undefined, World>>();
+/**
+ * The World for a context, cached per (ctx, ignoreUid): canPlace runs once per tile of a stroke or rectangle preview,
+ * so it must not rescan the plan. A context's plan and index only change together (indexPlan per plan, or a live
+ * index kept in step), and the cached building list follows the index.
+ */
+export function makeWorld(ctx: RuleContext, ignoreUid?: string): World {
+  let m = worlds.get(ctx);
+  if (!m) { m = new Map(); worlds.set(ctx, m); }
+  const hit = m.get(ignoreUid);
+  if (hit) return hit;
+  const world: World = { ctx, ignoreUid, buildings: buildingsOf(ctx), prop: () => undefined };
   world.prop = (layer, x, y, name) => tileProp(world, layer, x, y, name);
+  m.set(ignoreUid, world);
   return world;
 }
 
@@ -198,12 +218,13 @@ function tileStacks(ctx: RuleContext): Map<number, Occupant[]> {
 }
 
 /**
- * For a ctx whose index is updated in place (plan/model liveIndex): keep the cached occupant stacks in step.
+ * For a ctx whose index is updated in place (plan/model liveIndex): keep the cached occupant stacks and building list in step.
  * Call after ctx.plan and ctx.index already reflect the change. No cache yet → nothing to do (built lazily).
  */
 export function stacksAdded(ctx: RuleContext, p: Placement): void {
   const m = stacks.get(ctx.index);
   const item = catalogItem(ctx.catalog, p.itemId);
+  if (item?.kind === 'building') buildingLists.get(ctx.index)?.push({ p, item });
   const o = item && occupantOf(p, item);
   if (!m || !o) return;
   for (let dy = 0; dy < item.footprint.h; dy++) {
@@ -218,6 +239,9 @@ export function stacksAdded(ctx: RuleContext, p: Placement): void {
 export function stacksRemoved(ctx: RuleContext, p: Placement): void {
   const m = stacks.get(ctx.index);
   const item = catalogItem(ctx.catalog, p.itemId);
+  const list = buildingLists.get(ctx.index);
+  const bi = list ? list.findIndex((b) => b.p.uid === p.uid) : -1;
+  if (list && bi >= 0) list.splice(bi, 1);
   if (!m || !item) return;
   for (let dy = 0; dy < item.footprint.h; dy++) {
     for (let dx = 0; dx < item.footprint.w; dx++) {

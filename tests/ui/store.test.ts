@@ -375,7 +375,8 @@ describe('store', () => {
     s.endStroke();
   });
 
-  it('a 40x40 rect of hoedirt on a plan with 5000 placements completes in under 1.5 s', () => {
+  /** A store whose plan holds 5000 sprinklers outside the 40x40 rect (10..49, 15..54); tiles = that rect. */
+  const bigPlan = () => {
     const base = createStore({ map, catalog, uid: () => `b${seq++}` }).getState().plan;
     const filler: Placement[] = [];
     for (let i = 0; filler.length < 5000; i++) {
@@ -384,17 +385,34 @@ describe('store', () => {
       filler.push({ uid: `f${i}`, itemId: SPRINKLER, x, y });
     }
     const s = createStore({ map, catalog, uid: () => `u${seq++}`, plan: { ...base, placements: [...base.placements, ...filler] } });
-    s.selectItem('hoedirt');
-    s.setMode('rect');
     const tiles = [];
     for (let y = 15; y < 55; y++) for (let x = 10; x < 50; x++) tiles.push({ tx: x, ty: y });
+    return { s, tiles };
+  };
+
+  it('a 40x40 rect of hoedirt on a plan with 5000 placements completes in under 300 ms', () => {
+    const { s, tiles } = bigPlan();
+    s.selectItem('hoedirt');
+    s.setMode('rect');
+    s.check('hoedirt', 0, 0); // warm the committed context (built once per plan)
     const t0 = performance.now();
     s.beginStroke();
     s.applyStroke(tiles);
     s.endStroke();
     const ms = performance.now() - t0;
     expect(count(s, 'hoedirt')).toBeGreaterThan(500);
-    expect(ms).toBeLessThan(1500);
+    expect(ms).toBeLessThan(300);
+  });
+
+  it('rect preview: checking every tile of a 40x40 rect 3 times (3 pointer moves) on 5000 placements takes under 300 ms', () => {
+    const { s, tiles } = bigPlan();
+    s.check(WELL, 0, 0);
+    const t0 = performance.now();
+    let ok = 0;
+    for (let i = 0; i < 3; i++) for (const t of tiles) if (s.check(WELL, t.tx, t.ty).ok) ok++;
+    const ms = performance.now() - t0;
+    expect(ok).toBeGreaterThan(0);
+    expect(ms).toBeLessThan(300);
   });
 });
 
