@@ -158,6 +158,29 @@ test('switching farm asks first and never changes the current plan', async ({ pa
   expect(before.placements.filter((q) => q.itemId === SPRINKLER)).toHaveLength(1);
 });
 
+test('tapping a warning shows the placement without changing the tool or the item', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'Каталог' }).click();
+  await page.getByRole('searchbox', { name: 'Пошук' }).fill('gold clock');
+  await page.getByRole('dialog', { name: 'Каталог' }).getByRole('button', { name: 'Gold Clock', exact: true }).click();
+  await page.getByRole('button', { name: 'Прямокутник' }).click();
+  await zoomToArea(page);
+  for (const [tx, ty] of [[AREA.x, AREA.y], [AREA.x, AREA.y + 3]]) {
+    const p = await tileCenter(page, tx, ty);
+    await page.mouse.click(p.x, p.y);
+  }
+  expect(await countOf(page, '(BLD)Gold Clock')).toBe(2);
+  await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.setCamera({ x: 600, y: 500, scale: 1 }));
+  await page.getByRole('button', { name: 'Попередження' }).click();
+  await page.getByRole('region', { name: 'Попередження' }).getByRole('button', { name: /Gold Clock: забагато \(2, максимум 1\)/ }).click();
+  const cam = await camera(page);
+  expect(cam.scale).toBe(2);
+  expect(cam.x).toBeLessThan(AREA.x * 16 + 48);
+  await expect(page.getByRole('button', { name: 'Прямокутник' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Вибір' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(toolbar(page).getByRole('button', { name: 'Gold Clock', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('mouse: the selected item stays selected after every placement', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'mouse variant runs on desktop-chromium');
   await openApp(page);

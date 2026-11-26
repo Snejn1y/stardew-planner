@@ -61,7 +61,7 @@ function Shell({ store, catalog }: { store: PlannerStore; catalog: Catalog }) {
     <div className="app">
       <TopBar
         onRequestFarm={setPendingFarm}
-        onPickWarning={(uid) => { store.setMode('select'); store.setSelection(uid); mapApi.current?.centreOn(uid); }}
+        onPickWarning={(uid) => { store.setSelection(uid); mapApi.current?.centreOn(uid); }}
       />
       <MapView store={store} catalog={catalog} apiRef={mapApi} />
       <Toolbar onOpenCatalog={() => setCatalogOpen(true)} />

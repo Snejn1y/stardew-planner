@@ -46,6 +46,49 @@ export function indexPlan(plan: Plan, catalog: Catalog): PlanIndex {
   };
 }
 
+/** A PlanIndex updated in place: same answers as indexPlan for the plan after the same appends/removals. */
+export interface LiveIndex extends PlanIndex {
+  /** p was appended to the plan. */
+  add(p: Placement): void;
+  /** p was removed from the plan. */
+  remove(p: Placement): void;
+}
+
+export function liveIndex(plan: Plan, catalog: Catalog): LiveIndex {
+  const items = itemMap(catalog);
+  const tiles = new Map<string, Placement[]>();
+  const byItem = new Map<string, Placement[]>();
+  const each = (p: Placement, fn: (k: string) => void) => {
+    const item = items.get(p.itemId);
+    if (!item) return;
+    for (let dy = 0; dy < item.footprint.h; dy++) {
+      for (let dx = 0; dx < item.footprint.w; dx++) fn(key(item.layer, p.x + dx, p.y + dy));
+    }
+  };
+  const index: LiveIndex = {
+    at: (layer, x, y) => { const l = tiles.get(key(layer, x, y)); return l?.[l.length - 1]; },
+    byItem: (itemId) => byItem.get(itemId) ?? [],
+    add(p) {
+      const list = byItem.get(p.itemId);
+      if (list) list.push(p); else byItem.set(p.itemId, [p]);
+      each(p, (k) => { const l = tiles.get(k); if (l) l.push(p); else tiles.set(k, [p]); });
+    },
+    remove(p) {
+      const drop = (m: Map<string, Placement[]>, k: string) => {
+        const l = m.get(k);
+        if (!l) return;
+        const i = l.findIndex((q) => q.uid === p.uid);
+        if (i >= 0) l.splice(i, 1);
+        if (l.length === 0) m.delete(k);
+      };
+      drop(byItem, p.itemId);
+      each(p, (k) => drop(tiles, k));
+    },
+  };
+  for (const p of plan.placements) index.add(p);
+  return index;
+}
+
 export function addCmd(p: Placement): Command<Plan> {
   return {
     apply: (s) => ({ ...s, placements: [...s.placements, p] }),

@@ -3,7 +3,7 @@ import { useStore } from './store';
 import { T, warningText } from './text';
 
 export function WarningsList({ onPick }: { onPick(uid: string): void }) {
-  const { warnings, catalog, plan } = useStore();
+  const { warnings, catalog, plan } = useStore((st) => ({ warnings: st.warnings, catalog: st.catalog, plan: st.committed }));
   if (warnings.length === 0) return <p className="empty">{T.warningsEmpty}</p>;
   const itemIdOf = (uid: string) => plan.placements.find((p) => p.uid === uid)?.itemId;
   return (

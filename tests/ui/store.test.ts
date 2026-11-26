@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { catalog, findOpenArea, loadFarm } from '../stardew/rules/helpers';
 import { createStore, DEFAULT_RECENTS, randomUid, type KeyValueStorage } from '../../src/ui/store';
+import { indexPlan, type Placement } from '../../src/stardew/plan/model';
+import { canPlace } from '../../src/stardew/rules/place';
+import { occupantsAt, makeWorld } from '../../src/stardew/rules/world';
 
 const map = loadFarm('standard');
 const area = findOpenArea(map, 6);
@@ -40,7 +43,13 @@ describe('store', () => {
     s.beginStroke();
     s.applyStroke([{ tx: area.x, ty: area.y }]);
     s.applyStroke([{ tx: area.x + 1, ty: area.y }, { tx: area.x + 2, ty: area.y }]);
+    const shown = s.getState().plan;
     s.endStroke();
+    expect(s.getState().plan).toBe(shown); // committing does not swap in an equal copy
+    s.setSeason('summer');
+    const summer = s.getState().plan;
+    s.setShowAllAoe(true);
+    expect(s.getState().plan).toBe(summer); // the season-patched plan is cached
     expect(count(s, PATH)).toBe(3);
     s.undo();
     expect(count(s, PATH)).toBe(0);
@@ -276,5 +285,113 @@ describe('store', () => {
     } finally {
       Object.defineProperty(crypto, 'randomUUID', { value: orig, configurable: true });
     }
+  });
+
+  it('undo during a stroke kills it: later tiles of that stroke add nothing to history', () => {
+    const s = make();
+    s.selectItem(PATH);
+    s.applyStroke([{ tx: area.x, ty: area.y + 4 }]); // one committed step
+    s.beginStroke();
+    s.applyStroke([{ tx: area.x, ty: area.y }, { tx: area.x + 1, ty: area.y }]);
+    s.undo(); // drops the stroke's work, then undoes the committed step
+    expect(count(s, PATH)).toBe(0);
+    s.applyStroke([{ tx: area.x + 2, ty: area.y }]);
+    s.erase([{ tx: area.x + 2, ty: area.y }]);
+    expect(count(s, PATH)).toBe(0);
+    s.endStroke();
+    expect(count(s, PATH)).toBe(0);
+    expect(s.getState().canUndo).toBe(false);
+    s.redo();
+    expect(count(s, PATH)).toBe(1); // the redo stack still holds the committed step, nothing from the dead stroke
+    expect(s.getState().canRedo).toBe(false);
+    // The next stroke works normally.
+    s.beginStroke();
+    s.applyStroke([{ tx: area.x, ty: area.y }]);
+    s.endStroke();
+    expect(count(s, PATH)).toBe(2);
+  });
+
+  it('highlighting a placement (warnings list) keeps the mode and the selected item; the next stroke clears it', () => {
+    const s = make();
+    s.selectItem(SPRINKLER);
+    s.setMode('rect');
+    s.applyStroke([{ tx: area.x, ty: area.y }]);
+    const uid = s.getState().plan.placements.find((p) => p.itemId === SPRINKLER)!.uid;
+    s.setSelection(uid);
+    expect(s.getState()).toMatchObject({ mode: 'rect', selectedItem: SPRINKLER, selection: uid });
+    s.beginStroke();
+    expect(s.getState().selection).toBeNull();
+    s.endStroke();
+  });
+
+  it('pan from select keeps the selection; turning select or eraser off restores the last placing mode', () => {
+    const s = make();
+    s.selectItem(SPRINKLER);
+    s.applyStroke([{ tx: area.x, ty: area.y }]);
+    s.setMode('rect');
+    s.toggleTool('select');
+    s.select(area.x, area.y);
+    const sel = s.getState().selection;
+    expect(sel).not.toBeNull();
+    s.togglePan();
+    expect(s.getState().selection).toBe(sel);
+    s.togglePan();
+    expect(s.getState()).toMatchObject({ mode: 'select', selection: sel });
+    s.toggleTool('select');
+    expect(s.getState().mode).toBe('rect');
+    s.toggleTool('erase');
+    s.toggleTool('erase');
+    expect(s.getState().mode).toBe('rect');
+    s.setMode('paint');
+    s.toggleTool('erase');
+    s.selectItem(PATH);
+    expect(s.getState().mode).toBe('paint');
+  });
+
+  it('the live stroke context answers like a freshly built one', () => {
+    const s = make();
+    s.selectItem('hoedirt');
+    s.applyStroke([{ tx: area.x, ty: area.y }, { tx: area.x + 1, ty: area.y + 1 }, { tx: area.x + 4, ty: area.y + 4 }]);
+    s.selectItem(WELL);
+    s.beginStroke();
+    s.applyStroke([{ tx: area.x, ty: area.y }]); // replaces two hoedirt tiles
+    s.selectItem(SPRINKLER);
+    s.applyStroke([{ tx: area.x + 3, ty: area.y }, { tx: area.x + 4, ty: area.y + 4 }]);
+    s.erase([{ tx: area.x + 3, ty: area.y }]);
+    const live = s.context();
+    const plan = s.getState().plan;
+    const fresh = { map, catalog, plan, index: indexPlan(plan, catalog) };
+    const wl = makeWorld(live), wf = makeWorld(fresh);
+    for (let y = area.y - 1; y < area.y + 7; y++) {
+      for (let x = area.x - 1; x < area.x + 7; x++) {
+        for (const layer of ['main', 'ground'] as const) expect(live.index.at(layer, x, y)?.uid).toBe(fresh.index.at(layer, x, y)?.uid);
+        expect(occupantsAt(wl, x, y).map((o) => o.p.uid)).toEqual(occupantsAt(wf, x, y).map((o) => o.p.uid));
+        for (const id of [SPRINKLER, 'hoedirt', WELL]) expect(canPlace(live, id, x, y)).toEqual(canPlace(fresh, id, x, y));
+      }
+    }
+    for (const id of [SPRINKLER, 'hoedirt', WELL]) expect(live.index.byItem(id).map((p) => p.uid)).toEqual(fresh.index.byItem(id).map((p) => p.uid));
+    s.endStroke();
+  });
+
+  it('a 40x40 rect of hoedirt on a plan with 5000 placements completes in under 1.5 s', () => {
+    const base = createStore({ map, catalog, uid: () => `b${seq++}` }).getState().plan;
+    const filler: Placement[] = [];
+    for (let i = 0; filler.length < 5000; i++) {
+      const x = i % map.width, y = Math.floor(i / map.width) % map.height;
+      if (x >= 10 && x < 50 && y >= 15 && y < 55) continue;
+      filler.push({ uid: `f${i}`, itemId: SPRINKLER, x, y });
+    }
+    const s = createStore({ map, catalog, uid: () => `u${seq++}`, plan: { ...base, placements: [...base.placements, ...filler] } });
+    s.selectItem('hoedirt');
+    s.setMode('rect');
+    const tiles = [];
+    for (let y = 15; y < 55; y++) for (let x = 10; x < 50; x++) tiles.push({ tx: x, ty: y });
+    const t0 = performance.now();
+    s.beginStroke();
+    s.applyStroke(tiles);
+    s.endStroke();
+    const ms = performance.now() - t0;
+    expect(count(s, 'hoedirt')).toBeGreaterThan(500);
+    expect(ms).toBeLessThan(1500);
   });
 });

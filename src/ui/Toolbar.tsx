@@ -3,13 +3,18 @@ import type { ReactNode } from 'react';
 import type { CatalogItem } from '../stardew/data/types';
 import { EraseIcon, GridIcon, RectIcon, SelectIcon, TrashIcon } from './icons';
 import { ItemButton } from './ItemButton';
-import { useStore } from './store';
+import { usePlanner, useStore, type AppState } from './store';
 import { T } from './text';
 
+/** Only what the toolbar shows: plan changes (stroke batches) never re-render it. */
+export const toolbarSlice = (st: AppState) => ({
+  mode: st.mode, selectedItem: st.selectedItem, recents: st.recents, favourites: st.favourites, selection: st.selection,
+});
+
 export function Toolbar({ onOpenCatalog }: { onOpenCatalog(): void }) {
-  const s = useStore();
-  const { mode, selectedItem, favourites, recents } = s;
-  const byId = (id: string): CatalogItem | undefined => s.store.item(id);
+  const s = usePlanner();
+  const { mode, selectedItem, favourites, recents, selection } = useStore(toolbarSlice);
+  const byId = (id: string): CatalogItem | undefined => s.item(id);
   const favItems = favourites.map(byId).filter((i): i is CatalogItem => !!i);
   const recentItems = recents.filter((id) => !favourites.includes(id)).map(byId).filter((i): i is CatalogItem => !!i);
   const placing = mode === 'paint' || mode === 'rect';
@@ -24,11 +29,11 @@ export function Toolbar({ onOpenCatalog }: { onOpenCatalog(): void }) {
   return (
     <div className="toolbar" role="toolbar" aria-label={T.tools}>
       <div className="tool-group">
-        {toolBtn(T.select, mode === 'select', () => s.setMode(mode === 'select' ? 'paint' : 'select'), <SelectIcon />)}
-        {toolBtn(T.erase, mode === 'erase', () => s.setMode(mode === 'erase' ? 'paint' : 'erase'), <EraseIcon />)}
+        {toolBtn(T.select, mode === 'select', () => s.toggleTool('select'), <SelectIcon />)}
+        {toolBtn(T.erase, mode === 'erase', () => s.toggleTool('erase'), <EraseIcon />)}
         {toolBtn(T.rect, mode === 'rect', s.toggleRect, <RectIcon />)}
         {toolBtn(T.pan, mode === 'pan', s.togglePan, <span className="hand" aria-hidden="true">✋</span>)}
-        {mode === 'select' && s.selection && (
+        {mode === 'select' && selection && (
           <button type="button" className="tool-btn is-danger" aria-label={T.remove} title={T.remove} onClick={s.deleteSelected}>
             <TrashIcon /><span className="tool-label">{T.remove}</span>
           </button>

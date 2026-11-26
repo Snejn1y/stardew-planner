@@ -4,17 +4,22 @@
  *
  * A stroke (beginStroke … endStroke) collects its commands on a working copy of the plan and pushes them to History
  * as one group at endStroke; cancelStroke drops them, so a cancelled stroke leaves neither the plan nor the redo
- * stack changed. Calls outside a stroke form their own group.
+ * stack changed. Calls outside a stroke form their own group. Undo/redo during a stroke drops the stroke's work and
+ * leaves it dead: its later tiles are ignored until it ends.
+ * During a stroke the rule context is updated in place (live index), so a big rectangle stays linear in its size.
  */
-import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 import { History, type Command } from '../core/history';
 import type { ToolMode } from '../core/input/controller';
 import type { TilePos } from '../core/input/stroke';
 import type { Catalog, CatalogItem, FarmMap, FarmTypeId, Season } from '../stardew/data/types';
-import { addCmd, indexPlan, moveCmd, newPlan, removeCmd, type Placement, type Plan } from '../stardew/plan/model';
+import {
+  addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, type LiveIndex, type Placement, type Plan,
+} from '../stardew/plan/model';
 import { canPlace, type PlacementCheck, type RuleContext } from '../stardew/rules/place';
 import { replacedBy } from '../stardew/rules/replace';
 import { planWarnings, type Warning } from '../stardew/rules/warnings';
+import { stacksAdded, stacksRemoved } from '../stardew/rules/world';
 
 /** First-launch recents: Iridium Sprinkler, Quality Sprinkler, Scarecrow, Hoe Dirt (game: Tilled Soil), Wood Path, Wood Fence, Bee House, Keg. */
 export const DEFAULT_RECENTS: readonly string[] = ['(O)645', '(O)621', '(BC)8', 'hoedirt', '(FL)6', 'fence:322', '(BC)10', '(BC)12'];
@@ -33,16 +38,22 @@ export function randomUid(): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
+type PlaceMode = 'paint' | 'rect';
+const isPlacing = (m: ToolMode): m is PlaceMode => m === 'paint' || m === 'rect';
+
 export interface AppState {
   map: FarmMap;
   catalog: Catalog;
+  /** The plan being shown (the stroke's working copy while stroking). */
   plan: Plan;
+  /** The committed plan (History); changes only on commit, undo/redo, season or a new plan. */
+  committed: Plan;
   warnings: Warning[];
   mode: ToolMode;
   selectedItem: string | null;
   recents: string[];
   favourites: string[];
-  /** uid of the selected placement. */
+  /** uid of the selected (outlined) placement. */
   selection: string | null;
   canUndo: boolean;
   canRedo: boolean;
@@ -59,7 +70,8 @@ export interface StoreDeps {
   storage?: KeyValueStorage | null;
 }
 
-interface Stroke { cmds: Command<Plan>[]; plan: Plan; covered: Set<string> }
+type LiveCtx = RuleContext & { index: LiveIndex };
+interface Stroke { dead: boolean; cmds: Command<Plan>[]; plan: Plan; ctx: LiveCtx; covered: Set<string> }
 
 const tileKey = (x: number, y: number) => `${x},${y}`;
 
@@ -89,10 +101,16 @@ export class PlannerStore {
   private history: History<Plan>;
   private season: Season;
   private stroke: Stroke | null = null;
+  /** After a commit, History holds an equal re-applied copy of the stroke's plan; show the stroke's object instead. */
+  private alias: { from: Plan; to: Plan } | null = null;
+  private seasoned: { base: Plan; season: Season; plan: Plan } | null = null;
   private ctxCache: { plan: Plan; ctx: RuleContext } | null = null;
+  /** Committed plan the warnings were computed for. */
+  private warnedFor: Plan | null = null;
   private state: AppState;
   private readonly listeners = new Set<() => void>();
   private prevMode: ToolMode = 'paint';
+  private placeMode: PlaceMode = 'paint';
 
   constructor(deps: StoreDeps) {
     this.catalog = deps.catalog;
@@ -108,11 +126,12 @@ export class PlannerStore {
     const recents = (stored && stored.length ? stored : DEFAULT_RECENTS.filter(known)).slice(0, MAX_RECENTS);
     const favourites = readList(this.storage, FAVOURITES_KEY, known) ?? [];
     this.state = {
-      map: this.map, catalog: this.catalog, plan, warnings: [], mode: 'paint',
+      map: this.map, catalog: this.catalog, plan, committed: plan, warnings: [], mode: 'paint',
       selectedItem: recents[0] ?? null, recents, favourites, selection: null,
       canUndo: false, canRedo: false, showAllAoe: false, stroking: false,
     };
     this.state.warnings = planWarnings(this.context());
+    this.warnedFor = plan;
   }
 
   // --- subscription ------------------------------------------------------
@@ -129,20 +148,41 @@ export class PlannerStore {
     for (const fn of this.listeners) fn();
   }
 
-  /** The plan being shown: the stroke's working copy while stroking. */
-  private get plan(): Plan {
-    const base = this.stroke?.plan ?? this.history.state;
-    return base.season === this.season ? base : { ...base, season: this.season };
+  private live(): Stroke | null {
+    return this.stroke && !this.stroke.dead ? this.stroke : null;
+  }
+
+  /** History's plan (aliased to the committed stroke's object when equal). */
+  private committedBase(): Plan {
+    const h = this.history.state;
+    return this.alias?.from === h ? this.alias.to : h;
+  }
+
+  private withSeason(base: Plan): Plan {
+    if (base.season === this.season) return base;
+    const c = this.seasoned;
+    if (c && c.base === base && c.season === this.season) return c.plan;
+    const plan = { ...base, season: this.season };
+    this.seasoned = { base, season: this.season, plan };
+    return plan;
   }
 
   /** Re-publish plan-derived state. Warnings are recomputed only outside strokes. */
   private syncPlan(): void {
-    const plan = this.plan;
+    const live = this.live();
+    const committed = this.withSeason(this.committedBase());
+    const plan = live ? this.withSeason(live.plan) : committed;
     const exists = this.state.selection !== null && plan.placements.some((p) => p.uid === this.state.selection);
+    let warnings = this.state.warnings;
+    if (!live && this.warnedFor !== this.committedBase()) {
+      this.warnedFor = this.committedBase();
+      warnings = planWarnings(this.context());
+    }
     this.set({
       plan,
+      committed,
       map: this.map,
-      warnings: this.stroke ? this.state.warnings : planWarnings(this.context()),
+      warnings,
       selection: exists ? this.state.selection : null,
       canUndo: this.history.canUndo(),
       canRedo: this.history.canRedo(),
@@ -152,9 +192,11 @@ export class PlannerStore {
 
   // --- rules -------------------------------------------------------------
 
-  /** Rule context for the plan currently shown (cached per plan). */
+  /** Rule context for the plan currently shown (live during a stroke, else cached per plan). */
   context(): RuleContext {
-    const plan = this.stroke?.plan ?? this.history.state;
+    const live = this.live();
+    if (live) return live.ctx;
+    const plan = this.committedBase();
     if (this.ctxCache?.plan !== plan) this.ctxCache = { plan, ctx: { map: this.map, catalog: this.catalog, plan, index: indexPlan(plan, this.catalog) } };
     return this.ctxCache.ctx;
   }
@@ -180,24 +222,31 @@ export class PlannerStore {
   selectItem = (id: string): void => {
     const recents = [id, ...this.state.recents.filter((r) => r !== id)].slice(0, MAX_RECENTS);
     writeList(this.storage, RECENTS_KEY, recents);
-    const mode = this.state.mode === 'paint' || this.state.mode === 'rect' ? this.state.mode : 'paint';
-    this.set({ selectedItem: id, recents, mode, selection: mode === 'paint' || mode === 'rect' ? null : this.state.selection });
+    const mode = isPlacing(this.state.mode) ? this.state.mode : this.placeMode;
+    this.set({ selectedItem: id, recents, mode, selection: null });
   };
 
+  /** Pan and select keep the selection; placing and erasing clear it. */
   setMode = (mode: ToolMode): void => {
     if (mode === 'pan' && this.state.mode !== 'pan') this.prevMode = this.state.mode;
-    this.set({ mode, selection: mode === 'select' ? this.state.selection : null });
+    if (isPlacing(mode)) this.placeMode = mode;
+    this.set({ mode, selection: mode === 'select' || mode === 'pan' ? this.state.selection : null });
   };
 
   /** Pan on; again restores the mode that was active before. */
   togglePan = (): void => {
-    if (this.state.mode === 'pan') this.set({ mode: this.prevMode });
+    if (this.state.mode === 'pan') this.setMode(this.prevMode);
     else this.setMode('pan');
   };
 
   /** Rectangle on/off for placing. */
   toggleRect = (): void => {
     this.setMode(this.state.mode === 'rect' ? 'paint' : 'rect');
+  };
+
+  /** Select or eraser on; again returns to the last placing mode (paint or rect). */
+  toggleTool = (tool: 'select' | 'erase'): void => {
+    this.setMode(this.state.mode === tool ? this.placeMode : tool);
   };
 
   toggleFavourite = (id: string): void => {
@@ -218,6 +267,7 @@ export class PlannerStore {
   /** Replace the plan with a fresh one for `farm` (new history). Tool, item, recents and season stay. */
   newPlan = (farm: FarmTypeId, map: FarmMap): void => {
     this.stroke = null;
+    this.alias = null;
     this.map = map;
     this.history = new History({ ...newPlan(farm, map, this.catalog, this.uid), season: this.season });
     this.ctxCache = null;
@@ -226,20 +276,36 @@ export class PlannerStore {
   };
 
   undo = (): void => {
-    this.endStroke();
+    this.killStroke();
     if (this.history.undo()) this.syncPlan();
   };
 
   redo = (): void => {
-    this.endStroke();
+    this.killStroke();
     if (this.history.redo()) this.syncPlan();
   };
 
+  /** Undo/redo mid-stroke: drop the stroke's work and ignore the rest of it. */
+  private killStroke(): void {
+    const s = this.stroke;
+    if (!s || s.dead) return;
+    s.dead = true;
+    s.cmds = [];
+    this.syncPlan();
+  }
+
   // --- strokes -----------------------------------------------------------
 
+  private openStroke(): Stroke {
+    const plan = this.committedBase();
+    return { dead: false, cmds: [], plan, ctx: { map: this.map, catalog: this.catalog, plan, index: liveIndex(plan, this.catalog) }, covered: new Set() };
+  }
+
+  /** Starts a stroke. Placing or erasing clears the selection. */
   beginStroke = (): void => {
     this.endStroke();
-    this.stroke = { cmds: [], plan: this.history.state, covered: new Set() };
+    this.stroke = this.openStroke();
+    if (this.state.mode !== 'select' && this.state.selection !== null) this.set({ selection: null });
     this.syncPlan();
   };
 
@@ -247,10 +313,12 @@ export class PlannerStore {
     const s = this.stroke;
     if (!s) return;
     this.stroke = null;
-    if (s.cmds.length) {
+    if (!s.dead && s.cmds.length) {
       this.history.begin();
       for (const c of s.cmds) this.history.push(c);
       this.history.end();
+      this.alias = { from: this.history.state, to: s.plan };
+      this.ctxCache = { plan: s.plan, ctx: s.ctx };
     }
     this.syncPlan();
   };
@@ -261,10 +329,11 @@ export class PlannerStore {
     this.syncPlan();
   };
 
-  /** Runs fn inside the open stroke, or inside a stroke of its own. */
+  /** Runs fn inside the open stroke, or inside a stroke of its own. A dead stroke ignores it. */
   private inStroke(fn: (s: Stroke) => void): void {
+    if (this.stroke?.dead) return;
     const own = this.stroke === null;
-    if (own) this.stroke = { cmds: [], plan: this.history.state, covered: new Set() };
+    if (own) this.stroke = this.openStroke();
     fn(this.stroke!);
     if (own) this.endStroke();
     else this.syncPlan();
@@ -272,7 +341,22 @@ export class PlannerStore {
 
   private run(s: Stroke, cmd: Command<Plan>): void {
     s.plan = cmd.apply(s.plan);
+    s.ctx.plan = s.plan;
     s.cmds.push(cmd);
+  }
+
+  private addP(s: Stroke, p: Placement): void {
+    this.run(s, addCmd(p));
+    s.ctx.index.add(p);
+    stacksAdded(s.ctx, p);
+  }
+
+  private removeP(s: Stroke, uid: string): void {
+    const p = s.plan.placements.find((q) => q.uid === uid);
+    if (!p) return;
+    this.run(s, removeCmd(uid));
+    s.ctx.index.remove(p);
+    stacksRemoved(s.ctx, p);
   }
 
   /** Place the selected item at each tile where canPlace is ok, applying what the game replaces. */
@@ -283,9 +367,9 @@ export class PlannerStore {
     this.inStroke((s) => {
       for (const { tx, ty } of tiles) {
         if (s.covered.has(tileKey(tx, ty))) continue;
-        if (!canPlace(this.context(), itemId, tx, ty).ok) continue;
-        for (const uid of replacedBy(this.context(), itemId, tx, ty)) this.run(s, removeCmd(uid));
-        this.run(s, addCmd({ uid: this.uid(), itemId, x: tx, y: ty }));
+        if (!canPlace(s.ctx, itemId, tx, ty).ok) continue;
+        for (const uid of replacedBy(s.ctx, itemId, tx, ty)) this.removeP(s, uid);
+        this.addP(s, { uid: this.uid(), itemId, x: tx, y: ty });
         for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) s.covered.add(tileKey(tx + dx, ty + dy));
       }
     });
@@ -296,10 +380,10 @@ export class PlannerStore {
     this.inStroke((s) => {
       for (const { tx, ty } of tiles) {
         if (s.covered.has(tileKey(tx, ty))) continue;
-        const p = this.topmostAt(tx, ty);
+        const p = s.ctx.index.at('main', tx, ty) ?? s.ctx.index.at('ground', tx, ty);
         if (!p) continue;
         const item = this.item(p.itemId);
-        this.run(s, removeCmd(p.uid));
+        this.removeP(s, p.uid);
         const w = item?.footprint.w ?? 1, h = item?.footprint.h ?? 1;
         for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) s.covered.add(tileKey(p.x + dx, p.y + dy));
       }
@@ -313,22 +397,24 @@ export class PlannerStore {
     this.set({ selection: this.topmostAt(tx, ty)?.uid ?? null });
   };
 
+  /** Outline a placement without changing the mode or the selected item (e.g. from the warnings list). */
   setSelection = (uid: string | null): void => { this.set({ selection: uid }); };
 
   selectedPlacement(): Placement | undefined {
     const uid = this.state.selection;
-    return uid === null ? undefined : this.plan.placements.find((p) => p.uid === uid);
+    return uid === null ? undefined : this.state.plan.placements.find((p) => p.uid === uid);
   }
 
   /** Move the selection's top-left to (tx, ty). Returns false (and changes nothing) when canPlace refuses. */
   moveSelected = (tx: number, ty: number): boolean => {
     const p = this.selectedPlacement();
-    if (!p || !this.items.has(p.itemId)) return false;
+    if (!p || !this.items.has(p.itemId) || this.stroke?.dead) return false;
     if (p.x === tx && p.y === ty) return true;
     if (!this.check(p.itemId, tx, ty, p.uid).ok) return false;
     this.inStroke((s) => {
-      for (const uid of replacedBy(this.context(), p.itemId, tx, ty, { ignoreUid: p.uid })) this.run(s, removeCmd(uid));
+      for (const uid of replacedBy(s.ctx, p.itemId, tx, ty, { ignoreUid: p.uid })) this.removeP(s, uid);
       this.run(s, moveCmd(p.uid, tx, ty));
+      s.ctx = { map: this.map, catalog: this.catalog, plan: s.plan, index: liveIndex(s.plan, this.catalog) };
     });
     return true;
   };
@@ -336,7 +422,7 @@ export class PlannerStore {
   deleteSelected = (): void => {
     const p = this.selectedPlacement();
     if (!p) return;
-    this.inStroke((s) => this.run(s, removeCmd(p.uid)));
+    this.inStroke((s) => this.removeP(s, p.uid));
   };
 }
 
@@ -357,20 +443,52 @@ export function browserStorage(): KeyValueStorage | null {
 
 export const StoreContext = createContext<PlannerStore | null>(null);
 
-export type StoreView = AppState & { store: PlannerStore } & Pick<PlannerStore,
-  'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleFavourite' | 'setShowAllAoe' | 'setSeason' | 'undo' | 'redo'
-  | 'applyStroke' | 'erase' | 'select' | 'moveSelected' | 'deleteSelected' | 'setSelection'>;
-
-/** Current app state plus the store's actions; re-renders on every state change. */
-export function useStore(): StoreView {
+/** The store instance (its actions are bound and stable). */
+export function usePlanner(): PlannerStore {
   const store = useContext(StoreContext);
   if (!store) throw new Error('useStore outside StoreContext');
-  const state = useSyncExternalStore(store.subscribe, store.getState);
-  return useMemo(() => ({
-    ...state, store,
-    selectItem: store.selectItem, setMode: store.setMode, togglePan: store.togglePan, toggleRect: store.toggleRect,
-    toggleFavourite: store.toggleFavourite, setShowAllAoe: store.setShowAllAoe, setSeason: store.setSeason,
-    undo: store.undo, redo: store.redo, applyStroke: store.applyStroke, erase: store.erase, select: store.select,
-    moveSelected: store.moveSelected, deleteSelected: store.deleteSelected, setSelection: store.setSelection,
-  }), [state, store]);
+  return store;
+}
+
+/** Shallow equality of two plain objects (or Object.is for anything else). */
+export function shallowEqual<T>(a: T, b: T): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+export type StoreView = AppState & { store: PlannerStore } & Pick<PlannerStore,
+  'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleTool' | 'toggleFavourite' | 'setShowAllAoe' | 'setSeason'
+  | 'undo' | 'redo' | 'applyStroke' | 'erase' | 'select' | 'moveSelected' | 'deleteSelected' | 'setSelection'>;
+
+/**
+ * useStore(): the whole state plus the actions; re-renders on every change.
+ * useStore(sel, eq = shallowEqual): only the selected slice; re-renders when the slice changes.
+ */
+export function useStore(): StoreView;
+export function useStore<T>(sel: (s: AppState) => T, eq?: (a: T, b: T) => boolean): T;
+export function useStore<T>(sel?: (s: AppState) => T, eq: (a: T, b: T) => boolean = shallowEqual): StoreView | T {
+  const store = usePlanner();
+  const last = useRef<{ value: T } | null>(null);
+  const getSnapshot = sel
+    ? () => {
+      const next = sel(store.getState());
+      if (last.current && eq(last.current.value, next)) return last.current.value;
+      last.current = { value: next };
+      return next;
+    }
+    : store.getState;
+  const value = useSyncExternalStore(store.subscribe, getSnapshot as () => AppState | T);
+  return useMemo(() => {
+    if (sel) return value as T;
+    const state = value as AppState;
+    return {
+      ...state, store,
+      selectItem: store.selectItem, setMode: store.setMode, togglePan: store.togglePan, toggleRect: store.toggleRect,
+      toggleTool: store.toggleTool, toggleFavourite: store.toggleFavourite, setShowAllAoe: store.setShowAllAoe,
+      setSeason: store.setSeason, undo: store.undo, redo: store.redo, applyStroke: store.applyStroke, erase: store.erase,
+      select: store.select, moveSelected: store.moveSelected, deleteSelected: store.deleteSelected, setSelection: store.setSelection,
+    };
+  }, [value, store]);
 }

@@ -192,6 +192,38 @@ function tileStacks(ctx: RuleContext): Map<number, Occupant[]> {
   return m;
 }
 
+/**
+ * For a ctx whose index is updated in place (plan/model liveIndex): keep the cached occupant stacks in step.
+ * Call after ctx.plan and ctx.index already reflect the change. No cache yet → nothing to do (built lazily).
+ */
+export function stacksAdded(ctx: RuleContext, p: Placement): void {
+  const m = stacks.get(ctx.index);
+  const item = catalogItem(ctx.catalog, p.itemId);
+  const o = item && occupantOf(p, item);
+  if (!m || !o) return;
+  for (let dy = 0; dy < item.footprint.h; dy++) {
+    for (let dx = 0; dx < item.footprint.w; dx++) {
+      const k = (p.y + dy) * TILE + p.x + dx;
+      const list = m.get(k);
+      if (list) list.push(o); else m.set(k, [o]);
+    }
+  }
+}
+
+export function stacksRemoved(ctx: RuleContext, p: Placement): void {
+  const m = stacks.get(ctx.index);
+  const item = catalogItem(ctx.catalog, p.itemId);
+  if (!m || !item) return;
+  for (let dy = 0; dy < item.footprint.h; dy++) {
+    for (let dx = 0; dx < item.footprint.w; dx++) {
+      const k = (p.y + dy) * TILE + p.x + dx;
+      const list = m.get(k)?.filter((o) => o.p.uid !== p.uid);
+      if (!list) continue;
+      if (list.length) m.set(k, list); else m.delete(k);
+    }
+  }
+}
+
 /** The non-building occupants of a tile, excluding the moving placement. */
 export function occupantsAt(w: World, x: number, y: number): Occupant[] {
   const list = tileStacks(w.ctx).get(y * TILE + x) ?? [];
