@@ -437,3 +437,120 @@ describe('edge auto-scroll', () => {
     expect(env.actions).toEqual([]);
   });
 });
+
+describe('rect mode details', () => {
+  it('rect + touch: no preview while deferred, preview at start, strokeCancel on a second finger after start', () => {
+    const { env, ctl } = setup('rect');
+    ctl.pointerDown(p('touch', c(3), c(3), { pointerId: 10 }));
+    ctl.pointerMove(p('touch', c(3) + 3, c(3), { pointerId: 10 }));
+    expect(env.actions).toEqual([]);
+    ctl.tick(120);
+    expect(env.actions).toEqual([{ type: 'strokeStart' }, { type: 'rectPreview', tiles: [{ tx: 3, ty: 3 }] }]);
+    ctl.pointerMove(p('touch', c(5), c(4), { pointerId: 10 }));
+    expect(env.actions.at(-1)).toEqual({ type: 'rectPreview', tiles: tileRect({ tx: 3, ty: 3 }, { tx: 5, ty: 4 }) });
+    ctl.pointerDown(p('touch', c(8), c(8), { pointerId: 11 }));
+    expect(types(env.actions).at(-1)).toBe('strokeCancel');
+    const n = env.actions.length;
+    ctl.pointerUp(p('touch', c(5), c(4), { pointerId: 10, buttons: 0 }));
+    ctl.pointerUp(p('touch', c(8), c(8), { pointerId: 11, buttons: 0 }));
+    expect(types(env.actions.slice(n))).not.toContain('strokeTiles');
+    expect(types(env.actions.slice(n))).not.toContain('strokeEnd');
+  });
+
+  it('rect edge-scroll: preview and final strokeTiles cover the extended corner', () => {
+    const { env, ctl } = setup('rect', { applyCamera: true });
+    ctl.pointerDown(p('pen', c(15), c(12)));
+    ctl.pointerMove(p('pen', 980, c(12)));
+    env.t = 100;
+    ctl.tick();
+    env.t = 200;
+    ctl.tick(); // camera moved 60 world px: pointer now over tile floor((60 + 490) / 16) = 34
+    const expected = tileRect({ tx: 15, ty: 12 }, { tx: 34, ty: 12 });
+    expect(of(env.actions, 'rectPreview').at(-1)!.tiles).toEqual(expected);
+    ctl.pointerUp(p('pen', 980, c(12), { buttons: 0 }));
+    expect(of(env.actions, 'strokeTiles')).toEqual([{ type: 'strokeTiles', tiles: expected }]);
+  });
+});
+
+describe('robustness', () => {
+  it('a stray third finger lifting does not end the pinch', () => {
+    const { env, ctl } = setup();
+    ctl.pointerDown(p('touch', 100, 100, { pointerId: 10 }));
+    ctl.pointerDown(p('touch', 200, 100, { pointerId: 11 }));
+    ctl.pointerDown(p('touch', 400, 400, { pointerId: 12 }));
+    ctl.pointerUp(p('touch', 400, 400, { pointerId: 12, buttons: 0 }));
+    ctl.pointerMove(p('touch', 300, 100, { pointerId: 11 }));
+    expect(env.actions).toEqual([
+      { type: 'pan', dx: -50, dy: 0 },
+      { type: 'zoom', factor: 2, sx: 200, sy: 100 },
+    ]);
+  });
+
+  it('a pen move with buttons===0 during a stroke ends it like an up', () => {
+    const { env, ctl } = setup();
+    ctl.pointerDown(p('pen', c(3), c(3)));
+    ctl.pointerMove(p('pen', c(4), c(3)));
+    ctl.pointerMove(p('pen', c(6), c(3), { buttons: 0 }));
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeTiles', 'strokeTiles', 'strokeEnd']);
+    expect(strokeTiles(env.actions).map(key)).toEqual(['3,3', '4,3', '5,3', '6,3']);
+    ctl.pointerMove(p('pen', c(7), c(3), { buttons: 0 }));
+    expect(env.actions.at(-1)).toEqual({ type: 'hover', tx: 7, ty: 3 });
+  });
+
+  it('a mouse move with buttons===0 during a middle drag ends the drag', () => {
+    const { env, ctl } = setup();
+    ctl.pointerDown(p('mouse', 100, 100, { button: 1, buttons: 4 }));
+    ctl.pointerMove(p('mouse', 90, 100, { buttons: 4 }));
+    ctl.pointerMove(p('mouse', 50, 100, { buttons: 0 }));
+    ctl.pointerMove(p('mouse', 40, 100, { buttons: 0 }));
+    expect(types(env.actions)).toEqual(['pan', 'hover']);
+    // and the next left press paints
+    ctl.pointerDown(p('mouse', c(3), c(3)));
+    ctl.pointerUp(p('mouse', c(3), c(3), { buttons: 0 }));
+    expect(types(env.actions).slice(2)).toEqual(['strokeStart', 'strokeTiles', 'strokeEnd']);
+  });
+
+  it('a new pen pointerdown with a different id cancels a stale pen stroke and starts fresh', () => {
+    const { env, ctl } = setup();
+    ctl.pointerDown(p('pen', c(3), c(3), { pointerId: 2 }));
+    ctl.pointerMove(p('pen', c(4), c(3), { pointerId: 2 }));
+    ctl.pointerDown(p('pen', c(8), c(8), { pointerId: 3 }));
+    ctl.pointerUp(p('pen', c(8), c(8), { pointerId: 3, buttons: 0 }));
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeTiles', 'strokeCancel', 'strokeStart', 'strokeTiles', 'strokeEnd']);
+    expect(strokeTiles(env.actions.slice(4))).toEqual([{ tx: 8, ty: 8 }]);
+    // palm window comes from the new pen's up only; the stale id no longer counts as a pen down
+    env.t = 600;
+    ctl.pointerDown(p('touch', c(5), c(5)));
+    ctl.tick(800);
+    expect(types(env.actions).slice(7)).toEqual(['strokeStart', 'strokeTiles']);
+  });
+
+  it('reset cancels an active stroke and clears pen, palm and space state', () => {
+    const { env, ctl } = setup();
+    ctl.key({ code: 'Space', down: true });
+    ctl.pointerDown(p('pen', c(3), c(3)));
+    ctl.reset();
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeCancel']);
+    // no stuck pen => touch paints immediately (no palm window)
+    ctl.pointerDown(p('touch', c(5), c(5)));
+    ctl.pointerUp(p('touch', c(5), c(5), { buttons: 0 }));
+    expect(types(env.actions).slice(3)).toEqual(['strokeStart', 'strokeTiles', 'strokeEnd']);
+    // space was cleared => left mouse paints instead of panning
+    ctl.pointerDown(p('mouse', c(1), c(1)));
+    ctl.pointerUp(p('mouse', c(1), c(1), { buttons: 0 }));
+    expect(types(env.actions).slice(6)).toEqual(['strokeStart', 'strokeTiles', 'strokeEnd']);
+  });
+
+  it('reset clears a pinch and a deferred touch silently', () => {
+    const { env, ctl } = setup();
+    ctl.pointerDown(p('touch', 100, 100, { pointerId: 10 }));
+    ctl.pointerDown(p('touch', 200, 100, { pointerId: 11 }));
+    ctl.reset();
+    ctl.pointerDown(p('touch', c(5), c(5), { pointerId: 12 }));
+    ctl.reset();
+    expect(env.actions).toEqual([]);
+    ctl.pointerDown(p('touch', c(5), c(5), { pointerId: 13 }));
+    ctl.pointerUp(p('touch', c(5), c(5), { pointerId: 13, buttons: 0 }));
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeEnd']);
+  });
+});

@@ -22,6 +22,10 @@ export interface ControllerOptions {
   /** View size in screen px, for edge auto-scroll. */
   getViewSize(): { w: number; h: number };
   now?: () => number;
+  /**
+   * Receives every action. The consumer must apply `pan` (and `zoom`) to the camera synchronously, before
+   * returning: edge auto-scroll re-reads getCamera() right after emitting a pan to extend the stroke.
+   */
   emit(a: InputAction): void;
 }
 
@@ -85,6 +89,12 @@ export class InputController {
     const now = this.now();
     if (e.pointerType === 'touch') return this.touchDown(e, now);
     if (e.pointerType === 'pen') {
+      const g = this.g;
+      // A different pen id while a pen gesture is live: its up was lost. Drop the stale gesture.
+      if ('id' in g && !g.touch && g.id !== e.pointerId && this.pens.has(g.id)) {
+        this.pens.delete(g.id);
+        this.abortGesture();
+      }
       this.pens.add(e.pointerId);
       if (this.ownerIsTouch()) this.abortTouch();
     }
@@ -113,6 +123,7 @@ export class InputController {
       }
       return;
     }
+    if (e.pointerType !== 'touch' && e.buttons === 0) return this.release(e, false); // the up was lost
     if (g.kind === 'drag') {
       this.emitPan(g.last.x - p.x, g.last.y - p.y);
       g.last = p;
@@ -136,6 +147,16 @@ export class InputController {
 
   key(e: { code: string; down: boolean }): void {
     if (e.code === 'Space') this.space = e.down;
+  }
+
+  /** Recover from lost events: cancel any active stroke and forget all pointer, palm and key state. */
+  reset(): void {
+    this.abortGesture();
+    this.touches.clear();
+    this.ignored.clear();
+    this.pens.clear();
+    this.penUpTime = -Infinity;
+    this.space = false;
   }
 
   /** Call every animation frame: resolves deferred touch strokes and drives edge auto-scroll. */
@@ -181,9 +202,13 @@ export class InputController {
 
   /** The pen came down: drop whatever the fingers were doing and treat them as palm. */
   private abortTouch(): void {
-    if (this.g.kind === 'stroke' && this.g.started) this.opts.emit({ type: 'strokeCancel' });
+    this.abortGesture();
     for (const id of this.touches.keys()) this.ignored.add(id);
     this.touches.clear();
+  }
+
+  private abortGesture(): void {
+    if (this.g.kind === 'stroke' && this.g.started) this.opts.emit({ type: 'strokeCancel' });
     this.g = NONE;
   }
 
@@ -288,8 +313,13 @@ export class InputController {
     if (e.pointerType === 'touch') {
       if (this.ignored.delete(e.pointerId)) return;
       if (!this.touches.delete(e.pointerId)) return;
-      if (this.g.kind === 'pinch' || this.g.kind === 'pinchEnding') {
-        this.g = this.touches.size > 0 ? { kind: 'pinchEnding' } : NONE;
+      if (this.g.kind === 'pinch') {
+        // A stray extra finger lifting does not end the pinch.
+        if (this.g.ids.includes(e.pointerId)) this.g = this.touches.size > 0 ? { kind: 'pinchEnding' } : NONE;
+        return;
+      }
+      if (this.g.kind === 'pinchEnding') {
+        if (this.touches.size === 0) this.g = NONE;
         return;
       }
     }
