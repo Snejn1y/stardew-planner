@@ -194,6 +194,17 @@ export class PlanManager {
     });
   }
 
+  /**
+   * Before leaving the current plan (switching plans, or reloading for an app update): save it now; when that fails the
+   * user chooses (save a file / go anyway / cancel). True when it is safe to leave.
+   */
+  async confirmLeave(withThumb = false): Promise<boolean> {
+    if (await this.flush(withThumb)) return true;
+    const choice = await this.d.confirmUnsaved();
+    if (choice === 'save') { await this.exportFile(this.d.store.getState().planId); return false; }
+    return choice === 'go';
+  }
+
   // --- opening and creating ------------------------------------------------
 
   /**
@@ -202,11 +213,7 @@ export class PlanManager {
    */
   private async show(id: string, plan: Plan): Promise<boolean> {
     const map = await this.d.loadMap(plan.farm);
-    if (!(await this.flush())) {
-      const choice = await this.d.confirmUnsaved();
-      if (choice === 'save') { await this.exportFile(this.d.store.getState().planId); return false; }
-      if (choice === 'cancel') return false;
-    }
+    if (!(await this.confirmLeave(true))) return false;
     clearTimeout(this.timer);
     this.d.store.openPlan(id, plan, map);
     this.saved = this.d.store.getState().committed;

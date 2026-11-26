@@ -80,6 +80,11 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
     return () => { window.removeEventListener('hashchange', onHash); manager.dispose(); };
   }, [manager, initial]);
 
+  // Reloading for an app update must not lose the last edit: save it now; a failed save asks first.
+  const applyUpdate = useCallback(() => {
+    void manager.confirmLeave().then((ok) => { if (ok) applyServiceWorkerUpdate(); }).catch((e: unknown) => console.error(e));
+  }, [manager]);
+
   const confirmFarm = () => {
     const farm = pendingFarm;
     setPendingFarm(null);
@@ -102,12 +107,16 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
           onConfirm={confirmFarm} onCancel={cancelFarm} />
       )}
       {unsaved && <UnsavedDialog onChoose={(c) => { unsaved(c); setUnsaved(null); }} />}
-      {updateReady && <UpdateBanner stroking={stroking} onUpdate={applyServiceWorkerUpdate} />}
-      {notice && (
-        <div className={`notice${notice.kind === 'error' ? ' is-error' : ''}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
-          <p>{notice.text}</p>
-          {notice.action && <button type="button" className="btn btn-primary" onClick={notice.action.run}>{notice.action.label}</button>}
-          <button type="button" className="btn" onClick={() => setNotice(null)}>{T.dismiss}</button>
+      {(updateReady || notice) && (
+        <div className="notices">
+          {notice && (
+            <div className={`notice${notice.kind === 'error' ? ' is-error' : ''}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
+              <p>{notice.text}</p>
+              {notice.action && <button type="button" className="btn btn-primary" onClick={notice.action.run}>{notice.action.label}</button>}
+              <button type="button" className="btn" onClick={() => setNotice(null)}>{T.dismiss}</button>
+            </div>
+          )}
+          {updateReady && <UpdateBanner stroking={stroking} onUpdate={applyUpdate} />}
         </div>
       )}
     </div>

@@ -271,3 +271,32 @@ describe('uids without a secure context', () => {
     }
   });
 });
+
+describe('leaving the page (service worker update)', () => {
+  it('saves the last edit at once (no autosave delay) and allows the reload without asking', async () => {
+    const { store, manager } = setup();
+    store.selectItem('(O)645');
+    store.applyStroke([{ tx: area.x, ty: area.y }]);
+    expect(await manager.confirmLeave()).toBe(true);
+    expect(asked).toBe(0);
+    expect(JSON.parse((await getPlan('cur'))!.data).placements.some((p: { itemId: string }) => p.itemId === '(O)645')).toBe(true);
+    manager.dispose();
+  });
+
+  it('a failed save asks: cancel and "save file" keep the page, "go anyway" allows the reload', async () => {
+    const { store, manager } = setup();
+    store.selectItem('(O)645');
+    store.applyStroke([{ tx: area.x, ty: area.y }]);
+    ctl.failPut = true;
+    choice = 'cancel';
+    expect(await manager.confirmLeave()).toBe(false);
+    choice = 'save';
+    const exp = vi.spyOn(manager, 'exportFile').mockResolvedValue();
+    expect(await manager.confirmLeave()).toBe(false);
+    expect(exp).toHaveBeenCalledWith('cur');
+    choice = 'go';
+    expect(await manager.confirmLeave()).toBe(true);
+    expect(asked).toBe(3);
+    manager.dispose();
+  });
+});
