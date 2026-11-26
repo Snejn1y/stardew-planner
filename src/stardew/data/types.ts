@@ -39,7 +39,13 @@ export interface FarmMap {
 export type PlacementKind = 'building'|'object'|'flooring'|'fence'|'hoedirt'|'crop'|'fruitTree'|'wildTree'|'bush'|'furniture';
 export type Layer = 'ground'|'main';             // ground: flooring, hoedirt; main: everything else (crops sit on hoedirt)
 /** Texture URL relative to the app base; x,y,w,h = source rect in px; offsets (px) of the sprite's top-left from the footprint top-left. */
-export interface SpriteRef { texture: string; x: number; y: number; w: number; h: number; offsetX: number; offsetY: number }
+export interface SpriteRef {
+  texture: string; x: number; y: number; w: number; h: number; offsetX: number; offsetY: number;
+  /** Multiply color "#RRGGBB" (crop tint overlays); absent = untinted. */
+  tint?: string;
+  /** Further parts the game draws above this one, in draw order (tree crowns, crop colour layers). */
+  overlays?: SpriteRef[];
+}
 export type Aoe =
   | { kind: 'tiles'; tiles: [number, number][] }  // relative to footprint top-left (sprinklers)
   | { kind: 'radius'; r: number; metric: 'euclid' | 'manhattan'; strict: boolean }  // as the game measures it; strict: distance < r, else <= r
@@ -54,7 +60,10 @@ export interface CatalogItem {
   blocked?: [number, number][];  // building collision tiles relative to top-left, when not full footprint
   doors?: { human?: [number, number]; animal?: [number, number] };
   passable: boolean;
+  /** Spring look (or the only look). */
   sprite: SpriteRef;
+  /** Only the seasons the game draws differently from `sprite`. */
+  seasonSprites?: Partial<Record<Season, SpriteRef>>;
   aoe?: Aoe;
   /** Buildings: Data/Buildings AdditionalPlacementTiles (TileArea relative to top-left) that must be clear (or only passable) when placing. */
   placementTiles?: { x: number; y: number; w: number; h: number; onlyPassable: boolean }[];

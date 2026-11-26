@@ -2,8 +2,7 @@ import { existsSync } from 'node:fs';
 import { CONTENT_DIR, FARMS } from './config';
 import { unpack } from './unpack';
 import { buildFarmMap } from './maps';
-import { buildCatalogCore, writeCatalog } from './catalog/core';
-import { copyTextures } from './textures';
+import { buildCatalog } from './catalog/index';
 
 const args = process.argv.slice(2);
 /** A run with no step flags does every step except unpack. */
@@ -25,11 +24,10 @@ async function main() {
     }
   }
   if (runAll || args.includes('--catalog')) {
-    const items = buildCatalogCore();
-    copyTextures(items);
-    writeCatalog(items);
-    const count = (k: string) => items.filter((i) => i.id.startsWith(k)).length;
-    console.log(`catalog: ${items.length} items (${count('(BLD)')} buildings, ${count('(BC)')} big craftables, ${count('(O)')} objects)`);
+    const { items } = buildCatalog();
+    const counts = new Map<string, number>();
+    for (const i of items) counts.set(i.kind, (counts.get(i.kind) ?? 0) + 1);
+    console.log(`catalog: ${items.length} items (${[...counts].map(([k, n]) => `${n} ${k}`).join(', ')})`);
   }
 }
 

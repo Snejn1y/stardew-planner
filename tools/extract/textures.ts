@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, openSync, readSync, closeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { CatalogItem } from '../../src/stardew/data/types';
+import type { CatalogItem, SpriteRef } from '../../src/stardew/data/types';
 import { CONTENT_DIR } from './config';
 
 export const TEXTURES_OUT_DIR = 'public/game-data/stardew/textures';
@@ -8,7 +8,7 @@ export const TEXTURES_OUT_DIR = 'public/game-data/stardew/textures';
 const TEXTURES_URL = 'game-data/stardew/textures';
 
 /** Game asset name ("Buildings\\Barn") → path relative to the content root, without extension. */
-const assetPath = (asset: string) => asset.replace(/\\/g, '/');
+const assetPath = (asset: string) => asset.replace(/\\+/g, '/'); // some data doubles the separator ("TileSheets\\\\furniture_3")
 
 /** Game asset name → app-relative texture URL used in SpriteRef.texture. */
 export function textureUrl(asset: string): string {
@@ -28,9 +28,23 @@ export function textureSize(asset: string): { w: number; h: number } {
   }
 }
 
+/** SpriteRef for a game asset; x,y,w,h = source rect, offsets in px from the footprint top-left. */
+export function spriteRef(asset: string, x: number, y: number, w: number, h: number, offsetX: number, offsetY: number): SpriteRef {
+  return { texture: textureUrl(asset), x, y, w, h, offsetX, offsetY };
+}
+
+/** Every texture URL an item draws with: its sprite, overlays and season variants. */
+export function itemTextures(item: CatalogItem): string[] {
+  const out: string[] = [];
+  const walk = (s: SpriteRef) => { out.push(s.texture); s.overlays?.forEach(walk); };
+  walk(item.sprite);
+  Object.values(item.seasonSprites ?? {}).forEach(walk);
+  return out;
+}
+
 /** Copy every texture referenced by the items from the unpacked content into TEXTURES_OUT_DIR. */
 export function copyTextures(items: CatalogItem[]): void {
-  const urls = new Set(items.map((i) => i.sprite.texture));
+  const urls = new Set(items.flatMap(itemTextures));
   for (const url of urls) {
     if (!url.startsWith(`${TEXTURES_URL}/`)) throw new Error(`unexpected texture url ${url}`);
     const rel = url.slice(TEXTURES_URL.length + 1);
