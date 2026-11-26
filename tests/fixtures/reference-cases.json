@@ -1,0 +1,332 @@
+[
+  {
+    "id": "standard-01",
+    "farm": "standard",
+    "itemId": "(BLD)Shed",
+    "x": 18,
+    "y": 12,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Сарай впритул ліворуч від теплиці (праворуч до краю X=24)"
+  },
+  {
+    "id": "standard-02",
+    "farm": "standard",
+    "itemId": "(BLD)Shed",
+    "x": 19,
+    "y": 12,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Той самий сарай на 1 тайл правіше: перекриває теплицю"
+  },
+  {
+    "id": "standard-03",
+    "farm": "standard",
+    "itemId": "(BLD)Barn",
+    "x": 63,
+    "y": 27,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля краю ставка: останній допустимий тайл"
+  },
+  {
+    "id": "standard-04",
+    "farm": "standard",
+    "itemId": "(BLD)Barn",
+    "x": 64,
+    "y": 27,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: правий край заходить на воду"
+  },
+  {
+    "id": "standard-05",
+    "farm": "standard",
+    "itemId": "tree:1",
+    "x": 79,
+    "y": 16,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Насіння дуба на тайлі, де гра забороняє садіння (NoSpawn)"
+  },
+  {
+    "id": "standard-06",
+    "farm": "standard",
+    "itemId": "fruitTree:628",
+    "x": 3,
+    "y": 40,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Плодове дерево біля лівого краю зони, що копається"
+  },
+  {
+    "id": "standard-07",
+    "farm": "standard",
+    "itemId": "fruitTree:628",
+    "x": 2,
+    "y": 40,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Плодове дерево на 1 тайл лівіше: непрохідний тайл"
+  },
+  {
+    "id": "riverland-01",
+    "farm": "riverland",
+    "itemId": "(BLD)Barn",
+    "x": 41,
+    "y": 22,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля річки: останній допустимий тайл"
+  },
+  {
+    "id": "riverland-02",
+    "farm": "riverland",
+    "itemId": "(BLD)Barn",
+    "x": 42,
+    "y": 22,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: заходить на воду"
+  },
+  {
+    "id": "forest-01",
+    "farm": "forest",
+    "itemId": "(BLD)Barn",
+    "x": 20,
+    "y": 17,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля межі зони будівництва (ліва частина)"
+  },
+  {
+    "id": "forest-02",
+    "farm": "forest",
+    "itemId": "(BLD)Barn",
+    "x": 21,
+    "y": 17,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: виходить із зони будівництва"
+  },
+  {
+    "id": "hilltop-01",
+    "farm": "hilltop",
+    "itemId": "(BLD)Barn",
+    "x": 7,
+    "y": 22,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля води на Hill-top"
+  },
+  {
+    "id": "hilltop-02",
+    "farm": "hilltop",
+    "itemId": "(BLD)Barn",
+    "x": 8,
+    "y": 22,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: вода"
+  },
+  {
+    "id": "hilltop-03",
+    "farm": "hilltop",
+    "itemId": "(BLD)Barn",
+    "x": 37,
+    "y": 12,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля непрохідного тайла (скеля): останній допустимий тайл"
+  },
+  {
+    "id": "hilltop-04",
+    "farm": "hilltop",
+    "itemId": "(BLD)Barn",
+    "x": 38,
+    "y": 12,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: заходить на непрохідний тайл (скеля)"
+  },
+  {
+    "id": "wilderness-01",
+    "farm": "wilderness",
+    "itemId": "(BLD)Shed",
+    "x": 37,
+    "y": 22,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Сарай біля води на Wilderness"
+  },
+  {
+    "id": "wilderness-02",
+    "farm": "wilderness",
+    "itemId": "(BLD)Shed",
+    "x": 38,
+    "y": 22,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Сарай на 1 тайл правіше: вода"
+  },
+  {
+    "id": "fourcorners-01",
+    "farm": "fourcorners",
+    "itemId": "(BLD)Barn",
+    "x": 29,
+    "y": 12,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля межі між секціями Four Corners"
+  },
+  {
+    "id": "fourcorners-02",
+    "farm": "fourcorners",
+    "itemId": "(BLD)Barn",
+    "x": 30,
+    "y": 12,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: непрохідний тайл на межі секцій"
+  },
+  {
+    "id": "fourcorners-03",
+    "farm": "fourcorners",
+    "itemId": "hoedirt",
+    "x": 29,
+    "y": 30,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Мотижений ґрунт на першому тайлі, що копається, після межі"
+  },
+  {
+    "id": "fourcorners-04",
+    "farm": "fourcorners",
+    "itemId": "hoedirt",
+    "x": 28,
+    "y": 30,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Мотижений ґрунт на 1 тайл лівіше: тайл, що не копається"
+  },
+  {
+    "id": "beach-01",
+    "farm": "beach",
+    "itemId": "(BLD)Barn",
+    "x": 85,
+    "y": 32,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля води на пляжній фермі"
+  },
+  {
+    "id": "beach-02",
+    "farm": "beach",
+    "itemId": "(BLD)Barn",
+    "x": 86,
+    "y": 32,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: вода"
+  },
+  {
+    "id": "beach-03",
+    "farm": "beach",
+    "itemId": "hoedirt",
+    "x": 50,
+    "y": 55,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Мотижений ґрунт на піску (прохідний тайл, що не копається)"
+  },
+  {
+    "id": "beach-04",
+    "farm": "beach",
+    "itemId": "hoedirt",
+    "x": 54,
+    "y": 55,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Мотижений ґрунт на найближчому тайлі землі правіше піску"
+  },
+  {
+    "id": "beach-05",
+    "farm": "beach",
+    "itemId": "tree:1",
+    "x": 79,
+    "y": 16,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Насіння дуба на (79,16) на пляжній фермі (на Standard тут заборонено)"
+  },
+  {
+    "id": "beach-06",
+    "farm": "beach",
+    "itemId": "fruitTree:628",
+    "x": 108,
+    "y": 108,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Плодове дерево в самому куті карти (вода)"
+  },
+  {
+    "id": "meadowlands-01",
+    "farm": "meadowlands",
+    "itemId": "(BLD)Barn",
+    "x": 82,
+    "y": 22,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Хлів біля межі зони будівництва (схід)"
+  },
+  {
+    "id": "meadowlands-02",
+    "farm": "meadowlands",
+    "itemId": "(BLD)Barn",
+    "x": 83,
+    "y": 22,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Хлів на 1 тайл правіше: виходить із зони будівництва"
+  },
+  {
+    "id": "meadowlands-03",
+    "farm": "meadowlands",
+    "itemId": "hoedirt",
+    "x": 22,
+    "y": 30,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Мотижений ґрунт на останньому тайлі землі (далі тайли не копаються)"
+  },
+  {
+    "id": "meadowlands-04",
+    "farm": "meadowlands",
+    "itemId": "hoedirt",
+    "x": 23,
+    "y": 30,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Мотижений ґрунт на 1 тайл правіше: не копається"
+  },
+  {
+    "id": "meadowlands-05",
+    "farm": "meadowlands",
+    "itemId": "(BLD)Shed",
+    "x": 69,
+    "y": 17,
+    "expectedOk": true,
+    "verified": false,
+    "note": "Сарай біля стандартної будівлі (ліворуч від стандартної будівлі)"
+  },
+  {
+    "id": "meadowlands-06",
+    "farm": "meadowlands",
+    "itemId": "(BLD)Shed",
+    "x": 70,
+    "y": 17,
+    "expectedOk": false,
+    "verified": false,
+    "note": "Сарай на 1 тайл правіше: перекриває будівлю"
+  }
+]
