@@ -1,0 +1,78 @@
+/** Ukrainian UI text. Item names stay English (game data). */
+import type { Catalog, FarmTypeId, Season } from '../stardew/data/types';
+import type { Warning } from '../stardew/rules/warnings';
+
+export const FARMS: FarmTypeId[] = ['standard', 'riverland', 'forest', 'hilltop', 'wilderness', 'fourcorners', 'beach', 'meadowlands'];
+export const SEASONS: Season[] = ['spring', 'summer', 'fall', 'winter'];
+
+export const FARM_NAMES: Record<FarmTypeId, string> = {
+  standard: 'Стандартна ферма', riverland: 'Річкова ферма', forest: 'Лісова ферма', hilltop: 'Ферма на пагорбі',
+  wilderness: 'Дика ферма', fourcorners: 'Ферма «Чотири кути»', beach: 'Пляжна ферма', meadowlands: 'Лугова ферма',
+};
+
+export const SEASON_NAMES: Record<Season, string> = { spring: 'Весна', summer: 'Літо', fall: 'Осінь', winter: 'Зима' };
+
+const CATEGORY_NAMES: Record<string, string> = {
+  'Magical Buildings': 'Магічні будівлі', Buildings: 'Будівлі', Decor: 'Декор', Scarecrows: 'Опудала', Machines: 'Машини',
+  Storage: 'Скрині', Lighting: 'Освітлення', Grass: 'Трава', Sprinklers: 'Розбризкувачі', Flooring: 'Доріжки',
+  Fences: 'Паркани', Farming: 'Ґрунт', Crops: 'Культури', 'Fruit Trees': 'Фруктові дерева', Trees: 'Дерева',
+  Bushes: 'Кущі', Furniture: 'Меблі',
+};
+export const categoryName = (c: string): string => CATEGORY_NAMES[c] ?? c;
+
+export const T = {
+  loading: 'Завантаження…',
+  loadFailed: 'Не вдалося завантажити дані гри.',
+  farm: 'Ферма',
+  season: 'Сезон',
+  undo: 'Скасувати',
+  redo: 'Повторити',
+  plans: 'План',
+  newPlan: 'Новий план',
+  allAoe: 'Усі зони дії',
+  counter: 'Підрахунок',
+  counterEmpty: 'Поки нічого не поставлено',
+  warnings: 'Попередження',
+  warningsEmpty: 'Усе гаразд',
+  tools: 'Інструменти',
+  select: 'Вибір',
+  erase: 'Гумка',
+  rect: 'Прямокутник',
+  pan: 'Рух мапи',
+  remove: 'Видалити',
+  catalog: 'Каталог',
+  search: 'Пошук',
+  searchPlaceholder: 'Пошук…',
+  all: 'Усі',
+  favourites: 'Улюблені',
+  nothingFound: 'Нічого не знайдено',
+  close: 'Закрити',
+  cancel: 'Скасувати',
+  zoomIn: 'Збільшити',
+  zoomOut: 'Зменшити',
+  fit: 'Уся ферма',
+  minimap: 'Мінімапа',
+  favouriteOn: (name: string) => `${name}: в улюблені`,
+  newPlanFor: (farm: string) => `Новий план для «${farm}»?`,
+  newPlanHint: 'Почнеться новий план лише з початковими будівлями ферми.',
+};
+
+function nameOf(catalog: Catalog, itemId: string): string {
+  return catalog.items.find((i) => i.id === itemId)?.name ?? itemId;
+}
+
+/** One short line per warning; `name` is the placement's item name. */
+export function warningText(w: Warning, catalog: Catalog, itemIdOf: (uid: string) => string | undefined): string {
+  if (w.kind === 'onePerFarm') {
+    const item = catalog.items.find((i) => i.id === w.itemId);
+    const max = typeof item?.meta?.maxPerFarm === 'number' ? item.meta.maxPerFarm : 1;
+    return `${item?.name ?? w.itemId}: забагато (${w.uids.length}, максимум ${max})`;
+  }
+  const id = itemIdOf(w.uid);
+  const name = id ? nameOf(catalog, id) : '?';
+  switch (w.kind) {
+    case 'fruitTreeBlocked': return `${name}: не росте — потрібно вільно 3×3 навколо`;
+    case 'treeGrowthBlocked': return `${name}: не виросте — заважає сусіднє дерево`;
+    case 'doorBlocked': return w.door === 'human' ? `${name}: вхід заблоковано` : `${name}: дверцята для тварин заблоковано`;
+  }
+}

@@ -1,0 +1,173 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// Open 6x6 area on the Standard farm (tests/stardew/rules/helpers findOpenArea(standard, 6) → (5, 9)).
+const AREA = { x: 5, y: 9 };
+const SPRINKLER = '(O)645';
+
+interface Cam { x: number; y: number; scale: number }
+interface Hook {
+  plan(): { placements: { itemId: string; x: number; y: number }[] };
+  camera(): Cam;
+  setCamera(c: Cam): void;
+}
+
+async function openApp(page: Page) {
+  await page.goto('/?farm=standard&debug=1');
+  const canvas = page.locator('canvas[data-scene]');
+  await expect(canvas).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  return canvas;
+}
+
+const camera = (page: Page) => page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.camera());
+const countOf = (page: Page, itemId: string) => page.evaluate(
+  (id) => (window as unknown as { __planner: Hook }).__planner.plan().placements.filter((p) => p.itemId === id).length, itemId);
+const placementCount = (page: Page) => page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements.length);
+
+/** Zoom in on the test area so each tile is 48 screen px. */
+async function zoomToArea(page: Page) {
+  await page.evaluate(({ x, y }) => {
+    (window as unknown as { __planner: Hook }).__planner.setCamera({ x: (x - 2) * 16, y: (y - 2) * 16, scale: 3 });
+  }, AREA);
+}
+
+/** Page coordinates of a tile's centre. */
+async function tileCenter(page: Page, tx: number, ty: number) {
+  return page.evaluate(({ tx, ty }) => {
+    const cam = (window as unknown as { __planner: Hook }).__planner.camera();
+    const r = document.querySelector('canvas[data-scene]')!.getBoundingClientRect();
+    return { x: r.left + ((tx + 0.5) * 16 - cam.x) * cam.scale, y: r.top + ((ty + 0.5) * 16 - cam.y) * cam.scale };
+  }, { tx, ty });
+}
+
+/** Synthetic Apple Pencil events: one pointer id, pointerType 'pen'. */
+async function pen(page: Page, selector: string, points: { x: number; y: number }[]) {
+  await page.evaluate(({ selector, points }) => {
+    const el = document.querySelector(selector)!;
+    const fire = (type: string, p: { x: number; y: number }, buttons: number) => el.dispatchEvent(new PointerEvent(type, {
+      pointerId: 7, pointerType: 'pen', isPrimary: true, clientX: p.x, clientY: p.y, button: type === 'pointermove' ? -1 : 0,
+      buttons, pressure: buttons ? 0.5 : 0, bubbles: true, cancelable: true, composed: true,
+    }));
+    fire('pointerdown', points[0], 1);
+    for (const p of points.slice(1)) fire('pointermove', p, 1);
+    fire('pointerup', points[points.length - 1], 0);
+  }, { selector, points });
+}
+
+const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Інструменти' });
+
+test.describe('pencil', () => {
+  test.skip(({ browserName }) => browserName !== 'webkit', 'pen events run on ipad-webkit');
+
+  test('the selected item stays selected after every placement', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('button', { name: 'Каталог' }).click();
+    await page.getByRole('searchbox', { name: 'Пошук' }).fill('iridium spr');
+    await page.getByRole('dialog', { name: 'Каталог' }).getByRole('button', { name: 'Iridium Sprinkler', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Каталог' })).toBeHidden();
+    const item = toolbar(page).getByRole('button', { name: 'Iridium Sprinkler', exact: true });
+    await expect(item).toHaveAttribute('aria-pressed', 'true');
+
+    await zoomToArea(page);
+    for (const [tx, ty] of [[AREA.x, AREA.y], [AREA.x + 2, AREA.y + 1], [AREA.x + 4, AREA.y + 3]]) {
+      await pen(page, 'canvas[data-scene]', [await tileCenter(page, tx, ty)]);
+      await expect(item).toHaveAttribute('aria-pressed', 'true');
+    }
+    expect(await countOf(page, SPRINKLER)).toBe(3);
+    await expect(item).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Підрахунок' }).click();
+    await expect(page.getByText('3 × Iridium Sprinkler')).toBeVisible();
+  });
+
+  test('✋ toggles pan: a drag moves the camera and places nothing; off again, a tap places', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const before = await placementCount(page);
+    const hand = page.getByRole('button', { name: 'Рух мапи' });
+    await hand.click();
+    await expect(hand).toHaveAttribute('aria-pressed', 'true');
+    const cam0 = await camera(page);
+    const a = await tileCenter(page, AREA.x + 2, AREA.y + 2);
+    await pen(page, 'canvas[data-scene]', [a, { x: a.x + 40, y: a.y + 30 }, { x: a.x + 90, y: a.y + 60 }]);
+    const cam1 = await camera(page);
+    expect(cam1.x).toBeCloseTo(cam0.x - 90 / cam0.scale, 5);
+    expect(cam1.y).toBeCloseTo(cam0.y - 60 / cam0.scale, 5);
+    expect(await placementCount(page)).toBe(before);
+
+    await hand.click();
+    await expect(hand).toHaveAttribute('aria-pressed', 'false');
+    await pen(page, 'canvas[data-scene]', [await tileCenter(page, AREA.x + 1, AREA.y + 1)]);
+    expect(await countOf(page, SPRINKLER)).toBe(1);
+    expect(await placementCount(page)).toBe(before + 1);
+  });
+
+  test('select mode: drag moves the selected placement; an invalid drop snaps back', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
+    await pen(page, 'canvas[data-scene]', [await at(3, 0)]);
+    await page.getByRole('button', { name: 'Вибір' }).click();
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
+    await expect(page.getByRole('button', { name: 'Видалити' })).toBeVisible();
+    await pen(page, 'canvas[data-scene]', [await at(0, 0), await at(1, 1), await at(1, 2)]);
+    const where = () => page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements
+      .filter((p) => p.itemId === '(O)645').map((p) => [p.x, p.y]));
+    expect(await where()).toEqual([[AREA.x + 1, AREA.y + 2], [AREA.x + 3, AREA.y]]);
+    await pen(page, 'canvas[data-scene]', [await at(1, 2), await at(2, 1), await at(3, 0)]);
+    expect(await where()).toEqual([[AREA.x + 1, AREA.y + 2], [AREA.x + 3, AREA.y]]);
+    await page.getByRole('button', { name: 'Видалити' }).click();
+    expect(await where()).toEqual([[AREA.x + 3, AREA.y]]);
+  });
+
+  test('a minimap tap moves the camera', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const cam0 = await camera(page);
+    const box = (await page.locator('canvas[data-minimap]').boundingBox())!;
+    await pen(page, 'canvas[data-minimap]', [{ x: box.x + box.width * 0.8, y: box.y + box.height * 0.8 }]);
+    const cam1 = await camera(page);
+    expect(cam1.x).toBeGreaterThan(cam0.x + 200);
+    expect(cam1.y).toBeGreaterThan(cam0.y + 200);
+  });
+});
+
+test('switching farm asks first and never changes the current plan', async ({ page }) => {
+  await openApp(page);
+  await zoomToArea(page);
+  const p = await tileCenter(page, AREA.x, AREA.y);
+  await page.mouse.click(p.x, p.y);
+  const before = await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan());
+  const farm = page.getByRole('combobox', { name: 'Ферма' });
+  await farm.selectOption('beach');
+  const dialog = page.getByRole('alertdialog', { name: 'Новий план для «Пляжна ферма»?' });
+  await expect(dialog).toBeVisible();
+  await expect(farm).toHaveValue('standard');
+  await dialog.getByRole('button', { name: 'Скасувати' }).click();
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan())).toEqual(before);
+
+  await page.getByRole('combobox', { name: 'Сезон' }).selectOption('winter');
+  const winter = await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan());
+  expect(winter.placements).toEqual(before.placements);
+
+  await farm.selectOption('beach');
+  await dialog.getByRole('button', { name: 'Новий план' }).click();
+  await expect(farm).toHaveValue('beach');
+  await expect(page.locator('canvas[data-scene]')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+  expect(await countOf(page, SPRINKLER)).toBe(0);
+  expect(before.placements.filter((q) => q.itemId === SPRINKLER)).toHaveLength(1);
+});
+
+test('mouse: the selected item stays selected after every placement', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'mouse variant runs on desktop-chromium');
+  await openApp(page);
+  const item = toolbar(page).getByRole('button', { name: 'Iridium Sprinkler', exact: true });
+  await item.click();
+  await zoomToArea(page);
+  for (const [tx, ty] of [[AREA.x, AREA.y], [AREA.x + 2, AREA.y + 1], [AREA.x + 4, AREA.y + 3]]) {
+    const p = await tileCenter(page, tx, ty);
+    await page.mouse.click(p.x, p.y);
+  }
+  expect(await countOf(page, SPRINKLER)).toBe(3);
+  await expect(item).toHaveAttribute('aria-pressed', 'true');
+});

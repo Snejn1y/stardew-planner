@@ -19,8 +19,11 @@ test('beach farm shows a canvas', async ({ page }) => {
 });
 
 test('beach farm matches the baseline', async ({ page }) => {
-  await openFarm(page, 'farm=beach');
-  await expect(page).toHaveScreenshot('beach-spring.png', { animations: 'disabled', maxDiffPixelRatio: 0.002 });
+  const canvas = await openFarm(page, 'farm=beach');
+  // The map canvas only: UI chrome around it is not part of the renderer baseline; overlays on it are masked.
+  await expect(canvas).toHaveScreenshot('beach-spring.png', {
+    animations: 'disabled', maxDiffPixelRatio: 0.002, mask: [page.locator('[data-overlay]')],
+  });
 });
 
 /**

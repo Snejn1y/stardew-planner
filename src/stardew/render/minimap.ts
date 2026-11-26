@@ -26,7 +26,7 @@ export class Minimap {
     const opts = { signal: this.controller.signal };
     el.addEventListener('pointerdown', (e) => {
       this.dragging = true;
-      el.setPointerCapture(e.pointerId);
+      try { el.setPointerCapture(e.pointerId); } catch { /* pointer already gone (or synthetic) */ }
       this.report(e);
     }, opts);
     el.addEventListener('pointermove', (e) => { if (this.dragging) this.report(e); }, opts);
