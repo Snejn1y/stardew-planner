@@ -1,12 +1,13 @@
 /** App shell: loads the game data, owns the store, lays out top bar, map and toolbar, and the farm-switch prompt. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadCatalog, loadFarm } from '../stardew/data/load';
 import type { Catalog, FarmTypeId } from '../stardew/data/types';
-import { newPlan } from '../stardew/plan/model';
 import { CatalogPanel } from './CatalogPanel';
 import { ConfirmDialog } from './Dialog';
 import { MapView, type MapApi } from './MapView';
-import { browserStorage, createStore, randomUid, StoreContext, type PlannerStore } from './store';
+import { clearHash, PlanManager, resolveInitial, type Initial, type Notice } from './plans';
+import { PlansDialog } from './PlansDialog';
+import { browserStorage, createStore, StoreContext, type PlannerStore } from './store';
 import { FARM_NAMES, FARMS, SEASONS, T } from './text';
 import { Toolbar } from './Toolbar';
 import { TopBar } from './TopBar';
@@ -21,16 +22,18 @@ function initialFromUrl() {
 }
 
 export function App() {
-  const [data, setData] = useState<{ store: PlannerStore; catalog: Catalog } | null>(null);
+  const [data, setData] = useState<{ store: PlannerStore; catalog: Catalog; initial: Initial } | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let live = true;
-    const { farm, season } = initialFromUrl();
-    Promise.all([loadFarm(farm), loadCatalog()]).then(([map, catalog]) => {
+    const storage = browserStorage();
+    (async () => {
+      const catalog = await loadCatalog();
+      const initial = await resolveInitial({ catalog, loadMap: loadFarm, storage, fallback: initialFromUrl(), hash: location.hash });
+      if (location.hash.startsWith('#p=')) clearHash();
       if (!live) return;
-      const plan = { ...newPlan(farm, map, catalog, randomUid), season };
-      setData({ store: createStore({ map, catalog, plan, storage: browserStorage() }), catalog });
-    }, (e: unknown) => { console.error(e); if (live) setError(true); });
+      setData({ store: createStore({ map: initial.map, catalog, plan: initial.plan, planId: initial.id, storage }), catalog, initial });
+    })().catch((e: unknown) => { console.error(e); if (live) setError(true); });
     return () => { live = false; };
   }, []);
 
@@ -38,37 +41,64 @@ export function App() {
   if (!data) return <div className="splash">{T.loading}</div>;
   return (
     <StoreContext.Provider value={data.store}>
-      <Shell store={data.store} catalog={data.catalog} />
+      <Shell store={data.store} catalog={data.catalog} initial={data.initial} />
     </StoreContext.Provider>
   );
 }
 
-function Shell({ store, catalog }: { store: PlannerStore; catalog: Catalog }) {
+function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Catalog; initial: Initial }) {
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const [plansOpen, setPlansOpen] = useState(false);
   const [pendingFarm, setPendingFarm] = useState<FarmTypeId | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(initial.notice ?? null);
   const mapApi = useRef<MapApi>(null);
   const closeCatalog = useCallback(() => setCatalogOpen(false), []);
+  const closePlans = useCallback(() => setPlansOpen(false), []);
   const cancelFarm = useCallback(() => setPendingFarm(null), []);
+
+  const manager = useMemo(() => new PlanManager({
+    store, catalog, loadMap: loadFarm, notify: setNotice, storage: browserStorage(),
+    thumbnail: async (w) => mapApi.current?.thumbnail(w),
+  }), [store, catalog]);
+  useEffect(() => {
+    manager.start();
+    if (initial.fresh) void manager.saveCurrent();
+    const onHash = () => {
+      if (!location.hash.startsWith('#p=')) return;
+      const hash = location.hash;
+      clearHash();
+      void manager.importHash(hash);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => { window.removeEventListener('hashchange', onHash); manager.dispose(); };
+  }, [manager, initial]);
 
   const confirmFarm = () => {
     const farm = pendingFarm;
     setPendingFarm(null);
-    if (!farm) return;
-    loadFarm(farm).then((map) => store.newPlan(farm, map), (e: unknown) => console.error(e));
+    if (farm) void manager.create(farm).catch((e: unknown) => console.error(e));
   };
 
   return (
     <div className="app">
       <TopBar
         onRequestFarm={setPendingFarm}
+        onOpenPlans={() => setPlansOpen(true)}
         onPickWarning={(uid) => { store.setSelection(uid); mapApi.current?.centreOn(uid); }}
       />
       <MapView store={store} catalog={catalog} apiRef={mapApi} />
       <Toolbar onOpenCatalog={() => setCatalogOpen(true)} />
       {catalogOpen && <CatalogPanel onClose={closeCatalog} />}
+      {plansOpen && <PlansDialog manager={manager} onClose={closePlans} />}
       {pendingFarm && (
         <ConfirmDialog title={T.newPlanFor(FARM_NAMES[pendingFarm])} message={T.newPlanHint} confirmLabel={T.newPlan}
           onConfirm={confirmFarm} onCancel={cancelFarm} />
+      )}
+      {notice && (
+        <div className={`notice${notice.kind === 'error' ? ' is-error' : ''}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
+          <p>{notice.text}</p>
+          <button type="button" className="btn" onClick={() => setNotice(null)}>{T.dismiss}</button>
+        </div>
       )}
     </div>
   );

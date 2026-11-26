@@ -60,6 +60,8 @@ export interface AppState {
   showAllAoe: boolean;
   /** True while a stroke is collecting commands. */
   stroking: boolean;
+  /** Id of the stored plan being edited. */
+  planId: string;
 }
 
 export interface StoreDeps {
@@ -67,6 +69,7 @@ export interface StoreDeps {
   catalog: Catalog;
   plan?: Plan;
   uid?: () => string;
+  planId?: string;
   storage?: KeyValueStorage | null;
 }
 
@@ -100,10 +103,11 @@ export class PlannerStore {
   private map: FarmMap;
   private history: History<Plan>;
   private season: Season;
+  private name: string;
   private stroke: Stroke | null = null;
   /** After a commit, History holds an equal re-applied copy of the stroke's plan; show the stroke's object instead. */
   private alias: { from: Plan; to: Plan } | null = null;
-  private seasoned: { base: Plan; season: Season; plan: Plan } | null = null;
+  private seasoned: { base: Plan; season: Season; name: string; plan: Plan } | null = null;
   private ctxCache: { plan: Plan; ctx: RuleContext } | null = null;
   /** Committed plan the warnings were computed for. */
   private warnedFor: Plan | null = null;
@@ -120,6 +124,7 @@ export class PlannerStore {
     this.map = deps.map;
     const plan = deps.plan ?? newPlan(deps.map.id, deps.map, deps.catalog, this.uid);
     this.season = plan.season;
+    this.name = plan.name;
     this.history = new History(plan);
     const known = (id: string) => this.items.has(id);
     const stored = readList(this.storage, RECENTS_KEY, known);
@@ -128,7 +133,7 @@ export class PlannerStore {
     this.state = {
       map: this.map, catalog: this.catalog, plan, committed: plan, warnings: [], mode: 'paint',
       selectedItem: recents[0] ?? null, recents, favourites, selection: null,
-      canUndo: false, canRedo: false, showAllAoe: false, stroking: false,
+      canUndo: false, canRedo: false, showAllAoe: false, stroking: false, planId: deps.planId ?? this.uid(),
     };
     this.state.warnings = planWarnings(this.context());
     this.warnedFor = plan;
@@ -158,12 +163,13 @@ export class PlannerStore {
     return this.alias?.from === h ? this.alias.to : h;
   }
 
+  /** The base plan with the view settings (season, name) applied; the same object while nothing differs. */
   private withSeason(base: Plan): Plan {
-    if (base.season === this.season) return base;
+    if (base.season === this.season && base.name === this.name) return base;
     const c = this.seasoned;
-    if (c && c.base === base && c.season === this.season) return c.plan;
-    const plan = { ...base, season: this.season };
-    this.seasoned = { base, season: this.season, plan };
+    if (c && c.base === base && c.season === this.season && c.name === this.name) return c.plan;
+    const plan = { ...base, season: this.season, name: this.name };
+    this.seasoned = { base, season: this.season, name: this.name, plan };
     return plan;
   }
 
@@ -264,14 +270,37 @@ export class PlannerStore {
     this.syncPlan();
   };
 
+  /** The name is a plan setting like the season: not an undo step. */
+  setName = (name: string): void => {
+    this.name = name;
+    this.syncPlan();
+  };
+
+  /** Show another stored plan: new history, the plan's own season and name. Tool, item and recents stay. */
+  openPlan = (planId: string, plan: Plan, map: FarmMap): void => {
+    this.stroke = null;
+    this.alias = null;
+    this.map = map;
+    this.season = plan.season;
+    this.name = plan.name;
+    this.history = new History(plan);
+    this.ctxCache = null;
+    this.warnedFor = null;
+    this.set({ selection: null, planId });
+    this.syncPlan();
+  };
+
   /** Replace the plan with a fresh one for `farm` (new history). Tool, item, recents and season stay. */
   newPlan = (farm: FarmTypeId, map: FarmMap): void => {
     this.stroke = null;
     this.alias = null;
     this.map = map;
-    this.history = new History({ ...newPlan(farm, map, this.catalog, this.uid), season: this.season });
+    const plan = { ...newPlan(farm, map, this.catalog, this.uid), season: this.season };
+    this.name = plan.name;
+    this.history = new History(plan);
     this.ctxCache = null;
-    this.set({ selection: null });
+    this.warnedFor = null;
+    this.set({ selection: null, planId: this.uid() });
     this.syncPlan();
   };
 

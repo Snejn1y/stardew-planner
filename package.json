@@ -12,6 +12,7 @@
     "extract": "tsx tools/extract/build-data.ts"
   },
   "dependencies": {
+    "lz-string": "^1.5.0",
     "pixi.js": "^8.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -22,6 +23,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "fake-indexeddb": "^6.2.8",
     "fast-xml-parser": "^5.12.1",
     "jsdom": "^31.0.1",
     "sharp": "^0.35.5",

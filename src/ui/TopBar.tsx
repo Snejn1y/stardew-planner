@@ -10,6 +10,7 @@ type Pop = 'plans' | 'count' | 'warnings' | null;
 
 interface Props {
   onRequestFarm(farm: FarmTypeId): void;
+  onOpenPlans(): void;
   onPickWarning(uid: string): void;
 }
 
@@ -18,7 +19,7 @@ export const topBarSlice = (st: AppState) => ({
   committed: st.committed, warnings: st.warnings, canUndo: st.canUndo, canRedo: st.canRedo, showAllAoe: st.showAllAoe,
 });
 
-export function TopBar({ onRequestFarm, onPickWarning }: Props) {
+export function TopBar({ onRequestFarm, onOpenPlans, onPickWarning }: Props) {
   const store = usePlanner();
   const { committed, warnings, canUndo, canRedo, showAllAoe } = useStore(topBarSlice);
   const [pop, setPop] = useState<Pop>(null);
@@ -73,6 +74,9 @@ export function TopBar({ onRequestFarm, onPickWarning }: Props) {
       )}
       {pop === 'plans' && (
         <div className="popover" role="menu" aria-label={T.plans}>
+          <button type="button" role="menuitem" className="list-btn" onClick={() => { setPop(null); onOpenPlans(); }}>
+            {T.myPlans}
+          </button>
           <button type="button" role="menuitem" className="list-btn" onClick={() => { setPop(null); onRequestFarm(committed.farm); }}>
             {T.newPlan}
           </button>

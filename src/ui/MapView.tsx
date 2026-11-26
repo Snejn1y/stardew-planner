@@ -19,7 +19,7 @@ import type { AppState, PlannerStore } from './store';
 import { T } from './text';
 import { ZoomControls } from './ZoomControls';
 
-export interface MapApi { centreOn(uid: string): void }
+export interface MapApi { centreOn(uid: string): void; thumbnail(maxW: number): Promise<Blob | undefined> }
 
 const MAX_SCALE = 8;
 const MINIMAP_CSS = 150;
@@ -30,9 +30,12 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
-  const zoomRef = useRef<{ zoom(f: number): void; fit(): void; centreOn(uid: string): void } | null>(null);
+  const zoomRef = useRef<{ zoom(f: number): void; fit(): void; centreOn(uid: string): void; thumbnail(maxW: number): Promise<Blob | undefined> } | null>(null);
 
-  useImperativeHandle(apiRef, () => ({ centreOn: (uid) => zoomRef.current?.centreOn(uid) }), []);
+  useImperativeHandle(apiRef, () => ({
+    centreOn: (uid) => zoomRef.current?.centreOn(uid),
+    thumbnail: async (maxW) => zoomRef.current?.thumbnail(maxW),
+  }), []);
 
   useEffect(() => {
     const host = hostRef.current!, canvas = canvasRef.current!, miniEl = miniRef.current!;
@@ -255,6 +258,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     zoomRef.current = {
       zoom: (f) => { const v = view(); zoomBy(f, v.w / 2, v.h / 2); },
       fit: () => setCam(fit()),
+      thumbnail: (maxW) => scene.thumbnail(maxW),
       centreOn: (uid) => {
         const p = store.getState().plan.placements.find((q) => q.uid === uid);
         const item = p && store.item(p.itemId);
