@@ -1,5 +1,6 @@
 /** Ukrainian UI text. Item names stay English (game data). */
 import type { Catalog, FarmTypeId, Season } from '../stardew/data/types';
+import type { RejectReason } from '../stardew/rules/check';
 import type { Warning } from '../stardew/rules/warnings';
 
 export const FARMS: FarmTypeId[] = ['standard', 'riverland', 'forest', 'hilltop', 'wilderness', 'fourcorners', 'beach', 'meadowlands'];
@@ -95,6 +96,26 @@ export const T = {
   goAnyway: 'Все одно перейти',
   actionFailed: 'Не вдалося виконати дію. Спробуйте ще раз.',
   linkLong: 'Посилання дуже довге, його може не прийняти месенджер. Краще збережіть план файлом.',
+};
+
+/** Short reason shown when a tap or stroke placed nothing (forbidden tiles also flash red). */
+export const REJECT_TEXT: Record<RejectReason, string> = {
+  moveOnly: 'Цю будівлю можна лише перемістити',
+  outOfBounds: 'За межами ферми',
+  water: 'Тут вода',
+  needsWater: 'Потрібна вода поруч',
+  mapObstacle: 'Тут перешкода',
+  noFurnitureHere: 'Тут не можна ставити меблі',
+  noSprinklersHere: 'Тут не можна ставити розбризкувачі',
+  notBuildable: 'Тут не можна будувати',
+  notDiggable: 'Цю землю не можна скопати',
+  needsHoeDirt: 'Потрібен скопаний ґрунт',
+  needsTree: 'Потрібне дерево',
+  cannotPlantHere: 'Тут не можна садити',
+  tooCloseToTree: 'Занадто близько до іншого дерева',
+  growthBlocked: 'Не виросте: потрібно вільне місце навколо',
+  occupied: 'Місце зайняте',
+  noPathToExit: 'Немає проходу від дверей до виходу з ферми',
 };
 
 function nameOf(catalog: Catalog, itemId: string): string {

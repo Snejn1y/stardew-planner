@@ -7,9 +7,11 @@
  * - Select mode: a pointer that goes down on the selected placement drags it. The controller then runs that
  *   gesture as a paint stroke (for touch deferral, palm rejection and edge scroll); the target follows the pointer
  *   with a live canPlace(ignoreUid) ghost, and the drop commits it or snaps back.
+ * - Refusals: tiles a tap or stroke could not place on (and a refused drop) flash red briefly; when a stroke placed
+ *   nothing, a short reason shows above the toolbar (iPads without Pencil hover never see the ghost).
  */
 import { installGestureGuards } from '../pwa/hardening';
-import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { clampCamera, fitCamera, screenToTile, TILE, zoomAt, type Camera } from '../core/grid/camera';
 import { InputController, type InputAction, type PointerLike, type ToolMode } from '../core/input/controller';
 import type { Catalog } from '../stardew/data/types';
@@ -17,7 +19,8 @@ import { debugEnabled, installDebugHook } from '../stardew/render/debug';
 import { Minimap } from '../stardew/render/minimap';
 import { Scene } from '../stardew/render/scene';
 import type { AppState, PlannerStore } from './store';
-import { T } from './text';
+import { PRIORITY, type RejectReason } from '../stardew/rules/check';
+import { REJECT_TEXT, T } from './text';
 import { mayStartMoveDrag } from './moveDrag';
 import { ZoomControls } from './ZoomControls';
 
@@ -25,6 +28,11 @@ export interface MapApi { centreOn(uid: string): void; thumbnail(maxW: number): 
 
 const MAX_SCALE = 8;
 const MINIMAP_CSS = 150;
+const HINT_MS = 2000;
+
+/** The higher-priority of two reasons (PRIORITY order). */
+const worse = (a: RejectReason | undefined, b: RejectReason | undefined) =>
+  a === undefined ? b : b === undefined ? a : PRIORITY.indexOf(a) <= PRIORITY.indexOf(b) ? a : b;
 
 interface MoveDrag { uid: string; itemId: string; pointerId: number; grabX: number; grabY: number; sx: number; sy: number; target: { x: number; y: number } | null }
 
@@ -32,6 +40,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
+  const [hint, setHint] = useState<string | null>(null);
   const zoomRef = useRef<{ zoom(f: number): void; fit(): void; centreOn(uid: string): void; thumbnail(maxW: number): Promise<Blob | undefined> } | null>(null);
 
   useImperativeHandle(apiRef, () => ({
@@ -91,6 +100,17 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       setCam({ ...cam, x: wx - v.w / cam.scale / 2, y: wy - v.h / cam.scale / 2 });
     });
 
+    // --- refusal feedback (no Pencil hover on many iPads: say why nothing was placed) ---
+    let hintTimer: ReturnType<typeof setTimeout> | undefined;
+    const showHint = (reason: RejectReason | undefined) => {
+      if (!reason) return;
+      clearTimeout(hintTimer);
+      setHint(REJECT_TEXT[reason]);
+      hintTimer = setTimeout(() => setHint(null), HINT_MS);
+    };
+    /** This stroke so far: placements made and the worst refusal reason. */
+    let strokeFeedback = { placed: 0, reason: undefined as RejectReason | undefined };
+
     // --- overlays -----------------------------------------------------------
     let drag: MoveDrag | null = null;
     let hover: { tx: number; ty: number } | null = null;
@@ -122,7 +142,11 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       const d = drag;
       drag = null;
       scene.setGhost(null);
-      if (commit && d?.target) store.moveSelected(d.target.x, d.target.y); // refused → stays (snaps back)
+      if (commit && d?.target && !store.moveSelected(d.target.x, d.target.y)) { // refused → stays (snaps back)
+        const c = store.check(d.itemId, d.target.x, d.target.y, d.uid);
+        scene.flashTiles(c.badTiles);
+        showHint(c.reason);
+      }
     };
 
     // --- actions --------------------------------------------------------------
@@ -136,12 +160,19 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
         case 'strokeStart':
           if (drag) { updateDrag(); return; }
           clearOverlays();
+          strokeFeedback = { placed: 0, reason: undefined };
           store.beginStroke();
           return;
         case 'strokeTiles':
           if (drag) { updateDrag(); return; }
           if (s.mode === 'erase') store.erase(a.tiles);
-          else { scene.setPreviewTiles([], []); store.applyStroke(a.tiles); }
+          else {
+            scene.setPreviewTiles([], []);
+            const r = store.applyStroke(a.tiles);
+            scene.flashTiles(r.refused);
+            strokeFeedback.placed += r.placed;
+            strokeFeedback.reason = worse(strokeFeedback.reason, r.reason);
+          }
           return;
         case 'rectPreview': {
           const id = s.selectedItem;
@@ -153,6 +184,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
           if (drag) { endDrag(true); return; }
           store.endStroke();
           scene.setPreviewTiles([], []);
+          if (strokeFeedback.placed === 0 && s.mode !== 'erase') showHint(strokeFeedback.reason);
           return;
         case 'strokeCancel':
           if (drag) { endDrag(false); return; }
@@ -273,6 +305,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     };
 
     return () => {
+      clearTimeout(hintTimer);
       zoomRef.current = null;
       ac.abort();
       cancelAnimationFrame(raf);
@@ -287,6 +320,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
   return (
     <div className="mapview" ref={hostRef}>
       <canvas ref={canvasRef} className="scene" />
+      {hint && <div className="refusal-hint" role="status"><span>{hint}</span></div>}
       <ZoomControls onZoom={(f) => zoomRef.current?.zoom(f)} onFit={() => zoomRef.current?.fit()} />
       <canvas ref={miniRef} className="minimap" data-minimap="" data-overlay="" aria-label={T.minimap} role="img"
         style={{ width: MINIMAP_CSS, height: MINIMAP_CSS }} />

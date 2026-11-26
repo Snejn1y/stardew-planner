@@ -2,7 +2,7 @@
  * Pixi scene: one Application per canvas, rendered on demand (only after a change), nearest-neighbour textures.
  * Draw order: `below` PNG, ground placements, main placements + permanent map bushes depth-sorted by footprint
  * bottom y (then x, then plan order), `above` PNG, grid (scale >= 2), overlays (AOE, preview tiles, ghost,
- * warning badges, selection outline).
+ * refused-tile flash, warning badges, selection outline).
  * Sprites are kept per placement uid and reused across setPlan calls; textures are cached per source rect.
  */
 import { Application, Container, Graphics, GraphicsContext, ImageSource, Rectangle, Sprite, Texture } from 'pixi.js';
@@ -25,6 +25,7 @@ const AOE_COLOR = 0x3fa9f5;
 const BAD_COLOR = 0xff2020;
 const OK_COLOR = 0x40e040;
 const GHOST_BAD_TINT = 0xff7070;
+const FLASH_MS = 400;
 const SELECT_COLOR = 0xfff27a;
 
 interface Entry { uid: string; item: CatalogItem; x: number; y: number; node: Container }
@@ -102,6 +103,10 @@ export class Scene {
     .circle(0, 0, 4).fill(0xffd23f).stroke({ width: 1, color: 0x3a2400 })
     .rect(-0.5, -2.5, 1, 3).fill(0x3a2400).rect(-0.5, 1.5, 1, 1).fill(0x3a2400);
   private readonly selG = new Graphics();
+  private readonly flashG = new Graphics();
+  /** Refused tiles flashing red, each with the time (ms) it stops. */
+  private flashes: { tiles: [number, number][]; until: number }[] = [];
+  private flashTimer: ReturnType<typeof setTimeout> | undefined;
 
   private readonly sources = new Map<string, ImageSource>();
   private readonly frames = new Map<string, Texture>();
@@ -130,7 +135,7 @@ export class Scene {
 
     this.content.addChild(this.below, this.ground, this.main, this.above, this.grid, this.overlay);
     this.ghost.alpha = 0.5;
-    this.overlay.addChild(this.aoeG, this.previewG, this.ghostAoeG, this.ghost, this.ghostBadG, this.badges, this.selG);
+    this.overlay.addChild(this.aoeG, this.previewG, this.ghostAoeG, this.ghost, this.ghostBadG, this.flashG, this.badges, this.selG);
     this.world.addChild(this.content);
 
     const textures = new Set<string>([BUSH_TEXTURE]);
@@ -218,6 +223,27 @@ export class Scene {
     this.requestRender();
   }
 
+  /** Flash tiles red for `ms` (a refused tap or stroke: feedback without Pencil hover). */
+  flashTiles(tiles: [number, number][], ms = FLASH_MS): void {
+    if (tiles.length === 0 || this.destroyed) return;
+    this.flashes.push({ tiles, until: performance.now() + ms });
+    this.drawFlashes();
+  }
+
+  private drawFlashes(): void {
+    clearTimeout(this.flashTimer);
+    const now = performance.now();
+    this.flashes = this.flashes.filter((f) => f.until > now);
+    const g = this.flashG.clear();
+    for (const f of this.flashes) for (const [tx, ty] of f.tiles) g.rect(tx * TILE, ty * TILE, TILE, TILE);
+    if (this.flashes.length) {
+      g.fill({ color: BAD_COLOR, alpha: 0.5 });
+      const next = Math.min(...this.flashes.map((f) => f.until));
+      this.flashTimer = setTimeout(() => this.drawFlashes(), Math.max(0, next - now));
+    }
+    this.requestRender();
+  }
+
   setShowAllAoe(on: boolean): void {
     this.showAllAoe = on;
     if (this.live) { this.drawAoe(); this.requestRender(); }
@@ -255,6 +281,7 @@ export class Scene {
     this.destroyed = true;
     this.live = false;
     cancelAnimationFrame(this.raf);
+    clearTimeout(this.flashTimer);
     this.resizeObserver.disconnect();
     // Runs whether or not initialisation succeeded, so a failed init never leaks the app.
     void this.ready.catch(() => undefined).finally(() => {

@@ -17,7 +17,8 @@ import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/type
 import {
   addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, type LiveIndex, type Placement, type Plan,
 } from '../stardew/plan/model';
-import { canPlace, type PlacementCheck, type RuleContext } from '../stardew/rules/place';
+import { PRIORITY } from '../stardew/rules/check';
+import { canPlace, type PlacementCheck, type RejectReason, type RuleContext } from '../stardew/rules/place';
 import { replacedBy } from '../stardew/rules/replace';
 import { planWarnings, type Warning } from '../stardew/rules/warnings';
 import { isMovableOnly, stacksAdded, stacksRemoved } from '../stardew/rules/world';
@@ -31,6 +32,9 @@ export const FAVOURITES_KEY = 'sfp.favourites';
 export interface KeyValueStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 
 export { randomUid };
+
+/** What one applyStroke call did: placements added, tiles refused (each once) and the reason to show for them. */
+export interface StrokeResult { placed: number; refused: [number, number][]; reason: RejectReason | undefined }
 
 type PlaceMode = 'paint' | 'rect';
 const isPlacing = (m: ToolMode): m is PlaceMode => m === 'paint' || m === 'rect';
@@ -384,20 +388,38 @@ export class PlannerStore {
     stacksRemoved(s.ctx, p);
   }
 
-  /** Place the selected item at each tile where canPlace is ok, applying what the game replaces. */
-  applyStroke = (tiles: TilePos[]): void => {
+  /**
+   * Place the selected item at each tile where canPlace is ok, applying what the game replaces.
+   * Reports how many were placed, the failing tiles of every refused placement (for the red flash) and the
+   * highest-priority reason among them.
+   */
+  applyStroke = (tiles: TilePos[]): StrokeResult => {
     const itemId = this.state.selectedItem;
     const item = this.item(itemId);
-    if (!item || !itemId) return;
+    const result: StrokeResult = { placed: 0, refused: [], reason: undefined };
+    if (!item || !itemId) return result;
+    const reasons = new Set<RejectReason>();
+    const refused = new Set<string>();
     this.inStroke((s) => {
       for (const { tx, ty } of tiles) {
         if (s.covered.has(tileKey(tx, ty))) continue;
-        if (!canPlace(s.ctx, itemId, tx, ty).ok) continue;
+        const check = canPlace(s.ctx, itemId, tx, ty);
+        if (!check.ok) {
+          if (check.reason) reasons.add(check.reason);
+          for (const t of check.badTiles) {
+            const k = tileKey(t[0], t[1]);
+            if (!refused.has(k)) { refused.add(k); result.refused.push(t); }
+          }
+          continue;
+        }
         for (const uid of replacedBy(s.ctx, itemId, tx, ty)) this.removeP(s, uid);
         this.addP(s, { uid: this.uid(), itemId, x: tx, y: ty });
+        result.placed++;
         for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) s.covered.add(tileKey(tx + dx, ty + dy));
       }
     });
+    result.reason = PRIORITY.find((r) => reasons.has(r));
+    return result;
   };
 
   /** Remove the topmost erasable placement on each tile (see erasableAt); tiles under something already erased in this stroke are skipped. */

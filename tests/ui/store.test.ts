@@ -454,3 +454,29 @@ describe('movableOnly items in the store', () => {
     expect(fhOf(s).x).toBe(fh.x - 1);
   });
 });
+
+describe('applyStroke reports refused tiles (red flash / reason feedback)', () => {
+  it('returns what was placed, the refused tiles and the highest-priority reason', () => {
+    const s = make();
+    s.selectItem(SPRINKLER);
+    expect(s.applyStroke([{ tx: area.x, ty: area.y }])).toEqual({ placed: 1, refused: [], reason: undefined });
+    const r = s.applyStroke([{ tx: area.x, ty: area.y }, { tx: area.x + 1, ty: area.y }, { tx: -1, ty: 0 }]);
+    expect(r.placed).toBe(1);
+    expect(r.refused).toEqual([[area.x, area.y], [-1, 0]]);
+    expect(r.reason).toBe('outOfBounds'); // outOfBounds outranks occupied
+  });
+
+  it('a refused building reports its failing tiles; a dead stroke reports nothing', () => {
+    const s = make();
+    s.selectItem(SPRINKLER);
+    s.applyStroke([{ tx: area.x + 1, ty: area.y + 1 }]);
+    s.selectItem(WELL);
+    const r = s.applyStroke([{ tx: area.x, ty: area.y }]);
+    expect(r).toMatchObject({ placed: 0, reason: 'occupied' });
+    expect(r.refused).toContainEqual([area.x + 1, area.y + 1]);
+    s.beginStroke();
+    s.undo();
+    expect(s.applyStroke([{ tx: area.x, ty: area.y }])).toEqual({ placed: 0, refused: [], reason: undefined });
+    s.endStroke();
+  });
+});

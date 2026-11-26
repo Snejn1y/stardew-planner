@@ -142,6 +142,19 @@ test.describe('pencil', () => {
     expect(where).toEqual([[AREA.x + 2, AREA.y + 1]]);
   });
 
+  test('a refused tap places nothing and says why (no hover needed)', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const p = await tileCenter(page, AREA.x, AREA.y);
+    await pen(page, 'canvas[data-scene]', [p]);
+    expect(await countOf(page, SPRINKLER)).toBe(1);
+    await expect(page.locator('.refusal-hint')).toHaveCount(0);
+    await pen(page, 'canvas[data-scene]', [p]);
+    expect(await countOf(page, SPRINKLER)).toBe(1);
+    await expect(page.getByRole('status').filter({ hasText: 'Місце зайняте' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Місце зайняте' })).toBeHidden({ timeout: 4000 });
+  });
+
   test('a minimap tap moves the camera', async ({ page }) => {
     await openApp(page);
     await zoomToArea(page);
