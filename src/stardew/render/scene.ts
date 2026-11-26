@@ -4,6 +4,8 @@
  * bottom y (then x, then plan order), `above` PNG, grid (scale >= 2), overlays (AOE, preview tiles, ghost,
  * refused-tile flash, warning badges, selection outline).
  * Sprites are kept per placement uid and reused across setPlan calls; textures are cached per source rect.
+ * Fences, floors and tilled soil draw the piece their neighbours select (render/connect.ts); only changed placements
+ * and their neighbours are re-chosen on each setPlan.
  */
 import { Application, Container, Graphics, GraphicsContext, ImageSource, Rectangle, Sprite, Texture } from 'pixi.js';
 import { TILE, type Camera } from '../../core/grid/camera';
@@ -11,6 +13,8 @@ import { assetUrl } from '../data/load';
 import type { Catalog, CatalogItem, FarmMap, Season, SpriteRef } from '../data/types';
 import type { Plan } from '../plan/model';
 import { aoeTiles } from '../rules/aoe';
+import { isTileOnMap } from '../rules/tiles';
+import { connectedSprite, isConnected, type NeighbourAt } from './connect';
 import { groundZ, mainZ, STRIDE } from './depth';
 import type { PlacementCheck } from '../rules/check';
 import type { Warning } from '../rules/warnings';
@@ -28,7 +32,17 @@ const GHOST_BAD_TINT = 0xff7070;
 const FLASH_MS = 400;
 const SELECT_COLOR = 0xfff27a;
 
-interface Entry { uid: string; item: CatalogItem; x: number; y: number; node: Container }
+interface Entry {
+  uid: string; item: CatalogItem; x: number; y: number; node: Container;
+  /** Connected items (fence, floor, tilled soil): key of the piece currently drawn; '' until first drawn. */
+  piece?: string;
+}
+
+/** Tile key for the connected-item lookups (wider than any farm; neighbours just off the map never collide with a real tile). */
+const TKEY = 4096;
+const tkey = (x: number, y: number) => y * TKEY + x;
+const pieceKey = (r: SpriteRef): string =>
+  `${r.texture}|${r.x}|${r.y}|${r.w}|${r.h}|${r.offsetX}|${r.offsetY}${r.overlays ? `[${r.overlays.map(pieceKey).join(';')}]` : ''}`;
 
 /** Bush.setUpSourceRect + Bush.draw (tileSheetOffset 0, unflipped) in world px: source rect and top-left offset from the tile. */
 export function bushSprite(size: number, season: Season): { ref: SpriteRef; width: number } | null {
@@ -118,6 +132,10 @@ export class Scene {
   private plan: Plan | null = null;
   private warnings: Warning[] = [];
   private readonly entries = new Map<string, Entry>();
+  /** Connected placements by kind ('fence' | 'flooring' | 'hoedirt') and tile, for neighbour lookups. */
+  private readonly connected = new Map<string, Map<number, Entry>>([['fence', new Map()], ['flooring', new Map()], ['hoedirt', new Map()]]);
+  /** Tiles (per kind) whose connected piece must be re-chosen: changed placements and their 8 neighbours. */
+  private readonly dirty = new Map<string, Set<number>>([['fence', new Set()], ['flooring', new Set()], ['hoedirt', new Set()]]);
   private readonly seen = new Set<string>();
   private ghostState: Ghost | null = null;
   private showAllAoe = false;
@@ -180,7 +198,11 @@ export class Scene {
     const seasonChanged = season !== this.season;
     this.map = map;
     this.season = season;
-    if (seasonChanged) for (const e of this.entries.values()) this.fillNode(e.node, spriteRefs(e.item, season), 0xffffff);
+    if (seasonChanged) {
+      for (const e of this.entries.values()) {
+        if (isConnected(e.item)) { e.piece = ''; this.drawPiece(e); } else this.fillNode(e.node, spriteRefs(e.item, season), 0xffffff);
+      }
+    }
     this.buildBushes(map, season);
     this.buildGrid(map);
     this.live = true;
@@ -302,6 +324,14 @@ export class Scene {
 
   get camera(): Camera { return this.cam; }
 
+  /** Source rect "x,y" of a connected placement's drawn piece (debug / tests); undefined for anything else. */
+  pieceOf(uid: string): string | undefined {
+    const e = this.entries.get(uid);
+    if (!e?.piece) return undefined;
+    const [, x, y] = e.piece.split('|');
+    return `${x},${y}`;
+  }
+
   // --- internals ---
 
   private requestRender(): void {
@@ -380,28 +410,79 @@ export class Scene {
       const item = this.items.get(p.itemId);
       if (!item) continue;
       let e = this.entries.get(p.uid);
-      if (e && e.item !== item) { e.node.destroy({ children: true }); e = undefined; }
+      if (e && e.item !== item) { this.unlink(e); e.node.destroy({ children: true }); e = undefined; }
       if (!e) {
         const node = new Container();
-        this.fillNode(node, spriteRefs(item, this.season), 0xffffff);
+        // Connected pieces are chosen below, once every neighbour is known.
+        if (!isConnected(item)) this.fillNode(node, spriteRefs(item, this.season), 0xffffff);
         node.position.set(p.x * TILE, p.y * TILE);
         (item.layer === 'ground' ? this.ground : this.main).addChild(node);
-        e = { uid: p.uid, item, x: p.x, y: p.y, node };
+        e = { uid: p.uid, item, x: p.x, y: p.y, node, piece: '' };
         this.entries.set(p.uid, e);
+        this.link(e);
       } else if (e.x !== p.x || e.y !== p.y) {
+        this.unlink(e);
         e.x = p.x; e.y = p.y;
         e.node.position.set(p.x * TILE, p.y * TILE);
+        this.link(e);
       }
       const z = item.layer === 'ground' ? groundZ(idx) : mainZ(p.y + item.footprint.h, p.x, idx + 1);
       if (e.node.zIndex !== z) e.node.zIndex = z;
       seen.add(p.uid);
     }
     for (const [uid, e] of this.entries) {
-      if (!seen.has(uid)) { e.node.destroy({ children: true }); this.entries.delete(uid); }
+      if (!seen.has(uid)) { this.unlink(e); e.node.destroy({ children: true }); this.entries.delete(uid); }
     }
+    this.redrawDirty();
     this.drawBadges();
     this.drawAoe();
     this.drawSelection();
+  }
+
+  /** Registers a connected entry at its tile and marks the tile and its neighbours for a new piece. */
+  private link(e: Entry): void {
+    const byTile = this.connected.get(e.item.kind);
+    if (!byTile) return;
+    byTile.set(tkey(e.x, e.y), e);
+    this.markAround(e.item.kind, e.x, e.y);
+  }
+
+  private unlink(e: Entry): void {
+    const byTile = this.connected.get(e.item.kind);
+    if (!byTile) return;
+    const k = tkey(e.x, e.y);
+    if (byTile.get(k) === e) byTile.delete(k);
+    this.markAround(e.item.kind, e.x, e.y);
+  }
+
+  private markAround(kind: string, x: number, y: number): void {
+    const d = this.dirty.get(kind)!;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) d.add(tkey(x + dx, y + dy));
+  }
+
+  /** Re-chooses the piece of every connected entry on a dirty tile (only changed placements and their neighbours). */
+  private redrawDirty(): void {
+    for (const [kind, tiles] of this.dirty) {
+      const byTile = this.connected.get(kind)!;
+      for (const k of tiles) { const e = byTile.get(k); if (e) this.drawPiece(e); }
+      tiles.clear();
+    }
+  }
+
+  /** Draws a connected entry's piece from its current neighbours (refills only when the piece changes). */
+  private drawPiece(e: Entry): void {
+    const byTile = this.connected.get(e.item.kind)!;
+    const map = this.map;
+    const at: NeighbourAt = (dx, dy) => {
+      const x = e.x + dx, y = e.y + dy;
+      if (map && !isTileOnMap(map, x, y)) return 'offMap';
+      return byTile.get(tkey(x, y))?.item;
+    };
+    const ref = connectedSprite(e.item, spriteRefs(e.item, this.season), at, e.uid) ?? spriteRefs(e.item, this.season);
+    const key = pieceKey(ref);
+    if (key === e.piece) return;
+    e.piece = key;
+    this.fillNode(e.node, ref, 0xffffff);
   }
 
   private drawBadges(): void {

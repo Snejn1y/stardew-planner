@@ -155,6 +155,26 @@ test.describe('pencil', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Місце зайняте' })).toBeHidden({ timeout: 4000 });
   });
 
+  test('fences connect to their neighbours, and update when a neighbour is erased', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('button', { name: 'Каталог' }).click();
+    await page.getByRole('searchbox', { name: 'Пошук' }).fill('wood fence');
+    await page.getByRole('dialog', { name: 'Каталог' }).getByRole('button', { name: 'Wood Fence', exact: true }).click();
+    await zoomToArea(page);
+    const at = (tx: number) => tileCenter(page, AREA.x + tx, AREA.y);
+    await pen(page, 'canvas[data-scene]', [await at(0), await at(1), await at(2)]);
+    const pieces = () => page.evaluate(() => {
+      const h = (window as unknown as { __planner: Hook & { scene: { pieceOf(uid: string): string | undefined } } }).__planner;
+      return h.plan().placements.filter((p) => p.itemId === 'fence:322').sort((a, b) => a.x - b.x)
+        .map((p) => h.scene.pieceOf((p as unknown as { uid: string }).uid));
+    });
+    // Fence.fenceDrawGuide: 100 → 10 (left end), 110 → 7 (middle), 10 → 9 (right end); 48 px texture, 16x32 pieces.
+    await expect.poll(pieces).toEqual(['16,96', '16,64', '0,96']);
+    await page.getByRole('button', { name: 'Гумка' }).click();
+    await pen(page, 'canvas[data-scene]', [await at(2)]);
+    await expect.poll(pieces).toEqual(['16,96', '0,96']);
+  });
+
   test('a minimap tap moves the camera', async ({ page }) => {
     await openApp(page);
     await zoomToArea(page);

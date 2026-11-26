@@ -11,6 +11,8 @@ interface FloorPathData {
   WinterTexture: string | null;
   WinterCorner: { X: number; Y: number };
   ConnectType: string;
+  /** FloorPathData.CornerSize (default 4): size of the corner pieces Default/CornerDecorated floors draw. */
+  CornerSize?: number;
 }
 
 /** Data/FloorsAndPaths → Flooring terrain features (Object.placementAction IsFloorPathItem branch). */
@@ -32,6 +34,7 @@ export function buildFlooring(): CatalogItem[] {
       const corner = winter ? d.WinterCorner : d.Corner;
       return spriteRef(winter ? d.WinterTexture! : d.Texture, corner.X, corner.Y, 16, 16, 0, 0);
     }),
-    meta: { itemId: `(O)${d.ItemId}`, connectType: d.ConnectType },
+    // Neighbour-based piece selection (Flooring.draw) happens at render time: render/connect.ts.
+    meta: { itemId: `(O)${d.ItemId}`, connectType: d.ConnectType, cornerSize: d.CornerSize ?? 4 },
   }));
 }

@@ -5560,7 +5560,8 @@
    },
    "meta": {
     "itemId": "(O)328",
-    "connectType": "Default"
+    "connectType": "Default",
+    "cornerSize": 4
    }
   },
   {
@@ -5596,7 +5597,8 @@
    },
    "meta": {
     "itemId": "(O)329",
-    "connectType": "Default"
+    "connectType": "Default",
+    "cornerSize": 4
    }
   },
   {
@@ -5632,7 +5634,8 @@
    },
    "meta": {
     "itemId": "(O)331",
-    "connectType": "Default"
+    "connectType": "Default",
+    "cornerSize": 4
    }
   },
   {
@@ -5668,7 +5671,8 @@
    },
    "meta": {
     "itemId": "(O)333",
-    "connectType": "Default"
+    "connectType": "Default",
+    "cornerSize": 4
    }
   },
   {
@@ -5704,7 +5708,8 @@
    },
    "meta": {
     "itemId": "(O)401",
-    "connectType": "Default"
+    "connectType": "Default",
+    "cornerSize": 4
    }
   },
   {
@@ -5740,7 +5745,8 @@
    },
    "meta": {
     "itemId": "(O)407",
-    "connectType": "Path"
+    "connectType": "Path",
+    "cornerSize": 4
    }
   },
   {
@@ -5776,7 +5782,8 @@
    },
    "meta": {
     "itemId": "(O)405",
-    "connectType": "Path"
+    "connectType": "Path",
+    "cornerSize": 4
    }
   },
   {
@@ -5812,7 +5819,8 @@
    },
    "meta": {
     "itemId": "(O)409",
-    "connectType": "Path"
+    "connectType": "Path",
+    "cornerSize": 4
    }
   },
   {
@@ -5848,7 +5856,8 @@
    },
    "meta": {
     "itemId": "(O)411",
-    "connectType": "Path"
+    "connectType": "Path",
+    "cornerSize": 4
    }
   },
   {
@@ -5884,7 +5893,8 @@
    },
    "meta": {
     "itemId": "(O)415",
-    "connectType": "Random"
+    "connectType": "Random",
+    "cornerSize": 4
    }
   },
   {
@@ -5920,7 +5930,8 @@
    },
    "meta": {
     "itemId": "(O)293",
-    "connectType": "Default"
+    "connectType": "Default",
+    "cornerSize": 4
    }
   },
   {
@@ -5956,7 +5967,8 @@
    },
    "meta": {
     "itemId": "(O)840",
-    "connectType": "Path"
+    "connectType": "Path",
+    "cornerSize": 4
    }
   },
   {
@@ -5992,7 +6004,8 @@
    },
    "meta": {
     "itemId": "(O)841",
-    "connectType": "CornerDecorated"
+    "connectType": "CornerDecorated",
+    "cornerSize": 6
    }
   },
   {
@@ -6016,7 +6029,8 @@
     "offsetY": -16
    },
    "meta": {
-    "itemId": "(O)298"
+    "itemId": "(O)298",
+    "textureWidth": 48
    }
   },
   {
@@ -6040,7 +6054,8 @@
     "offsetY": -16
    },
    "meta": {
-    "itemId": "(O)322"
+    "itemId": "(O)322",
+    "textureWidth": 48
    }
   },
   {
@@ -6064,7 +6079,8 @@
     "offsetY": -16
    },
    "meta": {
-    "itemId": "(O)323"
+    "itemId": "(O)323",
+    "textureWidth": 48
    }
   },
   {
@@ -6088,7 +6104,8 @@
     "offsetY": -16
    },
    "meta": {
-    "itemId": "(O)324"
+    "itemId": "(O)324",
+    "textureWidth": 48
    }
   },
   {
@@ -6113,6 +6130,7 @@
    },
    "meta": {
     "itemId": "(O)325",
+    "textureWidth": 48,
     "gate": true
    }
   },

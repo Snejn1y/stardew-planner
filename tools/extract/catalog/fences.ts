@@ -29,7 +29,8 @@ export function buildFences(): CatalogItem[] {
       passable: false,
       // Fence.draw: 16x32 piece (idx*16 % width, idx*16 / width * 32) at (x*64, y*64 - 64).
       sprite: spriteRef(d.Texture, (idx * 16) % texW, Math.floor((idx * 16) / texW) * 32, 16, 32, 0, -16),
-      meta: { itemId: `(O)${key}` },
+      // Texture width: Fence.draw picks piece idx at (idx*16 % width, idx*16 / width * 32) by its neighbours (render/connect.ts).
+      meta: { itemId: `(O)${key}`, textureWidth: texW },
     };
     if (gate) item.meta!.gate = true;
     return item;
