@@ -35,7 +35,10 @@ export interface FarmMap {
   /** GameLocation.warps from the NPCWarp/Warp map properties (from tile; may lie just off the map). */
   warps: { x: number; y: number; target: string }[];
   /** URLs (relative to the app base) of baked PNGs. */
-  backgrounds: Record<Season, { below: string; above: string }>;
+  /** Baked map layers: below = Back + Buildings, front = Front (sorted by row with placements), above = AlwaysFront. */
+  backgrounds: Record<Season, { below: string; front: string; above: string }>;
+  /** Rows that hold Front tiles. */
+  frontRows: number[];
 }
 
 export type PlacementKind = 'building'|'object'|'flooring'|'fence'|'hoedirt'|'crop'|'fruitTree'|'wildTree'|'bush'|'furniture';

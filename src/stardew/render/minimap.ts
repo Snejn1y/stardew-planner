@@ -38,9 +38,9 @@ export class Minimap {
   update(map: FarmMap, season: Season, plan: Plan, cam: Camera, view: { w: number; h: number }): void {
     this.state = { map, season, plan, cam, view };
     const bg = map.backgrounds[season];
-    if (!this.images.has(bg.below) || !this.images.has(bg.above)) {
+    if (!this.images.has(bg.below) || !this.images.has(bg.front) || !this.images.has(bg.above)) {
       const keep = new Map<string, HTMLImageElement>();
-      for (const rel of [bg.below, bg.above]) keep.set(rel, this.images.get(rel) ?? this.loadImage(rel));
+      for (const rel of [bg.below, bg.front, bg.above]) keep.set(rel, this.images.get(rel) ?? this.loadImage(rel));
       for (const [rel, img] of this.images) if (!keep.has(rel)) releaseImage(img);
       this.images = keep;
     }
@@ -99,7 +99,7 @@ export class Minimap {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, this.el.width, this.el.height);
     const bg = s.map.backgrounds[s.season];
-    for (const rel of [bg.below, bg.above]) {
+    for (const rel of [bg.below, bg.front, bg.above]) {
       const img = this.image(rel);
       if (img) ctx.drawImage(img, ox, oy, w * scale, h * scale);
     }

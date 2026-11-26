@@ -49,7 +49,7 @@ describe('farm maps (generated output)', () => {
   it.each(FARMS.map((f) => f.id))('%s backgrounds exist and measure width*16 x height*16', async (id) => {
     const farm = load(id);
     for (const season of SEASONS) {
-      for (const part of ['below', 'above'] as const) {
+      for (const part of ['below', 'front', 'above'] as const) {
         const url = farm.backgrounds[season][part];
         expect(url).toBe(`game-data/stardew/farms/${id}/${season}-${part}.png`);
         const meta = await sharp(join('public', url)).metadata();

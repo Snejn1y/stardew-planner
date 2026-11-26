@@ -190,6 +190,13 @@ export async function renderLayers(map: RawMap, layers: RawLayer[], season: Seas
   return out;
 }
 
+/** Rows holding any Front tile. */
+export function frontRows(layers: RawLayer[], width: number): number[] {
+  const rows = new Set<number>();
+  for (const l of layers) l.gids.forEach((g, i) => { if (g) rows.add(Math.floor(i / width)); });
+  return [...rows].sort((a, b) => a - b);
+}
+
 function occupancy(layer: RawLayer | undefined, size: number): number[] {
   return layer ? layer.gids.map((g) => (g ? 1 : 0)) : new Array(size).fill(0);
 }
@@ -199,12 +206,18 @@ export async function buildFarmMap(id: FarmTypeId): Promise<FarmMap> {
   const layer = (name: string) => map.layers.find((l) => l.name === name);
   const size = map.width * map.height;
   const below = [...layerGroup(map, 'Back'), ...layerGroup(map, 'Buildings')];
-  const above = [...layerGroup(map, 'Front'), ...layerGroup(map, 'AlwaysFront')];
+  // Front tiles sort by row with the placements (the scene cuts the image into rows); AlwaysFront covers everything.
+  const front = layerGroup(map, 'Front');
+  const above = layerGroup(map, 'AlwaysFront');
 
   const backgrounds = {} as FarmMap['backgrounds'];
   for (const season of SEASONS) {
-    const urls = { below: `${FARMS_URL}/${id}/${season}-below.png`, above: `${FARMS_URL}/${id}/${season}-above.png` };
-    for (const [part, layers] of [['below', below], ['above', above]] as const) {
+    const urls = {
+      below: `${FARMS_URL}/${id}/${season}-below.png`,
+      front: `${FARMS_URL}/${id}/${season}-front.png`,
+      above: `${FARMS_URL}/${id}/${season}-above.png`,
+    };
+    for (const [part, layers] of [['below', below], ['front', front], ['above', above]] as const) {
       const pixels = await renderLayers(map, layers, season);
       const file = join(FARMS_OUT_DIR, id, `${season}-${part}.png`);
       mkdirSync(dirname(file), { recursive: true });
@@ -227,6 +240,7 @@ export async function buildFarmMap(id: FarmTypeId): Promise<FarmMap> {
     permanentBushes: permanentBushes(id, map),
     warps: warps(map.properties),
     backgrounds,
+    frontRows: frontRows(front, map.width),
   };
   mkdirSync(FARMS_OUT_DIR, { recursive: true });
   writeFileSync(join(FARMS_OUT_DIR, `${id}.json`), JSON.stringify(farmMap));

@@ -15,7 +15,7 @@ import type { Plan } from '../plan/model';
 import { aoeTiles } from '../rules/aoe';
 import { isTileOnMap } from '../rules/tiles';
 import { connectedSprite, isConnected, type NeighbourAt } from './connect';
-import { groundZ, mainZ, STRIDE } from './depth';
+import { frontZ, groundZ, mainZ, STRIDE } from './depth';
 import { AOE_COLORS, aoeKind, CROW_COLOR, DRY_COLOR, type AoeKind } from './aoeStyle';
 import type { PlacementCheck } from '../rules/check';
 import type { Warning } from '../rules/warnings';
@@ -108,6 +108,8 @@ export class Scene {
   private readonly ground = new Container({ sortableChildren: true });
   private readonly main = new Container({ sortableChildren: true });
   private readonly bushes: Container[] = [];
+  /** The Front layer cut into tile rows, each sorted in `main`. */
+  private readonly frontRows: Sprite[] = [];
   private readonly grid = new Graphics();
   private readonly overlay = new Container();
   private readonly aoeG = new Graphics();
@@ -193,13 +195,20 @@ export class Scene {
     this.canvas.dataset.ready = 'false';
     await this.ready;
     const bg = map.backgrounds[season];
-    const [below, above] = await Promise.all([tryLoadImageSource(bg.below), tryLoadImageSource(bg.above)]);
-    if (this.destroyed || token !== this.farmToken) { below?.destroy(); above?.destroy(); return; }
+    const [below, front, above] = await Promise.all([bg.below, bg.front, bg.above].map(tryLoadImageSource));
+    if (this.destroyed || token !== this.farmToken) { below?.destroy(); front?.destroy(); above?.destroy(); return; }
 
     const oldBg = this.bgTextures;
-    this.bgTextures = [below, above].filter((src): src is ImageSource => src !== null).map((source) => new Texture({ source }));
-    this.below.texture = below ? this.bgTextures[0] : Texture.EMPTY;
-    this.above.texture = above ? this.bgTextures[this.bgTextures.length - 1] : Texture.EMPTY;
+    this.bgTextures = [];
+    const whole = (src: ImageSource | null) => {
+      if (!src) return Texture.EMPTY;
+      const t = new Texture({ source: src });
+      this.bgTextures.push(t);
+      return t;
+    };
+    this.below.texture = whole(below);
+    this.above.texture = whole(above);
+    this.buildFrontRows(map, front);
     for (const t of oldBg) t.destroy(true);
 
     // Connected pieces depend on both the season (sprites) and the map (size / edges).
@@ -401,6 +410,21 @@ export class Scene {
     };
     put(ref);
     while (node.children.length > i) node.children[node.children.length - 1].destroy();
+  }
+
+  /** One sprite per Front row, framed from the baked image, so each row sorts with the placements (frontZ). */
+  private buildFrontRows(map: FarmMap, src: ImageSource | null): void {
+    for (const s of this.frontRows) { s.texture.destroy(); s.destroy(); }
+    this.frontRows.length = 0;
+    if (!src) return;
+    this.bgTextures.push(new Texture({ source: src })); // owns the source: destroyed with the other backgrounds
+    for (const row of map.frontRows) {
+      const s = new Sprite(new Texture({ source: src, frame: new Rectangle(0, row * TILE, map.width * TILE, TILE) }));
+      s.position.set(0, row * TILE);
+      s.zIndex = frontZ(row);
+      this.main.addChild(s);
+      this.frontRows.push(s);
+    }
   }
 
   private buildBushes(map: FarmMap, season: Season): void {

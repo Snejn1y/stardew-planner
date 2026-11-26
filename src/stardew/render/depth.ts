@@ -11,6 +11,15 @@ export function mainZ(bottomY: number, x: number, order: number): number {
   return (bottomY * STRIDE + x) * ORDER + order;
 }
 
+/**
+ * A Front map-layer row. The game draws Front tiles depth-sorted with objects (Game1 passes a 64 px offset to
+ * Layer.Draw), about one tile lower than their own: they cover what stands on the row below them and go behind
+ * anything whose footprint ends further down, such as a building in front of a map fence.
+ */
+export function frontZ(row: number): number {
+  return mainZ(row + 3, 0, 0) - 0.5;
+}
+
 /** Ground layer: plan order only. */
 export function groundZ(idx: number): number {
   return idx;
