@@ -4,6 +4,9 @@
  * path from the tile below its door to any map warp except the FarmCave one. Only map passability, the
  * Farmhouse's own collision at the new spot, other buildings' collision and large terrain features (bushes)
  * block the path; objects, fences, furniture and terrain features do not (the game does not check them).
+ * A planted tea bush is a Bush (a LargeTerrainFeature subclass) but Object.placementAction stores it in
+ * terrainFeatures (`location.terrainFeatures.Add(vector, new Bush(vector, 3, location))`, Object.cs ~L6952), so it is
+ * not in largeTerrainFeatures and does not block here either.
  */
 import type { CatalogItem } from '../data/types';
 import { isPermanentBushAt, isTileOnMap, isTilePassable } from './tiles';

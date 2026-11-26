@@ -7,7 +7,7 @@
 import type { Catalog, CatalogItem, FarmMap } from '../data/types';
 import type { Placement, Plan, PlanIndex } from '../plan/model';
 import { getProp } from '../data/tileProps';
-import type { PropLayer, PropLookup } from './tiles';
+import { isPermanentBushAt, isTilePassable, type PropLayer, type PropLookup } from './tiles';
 
 export interface RuleContext { map: FarmMap; catalog: Catalog; plan: Plan; index: PlanIndex }
 
@@ -137,36 +137,132 @@ export function tileProp(w: World, layer: PropLayer, x: number, y: number, name:
   return getProp(w.ctx.map, layer, x, y, name, { ignoreTileSheet });
 }
 
-/** What a non-building placement is in the game. */
-export type Occupant =
-  | { as: 'object'; passable: boolean }      // GameLocation.objects (big craftables, objects, fences)
-  | { as: 'furniture'; passable: boolean }   // GameLocation.furniture
-  | { as: 'terrain'; passable: boolean; crop: boolean }; // GameLocation.terrainFeatures (flooring, HoeDirt ± crop, Grass, Tree, FruitTree, tea Bush)
+/** The terrain feature a placement stands for (GameLocation.terrainFeatures holds at most one per tile). */
+export type TerrainKind = 'flooring' | 'hoedirt' | 'grass' | 'tree' | 'fruitTree' | 'bush';
 
-function occupantOf(item: CatalogItem): Occupant | undefined {
+/** What a non-building placement is in the game. */
+export type Occupant = { p: Placement; item: CatalogItem; passable: boolean } & (
+  | { as: 'object' }      // GameLocation.objects (big craftables, objects, fences)
+  | { as: 'furniture' }   // GameLocation.furniture
+  // GameLocation.terrainFeatures. A crop is its tile's HoeDirt with crop != null (HoeDirt.isPassable: false only under
+  // raised/trellis seeds). The tea bush is a Bush stored in terrainFeatures (Object.placementAction), not largeTerrainFeatures.
+  | { as: 'terrain'; tf: TerrainKind; crop: boolean }
+);
+
+const TERRAIN: Partial<Record<CatalogItem['kind'], TerrainKind>> = {
+  flooring: 'flooring', hoedirt: 'hoedirt', crop: 'hoedirt', wildTree: 'tree', fruitTree: 'fruitTree', bush: 'bush',
+};
+
+function occupantOf(p: Placement, item: CatalogItem): Occupant | undefined {
+  const base = { p, item, passable: item.passable };
   switch (item.kind) {
     case 'object':
       // Grass starters place a Grass terrain feature (Grass.isPassable: true).
-      return item.meta?.terrainFeature === 'grass' ? { as: 'terrain', passable: true, crop: false } : { as: 'object', passable: item.passable };
-    case 'fence': return { as: 'object', passable: item.passable };
-    case 'furniture': return { as: 'furniture', passable: item.passable };
-    // HoeDirt.isPassable: false only under raised (trellis) seeds.
-    case 'crop': return { as: 'terrain', passable: item.passable, crop: true };
-    case 'flooring': case 'hoedirt': case 'wildTree': case 'fruitTree': case 'bush':
-      return { as: 'terrain', passable: item.passable, crop: false };
-    default: return undefined;
+      return item.meta?.terrainFeature === 'grass' ? { ...base, as: 'terrain', tf: 'grass', crop: false } : { ...base, as: 'object' };
+    case 'fence': return { ...base, as: 'object' };
+    case 'furniture': return { ...base, as: 'furniture' };
+    case 'building': return undefined;
+    default: {
+      const tf = TERRAIN[item.kind];
+      return tf ? { ...base, as: 'terrain', tf, crop: item.kind === 'crop' } : undefined;
+    }
   }
 }
 
-/** The non-building occupants of a tile (main layer, then ground layer), excluding the moving placement. */
-export function occupantsAt(w: World, x: number, y: number): Occupant[] {
-  const out: Occupant[] = [];
-  for (const layer of ['main', 'ground'] as const) {
-    const p = w.ctx.index.at(layer, x, y);
-    if (!p || p.uid === w.ignoreUid) continue;
-    const item = catalogItem(w.ctx.catalog, p.itemId);
-    const o = item && occupantOf(item);
-    if (o) out.push(o);
+const TILE = 4096; // tile key stride, larger than any farm map
+const stacks = new WeakMap<PlanIndex, Map<number, Occupant[]>>();
+/** Every non-building placement covering each tile, in plan order (several may share a tile, e.g. a tapper on a tree). */
+function tileStacks(ctx: RuleContext): Map<number, Occupant[]> {
+  let m = stacks.get(ctx.index);
+  if (m) return m;
+  m = new Map();
+  for (const p of ctx.plan.placements) {
+    const item = catalogItem(ctx.catalog, p.itemId);
+    const o = item && occupantOf(p, item);
+    if (!o) continue;
+    for (let dy = 0; dy < item.footprint.h; dy++) {
+      for (let dx = 0; dx < item.footprint.w; dx++) {
+        const k = (p.y + dy) * TILE + p.x + dx;
+        const list = m.get(k);
+        if (list) list.push(o); else m.set(k, [o]);
+      }
+    }
   }
-  return out;
+  stacks.set(ctx.index, m);
+  return m;
+}
+
+/** The non-building occupants of a tile, excluding the moving placement. */
+export function occupantsAt(w: World, x: number, y: number): Occupant[] {
+  const list = tileStacks(w.ctx).get(y * TILE + x) ?? [];
+  return w.ignoreUid === undefined ? list : list.filter((o) => o.p.uid !== w.ignoreUid);
+}
+
+export type TerrainOccupant = Extract<Occupant, { as: 'terrain' }>;
+
+/**
+ * terrainFeatures[tile]: the tile's one terrain feature. A crop merges with the HoeDirt under it; anything else
+ * (tree, bush, grass, flooring) wins over HoeDirt (a wild tree planted on HoeDirt replaces it).
+ */
+export function terrainAt(w: World, x: number, y: number): TerrainOccupant | undefined {
+  let other: TerrainOccupant | undefined, dirt: TerrainOccupant | undefined;
+  for (const o of occupantsAt(w, x, y)) {
+    if (o.as !== 'terrain') continue;
+    if (o.tf !== 'hoedirt') other = o;
+    else if (!dirt || o.crop) dirt = o;
+  }
+  return other ?? dirt;
+}
+
+/** objects[tile]. */
+export function objectAt(w: World, x: number, y: number): Occupant | undefined {
+  return occupantsAt(w, x, y).find((o) => o.as === 'object');
+}
+
+/** CollisionMask flags that can matter on a planned farm (no farmers, characters or location-specific occupants). */
+export const Mask = { Objects: 1, Furniture: 2, TerrainFeatures: 4, Flooring: 8, Buildings: 16, All: 31 } as const;
+
+/**
+ * GameLocation.IsTileOccupiedBy ~L7349 (ignorePassables: occupants of those types only count when impassable).
+ * Returns occupied, mapObstacle for a permanent map bush (largeTerrainFeatures; Bush.isPassable is false), or null.
+ */
+export function tileOccupiedBy(w: World, x: number, y: number, mask: number = Mask.All, ignorePassables = 0): 'occupied' | 'mapObstacle' | null {
+  const counts = (flag: number, passable: boolean) => (mask & flag) !== 0 && ((ignorePassables & flag) === 0 || !passable);
+  const occ = occupantsAt(w, x, y);
+  if (occ.some((o) => o.as === 'object' && counts(Mask.Objects, o.passable))) return 'occupied';
+  if (occ.some((o) => o.as === 'furniture' && counts(Mask.Furniture, o.passable))) return 'occupied';
+  if ((mask & Mask.TerrainFeatures) && isPermanentBushAt(w.ctx.map, x, y)) return 'mapObstacle';
+  const tf = terrainAt(w, x, y);
+  if (tf && counts(tf.tf === 'flooring' ? Mask.Flooring : Mask.TerrainFeatures, tf.passable)) return 'occupied';
+  if (mask & Mask.Buildings) {
+    const ignore = (ignorePassables & Mask.Buildings) !== 0;
+    if (w.buildings.some((b) => !isMoving(w, b) && (ignore ? !buildingTilePassable(b, x, y) : occupiesTile(b, x, y)))) return 'occupied';
+  }
+  return null;
+}
+
+/** GameLocation.IsTileBlockedBy ~L7335: occupied, or the map tile is impassable. */
+export function tileBlockedBy(w: World, x: number, y: number, mask: number = Mask.All, ignorePassables = 0): 'occupied' | 'mapObstacle' | null {
+  return tileOccupiedBy(w, x, y, mask, ignorePassables) ?? (isTilePassable(w.ctx.map, x, y) ? null : 'mapObstacle');
+}
+
+/** C# bool.TryParse (case-insensitive, surrounding whitespace allowed). */
+function parseBool(s: string): boolean | null {
+  const t = s.trim().toLowerCase();
+  return t === 'true' ? true : t === 'false' ? false : null;
+}
+
+/**
+ * GameLocation.IsNoSpawnTile ~L13130. 'prop' when the Back NoSpawn property denies (Grass/Tree match the type;
+ * any other value unless it parses as false), 'building' when only getBuildingAt(tile) does.
+ */
+export function noSpawnAt(w: World, x: number, y: number, type: 'All' | 'Grass' | 'Tree', ignoreTileSheet = false): 'prop' | 'building' | null {
+  const text = tileProp(w, 'Back', x, y, 'NoSpawn', ignoreTileSheet);
+  if (text === 'Grass' || text === 'Tree') {
+    if (type === text) return 'prop';
+  } else if (text !== undefined) {
+    const parsed = parseBool(text);
+    if (parsed === null || parsed) return 'prop';
+  }
+  return getBuildingAt(w, x, y) ? 'building' : null;
 }

@@ -146,6 +146,11 @@ describe('catalog core (generated output)', () => {
     expect(get('(BLD)Well').tileProperties).toEqual([{ layer: 'Back', x: 0, y: 0, w: 3, h: 3, props: { WaterSource: 'T' } }]);
   });
 
+  it('AllowsFlooringUnderneath: false only for the Well, absent (= true) elsewhere', () => {
+    const no = catalog.items.filter((i) => i.allowsFlooringUnderneath !== undefined);
+    expect(no.map((i) => [i.id, i.allowsFlooringUnderneath])).toEqual([['(BLD)Well', false]]);
+  });
+
   it('every sprite texture file exists', () => {
     for (const item of catalog.items) {
       expect(item.sprite.texture).toMatch(/^game-data\/stardew\/textures\/.+\.png$/);

@@ -75,6 +75,8 @@ export interface CatalogItem {
    */
   tileProperties?: { layer: string; x: number; y: number; w: number; h: number; props: Record<string, string | null> }[];
   onePerFarm?: boolean;
+  /** Buildings: Data/Buildings AllowsFlooringUnderneath; absent = true (the game default). */
+  allowsFlooringUnderneath?: boolean;
   meta?: Record<string, string | number | boolean>; // kind-specific fields needed by rules
 }
 export interface Catalog { items: CatalogItem[] }

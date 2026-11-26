@@ -268,6 +268,7 @@
      }
     }
    ],
+   "allowsFlooringUnderneath": false,
    "meta": {
     "builder": "Robin"
    }
@@ -8339,7 +8340,8 @@
     }
    },
    "meta": {
-    "seedItemId": "(O)309"
+    "seedItemId": "(O)309",
+    "canBeTapped": true
    }
   },
   {
@@ -8436,7 +8438,8 @@
     }
    },
    "meta": {
-    "seedItemId": "(O)310"
+    "seedItemId": "(O)310",
+    "canBeTapped": true
    }
   },
   {
@@ -8513,7 +8516,8 @@
     }
    },
    "meta": {
-    "seedItemId": "(O)311"
+    "seedItemId": "(O)311",
+    "canBeTapped": true
    }
   },
   {
@@ -8559,7 +8563,8 @@
     }
    },
    "meta": {
-    "seedItemId": "(O)891"
+    "seedItemId": "(O)891",
+    "canBeTapped": true
    }
   },
   {
@@ -8656,7 +8661,8 @@
     }
    },
    "meta": {
-    "seedItemId": "(O)292"
+    "seedItemId": "(O)292",
+    "canBeTapped": true
    }
   },
   {
@@ -8769,7 +8775,8 @@
     ]
    },
    "meta": {
-    "seedItemId": "MysticTreeSeed"
+    "seedItemId": "MysticTreeSeed",
+    "canBeTapped": true
    }
   },
   {

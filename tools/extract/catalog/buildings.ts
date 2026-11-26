@@ -20,6 +20,7 @@ interface BuildingData {
   BuildCondition: string | null;
   BuildingToUpgrade: string | null;
   MagicalConstruction: boolean;
+  AllowsFlooringUnderneath: boolean;
   DefaultAction: string | null;
   AdditionalPlacementTiles: { TileArea: XYWH; OnlyNeedsToBePassable: boolean }[] | null;
   TileProperties: { Name: string; Value: string | null; Layer: string; TileArea: XYWH }[] | null;
@@ -146,6 +147,8 @@ export function buildBuildings(): CatalogItem[] {
     const props = tileProperties(d);
     if (props) item.tileProperties = props;
     if (onePerFarm) item.onePerFarm = true;
+    // BuildingData.AllowsFlooringUnderneath (default true); only stored when false (vanilla: the Well).
+    if (d.AllowsFlooringUnderneath === false) item.allowsFlooringUnderneath = false;
     if (Object.keys(meta).length) item.meta = meta;
     return item;
   });

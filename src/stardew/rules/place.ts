@@ -4,27 +4,18 @@
  * Farmers, animals and NPCs never exist in a plan, so their checks are skipped.
  */
 import type { CatalogItem } from '../data/types';
+import { Failures, type PlacementCheck, type RejectReason } from './check';
+import { canPlaceItem } from './items';
 import {
   buildablePropsAllow, inBuildableRect, isPermanentBushAt, isTileOnMap, isTilePassable, tilePlaceableFailure,
 } from './tiles';
 import { confirmBuildingAccessibility } from './access';
 import {
-  buildingBlocksTile, catalogItem, getBuildingAt, makeWorld, occupantsAt, occupiesTile, type RuleContext, type World,
+  buildingBlocksTile, catalogItem, getBuildingAt, makeWorld, occupantsAt, occupiesTile, terrainAt, type RuleContext, type World,
 } from './world';
 
 export type { RuleContext } from './world';
-export type RejectReason = 'outOfBounds'|'notBuildable'|'water'|'mapObstacle'|'occupied'|'notDiggable'|'needsHoeDirt'|'tooCloseToTree'|'noFurnitureHere'|'noPathToExit';
-export interface PlacementCheck { ok: boolean; reason?: RejectReason; badTiles: [number, number][] }
-
-/** When tiles fail for different reasons, the reported reason is the first of these present (every reason is listed). */
-const PRIORITY = [
-  'outOfBounds', 'water', 'mapObstacle', 'noFurnitureHere', 'notBuildable', 'notDiggable', 'needsHoeDirt',
-  'tooCloseToTree', 'occupied', 'noPathToExit',
-] as const satisfies readonly RejectReason[];
-// Compile-time check that PRIORITY covers the whole union.
-type Missing = Exclude<RejectReason, (typeof PRIORITY)[number]>;
-const _covered: Missing extends never ? true : never = true;
-void _covered;
+export type { PlacementCheck, RejectReason } from './check';
 
 /**
  * GameLocation.isBuildable(tile, onlyNeedsToBePassable: false) ~L17123. Returns why it fails, or null.
@@ -39,8 +30,8 @@ function buildableFailure(w: World, x: number, y: number): RejectReason | null {
   // CanItemBePlacedHere(tile, itemIsPassable: false, All, ~Objects): passables other than objects are ignored.
   const placeable = tilePlaceableFailure(map, w.prop, x, y, false);
   if (placeable) return placeable;
+  if (terrainAt(w, x, y)?.crop) return 'occupied'; // GetHoeDirtAtTile(tile)?.crop != null
   const occ = occupantsAt(w, x, y);
-  if (occ.some((o) => o.as === 'terrain' && o.crop)) return 'occupied'; // GetHoeDirtAtTile(tile)?.crop != null
   // IsTileBlockedBy → IsTileOccupiedBy: any object; non-passable furniture / terrain features / buildings.
   // (The "(O)590" artifact-spot exception cannot arise: a plan holds no artifact spots.)
   if (occ.some((o) => o.as === 'object' || !o.passable)) return 'occupied';
@@ -67,10 +58,8 @@ function passableFailure(w: World, x: number, y: number): RejectReason | null {
 
 /** GameLocation.isPath ~L17110: a passable terrain feature, with no object or a passable one. */
 function isPath(w: World, x: number, y: number): boolean {
-  const occ = occupantsAt(w, x, y);
-  const terrain = occ.find((o) => o.as === 'terrain');
-  if (!terrain?.passable) return false;
-  const obj = occ.find((o) => o.as === 'object');
+  if (!terrainAt(w, x, y)?.passable) return false;
+  const obj = occupantsAt(w, x, y).find((o) => o.as === 'object');
   return !obj || obj.passable;
 }
 
@@ -91,10 +80,8 @@ function canPlaceBuilding(ctx: RuleContext, item: CatalogItem, x: number, y: num
   const isMove = !!moving;
   const self = (tx: number, ty: number) => !!moving && occupiesTile(moving, tx, ty);
 
-  const bad = new Map<string, { t: [number, number]; reason: RejectReason }>();
-  const fail = (tx: number, ty: number, reason: RejectReason | null) => {
-    if (reason && !bad.has(`${tx},${ty}`)) bad.set(`${tx},${ty}`, { t: [tx, ty], reason });
-  };
+  const failures = new Failures();
+  const fail = (tx: number, ty: number, reason: RejectReason | null) => failures.add(tx, ty, reason);
 
   for (let dy = 0; dy < item.footprint.h; dy++) {
     for (let dx = 0; dx < item.footprint.w; dx++) {
@@ -120,16 +107,12 @@ function canPlaceBuilding(ctx: RuleContext, item: CatalogItem, x: number, y: num
     fail(x + dx, y + dy + 1, 'noPathToExit');
   }
 
-  if (bad.size === 0) return { ok: true, badTiles: [] };
-  const entries = [...bad.values()];
-  const reason = PRIORITY.find((r) => entries.some((e) => e.reason === r)) ?? entries[0].reason;
-  return { ok: false, reason, badTiles: entries.map((e) => e.t) };
+  return failures.result();
 }
 
 export function canPlace(ctx: RuleContext, itemId: string, x: number, y: number, opts?: { ignoreUid?: string }): PlacementCheck {
   const item = catalogItem(ctx.catalog, itemId);
   if (!item) throw new Error(`Unknown item ${itemId}`);
   if (item.kind === 'building') return canPlaceBuilding(ctx, item, x, y, opts?.ignoreUid);
-  // Other kinds: Task 8.
-  return { ok: true, badTiles: [] };
+  return canPlaceItem(makeWorld(ctx, opts?.ignoreUid), item, x, y);
 }

@@ -191,6 +191,13 @@ describe('Farmhouse move: path from the door to a warp (CarpenterMenu.ConfirmBui
     expect(canPlace(ctxOf(map, [...base, ...fences]), FH, fh.x, fh.y, { ignoreUid: fh.uid })).toEqual({ ok: true, badTiles: [] });
   });
 
+  it('planted tea bushes and trees do not count: Object.placementAction adds them to terrainFeatures, and the check only reads largeTerrainFeatures', () => {
+    const ring = (id: string) => [pl(id, fh.x + 4, fh.y + 5), pl(id, fh.x + 6, fh.y + 5), pl(id, fh.x + 5, fh.y + 6)];
+    for (const id of ['bush:tea', 'tree:1', 'fruitTree:69']) {
+      expect([id, canPlace(ctxOf(map, [...base, ...ring(id)]), FH, fh.x, fh.y, { ignoreUid: fh.uid })]).toEqual([id, { ok: true, badTiles: [] }]);
+    }
+  });
+
   it('map walls count: Buildings-layer tiles around the door → noPathToExit', () => {
     const ring = [[fh.x + 4, fh.y + 5], [fh.x + 6, fh.y + 5], [fh.x + 5, fh.y + 6]].map(([x, y]) => y * map.width + x);
     const walled: FarmMap = { ...map, hasBuildingsTile: Array.from(map.hasBuildingsTile, (v, i) => (ring.includes(i) ? 1 : v)) };

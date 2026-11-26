@@ -165,6 +165,11 @@ describe('trees and bushes', () => {
     for (const key of ['6', '9']) expect(byId.has(`tree:${key}`), key).toBe(false); // palms: SeedPlantable false
   });
 
+  it('canBeTapped (WildTreeData.CanBeTapped) for tappable trees; Mossy uses its drawn type 10 (no TapItems)', () => {
+    const tapped = catalog.items.filter((i) => i.kind === 'wildTree' && i.meta?.canBeTapped).map((i) => i.id).sort();
+    expect(tapped).toEqual(['tree:1', 'tree:13', 'tree:2', 'tree:3', 'tree:7', 'tree:8']);
+  });
+
   it('Mossy Seed trees collapse to one entry drawn as the first variant', () => {
     const mossy = get('tree:10');
     expect(mossy.meta).toMatchObject({ seedItemId: 'MossySeed', randomVariants: '10,11,12' });
