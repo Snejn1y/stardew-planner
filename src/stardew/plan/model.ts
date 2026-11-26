@@ -1,4 +1,5 @@
 import type { Command } from '../../core/history';
+import { randomUid } from '../../core/uid';
 import type { Catalog, CatalogItem, FarmMap, FarmTypeId, Layer, Season } from '../data/types';
 
 export interface Placement { uid: string; itemId: string; x: number; y: number }
@@ -133,7 +134,7 @@ export function moveCmd(uid: string, x: number, y: number): Command<Plan> {
   };
 }
 
-export function newPlan(farm: FarmTypeId, map: FarmMap, catalog: Catalog, newUid: () => string = () => crypto.randomUUID()): Plan {
+export function newPlan(farm: FarmTypeId, map: FarmMap, catalog: Catalog, newUid: () => string = randomUid): Plan {
   const items = itemMap(catalog);
   const placements = map.defaultBuildings.map((b) => {
     const itemId = `(BLD)${b.typeId}`;

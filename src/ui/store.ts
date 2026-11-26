@@ -10,6 +10,7 @@
  */
 import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 import { History, type Command } from '../core/history';
+import { randomUid } from '../core/uid';
 import type { ToolMode } from '../core/input/controller';
 import type { TilePos } from '../core/input/stroke';
 import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/types';
@@ -29,14 +30,7 @@ export const FAVOURITES_KEY = 'sfp.favourites';
 
 export interface KeyValueStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 
-/** RFC 4122 v4 uid from crypto.getRandomValues (crypto.randomUUID needs a secure context; LAN http dev has none). */
-export function randomUid(): string {
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
+export { randomUid };
 
 type PlaceMode = 'paint' | 'rect';
 const isPlacing = (m: ToolMode): m is PlaceMode => m === 'paint' || m === 'rect';

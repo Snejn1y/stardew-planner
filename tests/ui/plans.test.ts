@@ -253,3 +253,21 @@ describe('resolveInitial', () => {
     expect(bad.plan.farm).toBe('standard');
   });
 });
+
+describe('uids without a secure context', () => {
+  it('freshPlan and newPlan work when crypto.randomUUID is missing (plain-HTTP LAN origin)', async () => {
+    const { freshPlan } = await import('../../src/ui/plans');
+    const { newPlan } = await import('../../src/stardew/plan/model');
+    const orig = crypto.randomUUID;
+    try {
+      Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+      const a = freshPlan('standard', map, catalog);
+      const b = newPlan('standard', map, catalog);
+      const uids = [...a.placements, ...b.placements].map((p) => p.uid);
+      expect(uids.length).toBe(2 * map.defaultBuildings.length);
+      expect(new Set(uids).size).toBe(uids.length);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: orig, configurable: true });
+    }
+  });
+});

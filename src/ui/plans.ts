@@ -4,6 +4,7 @@
  */
 import { deletePlan, getPlan, listPlans, putPlan, type StoredPlan } from '../core/storage/db';
 import { decodeHash, encodeHash, toFile } from '../core/storage/share';
+import { randomUid } from '../core/uid';
 import type { Catalog, FarmMap, FarmTypeId } from '../stardew/data/types';
 import { deserialize, newPlan, serialize, type Plan } from '../stardew/plan/model';
 import type { PlannerStore } from './store';
@@ -46,7 +47,7 @@ export function droppedText(ids: string[]): string {
 
 /** A new plan for `farm` with a Ukrainian default name. */
 export function freshPlan(farm: FarmTypeId, map: FarmMap, catalog: Catalog, season?: Plan['season']): Plan {
-  return { ...newPlan(farm, map, catalog), name: T.defaultName(FARM_NAMES[farm]), ...(season ? { season } : {}) };
+  return { ...newPlan(farm, map, catalog, randomUid), name: T.defaultName(FARM_NAMES[farm]), ...(season ? { season } : {}) };
 }
 
 const named = (plan: Plan): Plan => (plan.name.trim() ? plan : { ...plan, name: T.defaultName(FARM_NAMES[plan.farm]) });
