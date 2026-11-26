@@ -85,6 +85,28 @@ async function runInConsole(exe: string, out: string): Promise<void> {
   }
 }
 
+/** Files to copy into the game folder; never includes anything already there. Throws if the exe is pre-existing. */
+export function planCopies(existing: Iterable<string>, libFiles: string[]): string[] {
+  const have = new Set(existing);
+  if (have.has(EXE)) throw new Error(`${EXE} already exists in the game folder; refusing to overwrite or remove it`);
+  return [EXE, ...libFiles.filter((f) => f.endsWith('.dll') && !have.has(f))];
+}
+
+/** Remove only what we added; one failure must not abort the rest. Returns the first error, if any. */
+function cleanup(dir: string, before: Set<string>): unknown {
+  let first: unknown;
+  for (const f of readdirSync(dir)) {
+    if (before.has(f)) continue;
+    try {
+      rmSync(join(dir, f), { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+    } catch (e) {
+      console.warn(`WARNING: could not remove ${join(dir, f)} from the game folder; delete it manually`, e);
+      first ??= e;
+    }
+  }
+  return first;
+}
+
 /** Unpack game content into CONTENT_DIR. Temporary files placed in the game folder are always removed. */
 export async function unpack(): Promise<void> {
   const exe = await fetchXnbHack();
@@ -92,20 +114,22 @@ export async function unpack(): Promise<void> {
   const out = join(GAME_DIR, 'Content (unpacked)');
   if (existsSync(out)) throw new Error(`${out} already exists; refusing to touch it`);
   const before = new Set(readdirSync(GAME_DIR));
+  const plan = planCopies(before, readdirSync(libs));
+  let failure: unknown;
+  let failed = false;
   try {
-    cpSync(exe, join(GAME_DIR, EXE));
-    for (const f of readdirSync(libs)) {
-      if (f.endsWith('.dll') && !before.has(f)) cpSync(join(libs, f), join(GAME_DIR, f));
-    }
+    for (const f of plan) cpSync(f === EXE ? exe : join(libs, f), join(GAME_DIR, f));
     await runInConsole(join(GAME_DIR, EXE), out);
     rmSync(CONTENT_DIR, { recursive: true, force: true });
     mkdirSync(resolve(CONTENT_DIR, '..'), { recursive: true });
     cpSync(out, CONTENT_DIR, { recursive: true });
-  } finally {
-    for (const f of readdirSync(GAME_DIR)) {
-      if (!before.has(f)) rmSync(join(GAME_DIR, f), { recursive: true, force: true });
-    }
+  } catch (e) {
+    failed = true;
+    failure = e;
   }
+  const cleanupError = cleanup(GAME_DIR, before);
+  if (failed) throw failure;
+  if (cleanupError) throw cleanupError;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
