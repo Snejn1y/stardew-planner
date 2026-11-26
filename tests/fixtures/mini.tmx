@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<map version="1.4" orientation="orthogonal" renderorder="right-down" width="4" height="3" tilewidth="16" tileheight="16" infinite="0">
+  <properties>
+    <property name="Outdoors" type="string" value="T" />
+  </properties>
+  <tileset firstgid="1" name="mini" tilewidth="16" tileheight="16" tilecount="4" columns="2">
+    <image source="spring_mini" width="32" height="32" />
+    <tile id="1">
+      <properties>
+        <property name="Diggable" type="string" value="T" />
+      </properties>
+    </tile>
+    <tile id="2">
+      <properties>
+        <property name="Type" type="string" value="Grass" />
+      </properties>
+      <animation>
+        <frame tileid="2" duration="500" />
+        <frame tileid="3" duration="500" />
+      </animation>
+    </tile>
+    <tile id="3">
+      <properties>
+        <property name="Buildable" type="bool" value="True" />
+      </properties>
+    </tile>
+  </tileset>
+  <layer id="1" name="Back" width="4" height="3">
+    <data encoding="csv">
+1,1,1,1,
+1,3,1,1,
+1,2,0,1
+</data>
+  </layer>
+  <layer id="2" name="Buildings" width="4" height="3">
+    <data encoding="csv">
+0,0,0,0,
+0,0,0,4,
+0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Back">
+    <object id="1" name="TileData" x="16" y="16" width="16" height="16">
+      <properties>
+        <property name="Type" type="string" value="Stone" />
+      </properties>
+    </object>
+  </objectgroup>
+</map>
