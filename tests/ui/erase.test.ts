@@ -85,22 +85,58 @@ describe('eraser', () => {
     expect(s.getState().plan.placements.filter((p) => p.itemId === PATH).map((p) => [p.x, p.y])).toEqual([[area.x + 1, area.y]]);
   });
 
-  it('a fast drag with sparse pointer samples clears every tile in between (controller → store, like MapView)', () => {
-    const s = mixedRow();
-    const cam = { x: area.x * 16, y: area.y * 16, scale: 2 }; // tile (area.x + i, area.y) is at screen x = 32 i + 16
+  /** InputController → store, wired like MapView. Tile (area.x + i, area.y) is at screen x = 32 i + 16 (scale 2). */
+  function wired(s: S) {
+    const cam = { x: area.x * 16, y: area.y * 16, scale: 2 };
+    let drag = false;
     const ctl = new InputController({
       getCamera: () => cam, getMode: () => s.getState().mode, getViewSize: () => ({ w: 2000, h: 2000 }), now: () => 0,
       emit: (a: InputAction) => {
-        if (a.type === 'strokeStart') s.beginStroke();
-        else if (a.type === 'strokeTiles') s.erase(a.tiles);
+        if (a.type === 'strokeStart') { drag = false; s.beginStroke(); }
+        else if (a.type === 'strokeDrag') { drag = true; s.erase([], true); }
+        else if (a.type === 'strokeTiles') s.erase(a.tiles, drag);
         else if (a.type === 'strokeEnd') s.endStroke();
       },
     });
-    const pen = (i: number, buttons = 1): PointerLike => ({ pointerId: 2, pointerType: 'pen', clientX: 32 * i + 16, clientY: 16, button: 0, buttons });
-    ctl.pointerDown(pen(0));
-    ctl.pointerMove(pen(5)); // one sample jumps five tiles
-    ctl.pointerUp(pen(5, 0));
+    const pen = (x: number, buttons = 1): PointerLike => ({ pointerId: 2, pointerType: 'pen', clientX: x, clientY: 16, button: 0, buttons });
+    return (xs: number[]) => {
+      ctl.pointerDown(pen(xs[0]));
+      for (const x of xs.slice(1)) ctl.pointerMove(pen(x));
+      ctl.pointerUp(pen(xs[xs.length - 1], 0));
+    };
+  }
+
+  it('a fast drag with sparse pointer samples clears every tile in between (controller → store, like MapView)', () => {
+    const s = mixedRow();
+    wired(s)([16, 5 * 32 + 16]); // one sample jumps five tiles
     for (let i = 0; i < 6; i++) expect(at(s, area.x + i, area.y)).toEqual([]);
+  });
+
+  it('a Pencil tap that wobbles 3 px across a tile edge stays a tap: only the topmost on the first tile', () => {
+    const s = mixedRow();
+    wired(s)([32 + 30, 64 + 1]); // down in tile 1 (sprinkler on path), 3 px later in tile 2 (path)
+    expect(at(s, area.x + 1, area.y)).toEqual([PATH]);
+    expect(at(s, area.x + 2, area.y)).toEqual([PATH]);
+    expect(s.getState().canUndo).toBe(true);
+  });
+
+  it('once a stroke is a drag, the tiles visited during the wobble are cleared too', () => {
+    const s = mixedRow();
+    s.beginStroke();
+    s.erase([{ tx: area.x + 1, ty: area.y }], false);
+    s.erase([{ tx: area.x + 2, ty: area.y }], false);
+    expect(at(s, area.x + 1, area.y)).toEqual([PATH]);
+    expect(at(s, area.x + 2, area.y)).toEqual([PATH]);
+    expect(s.erasedTiles()).toEqual([]);
+    s.erase([], true);
+    expect(at(s, area.x + 1, area.y)).toEqual([]);
+    expect(at(s, area.x + 2, area.y)).toEqual([]);
+    expect(s.erasedTiles()).toHaveLength(2);
+    s.erase([{ tx: area.x + 3, ty: area.y }], true);
+    expect(at(s, area.x + 3, area.y)).toEqual([]);
+    s.endStroke();
+    s.undo();
+    expect(count(s, PATH)).toBe(6);
   });
 
   it('a drag keeps the Farmhouse but clears the ground under and around it', () => {

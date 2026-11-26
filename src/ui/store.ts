@@ -12,7 +12,7 @@ import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from
 import { History, type Command } from '../core/history';
 import { randomUid } from '../core/uid';
 import type { ToolMode } from '../core/input/controller';
-import { rectOutline, type TilePos } from '../core/input/stroke';
+import { placeGreedy, rectOutline, type TilePos } from '../core/input/stroke';
 import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/types';
 import {
   addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, type LiveIndex, type Placement, type Plan,
@@ -81,9 +81,12 @@ export interface StoreDeps {
 type LiveCtx = RuleContext & { index: LiveIndex };
 /**
  * `covered`: tiles under something placed in this stroke (placing skips them).
- * `erased`: tiles the eraser visited in this stroke; `tap` is the first one while it is still the only one.
+ * `erased`: tiles the eraser visited in this stroke, in order; `dragging` once the stroke counts as a drag.
  */
-interface Stroke { dead: boolean; cmds: Command<Plan>[]; plan: Plan; ctx: LiveCtx; covered: Set<string>; erased: Set<string>; tap: TilePos | null }
+interface Stroke {
+  dead: boolean; cmds: Command<Plan>[]; plan: Plan; ctx: LiveCtx; covered: Set<string>;
+  erased: Map<string, TilePos>; dragging: boolean;
+}
 
 const tileKey = (x: number, y: number) => `${x},${y}`;
 
@@ -291,6 +294,28 @@ export class PlannerStore {
   };
 
   /**
+   * Preview of a rectangle over `tiles`, computed like the commit (rectTargets + placeGreedy, checked on the shown
+   * plan): the anchors that will be placed, and the tiles to draw: their whole footprints ok, refused tiles not ok.
+   */
+  rectPreview(tiles: TilePos[]): { anchors: TilePos[]; tiles: TilePos[]; ok: boolean[] } {
+    const id = this.state.selectedItem;
+    const item = this.item(id);
+    if (!id || !item) return { anchors: [], tiles: [], ok: [] };
+    const { w, h } = item.footprint;
+    const bad = new Map<string, TilePos>();
+    const covered = new Set<string>();
+    const anchors = placeGreedy(this.rectTargets(tiles), w, h, covered, (t) => {
+      const c = this.check(id, t.tx, t.ty);
+      if (!c.ok) for (const [tx, ty] of c.badTiles) bad.set(tileKey(tx, ty), { tx, ty });
+      return c.ok;
+    });
+    const out: TilePos[] = [], ok: boolean[] = [];
+    for (const a of anchors) for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) { out.push({ tx: a.tx + dx, ty: a.ty + dy }); ok.push(true); }
+    for (const t of bad.values()) { out.push(t); ok.push(false); }
+    return { anchors, tiles: out, ok };
+  }
+
+  /**
    * What a rectangle over `tiles` (a full tileRect) places for the selected item: fill → the tiles themselves
    * (applyStroke skips tiles a multi-tile item already covers); outline → the frame anchors (rectOutline).
    */
@@ -397,7 +422,7 @@ export class PlannerStore {
 
   private openStroke(): Stroke {
     const plan = this.committedBase();
-    return { dead: false, cmds: [], plan, ctx: { map: this.map, catalog: this.catalog, plan, index: liveIndex(plan, this.catalog) }, covered: new Set(), erased: new Set(), tap: null };
+    return { dead: false, cmds: [], plan, ctx: { map: this.map, catalog: this.catalog, plan, index: liveIndex(plan, this.catalog) }, covered: new Set(), erased: new Map(), dragging: false };
   }
 
   /** Starts a stroke. Placing or erasing clears the selection. */
@@ -460,7 +485,8 @@ export class PlannerStore {
   }
 
   /**
-   * Place the selected item at each tile where canPlace is ok, applying what the game replaces.
+   * Place the selected item at each tile where canPlace is ok (placeGreedy: anchors overlapping this stroke's own
+   * placements are skipped), applying what the game replaces.
    * Reports how many were placed, the failing tiles of every refused placement (for the red flash) and the
    * highest-priority reason among them.
    */
@@ -472,8 +498,7 @@ export class PlannerStore {
     const reasons = new Set<RejectReason>();
     const refused = new Set<string>();
     this.inStroke((s) => {
-      for (const { tx, ty } of tiles) {
-        if (s.covered.has(tileKey(tx, ty))) continue;
+      result.placed = placeGreedy(tiles, item.footprint.w, item.footprint.h, s.covered, ({ tx, ty }) => {
         const check = canPlace(s.ctx, itemId, tx, ty);
         if (!check.ok) {
           if (check.reason) reasons.add(check.reason);
@@ -481,40 +506,49 @@ export class PlannerStore {
             const k = tileKey(t[0], t[1]);
             if (!refused.has(k)) { refused.add(k); result.refused.push(t); }
           }
-          continue;
+          return false;
         }
         for (const uid of replacedBy(s.ctx, itemId, tx, ty)) this.removeP(s, uid);
         this.addP(s, { uid: this.uid(), itemId, x: tx, y: ty });
-        result.placed++;
-        for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) s.covered.add(tileKey(tx + dx, ty + dy));
-      }
+        return true;
+      }).length;
     });
     result.reason = PRIORITY.find((r) => reasons.has(r));
     return result;
   };
 
   /**
-   * Eraser. A stroke that visits one tile is a tap: it removes the topmost erasable placement there (see erasableAt).
-   * Once a stroke visits a second tile it is a drag: every tile it visits, the first one included, loses everything
-   * erasable on both layers. Farmhouse/Greenhouse are never erased. Several tiles in one call outside a stroke are a drag.
+   * Eraser. Until the stroke is a drag it is a tap: its first tile loses only the topmost erasable placement (see
+   * erasableAt) and later tiles (a wobble across a tile edge) are only remembered. Once it is a drag, every tile it
+   * visited, the first included, and every later one loses everything erasable on both layers.
+   * `drag`: the stroke is a drag from now on (MapView: the controller's strokeDrag). Without it, a stroke is a drag
+   * once it has visited two tiles. Farmhouse/Greenhouse are never erased.
    */
-  erase = (tiles: TilePos[]): void => {
+  erase = (tiles: TilePos[], drag?: boolean): void => {
     this.inStroke((s) => {
-      for (const t of tiles) {
-        const k = tileKey(t.tx, t.ty);
-        if (s.erased.has(k)) continue;
-        s.erased.add(k);
-        if (s.erased.size === 1) {
-          s.tap = t;
-          const p = this.erasableAt(t.tx, t.ty);
-          if (p) this.removeP(s, p.uid);
-          continue;
-        }
-        if (s.tap) { this.clearTile(s, s.tap); s.tap = null; }
-        this.clearTile(s, t);
+      const tapTile = s.erased.size === 0 ? tiles[0] : undefined;
+      for (const t of tiles) s.erased.set(tileKey(t.tx, t.ty), t);
+      if (!s.dragging && (drag ?? s.erased.size > 1)) {
+        s.dragging = true;
+        for (const t of s.erased.values()) this.clearTile(s, t);
+        return;
+      }
+      if (s.dragging) {
+        for (const t of tiles) this.clearTile(s, t);
+        return;
+      }
+      if (tapTile) {
+        const p = this.erasableAt(tapTile.tx, tapTile.ty);
+        if (p) this.removeP(s, p.uid);
       }
     });
   };
+
+  /** Tiles an eraser drag has visited so far (empty while the stroke is still a tap). */
+  erasedTiles(): TilePos[] {
+    const s = this.live();
+    return s?.dragging ? [...s.erased.values()] : [];
+  }
 
   /** Remove every erasable placement covering the tile, on both layers. */
   private clearTile(s: Stroke, { tx, ty }: TilePos): void {

@@ -82,4 +82,47 @@ describe('rectangle variants', () => {
     expect(t.rectVariantFor(FENCE)).toBe('outline');
     expect(t.rectVariantFor(PATH)).toBe('outline');
   });
+
+  /** Preview vs commit for the selected item over a rectangle: same anchors, same red tiles. */
+  function previewMatchesCommit(s: ReturnType<typeof make>, id: string, tiles: ReturnType<typeof rect>) {
+    const before = new Set(s.getState().plan.placements.map((p) => p.uid));
+    const pv = s.rectPreview(tiles);
+    s.beginStroke();
+    const r = s.applyStroke(s.rectTargets(tiles));
+    s.endStroke();
+    const placed = s.getState().plan.placements.filter((p) => !before.has(p.uid) && p.itemId === id).map((p) => `${p.x},${p.y}`).sort();
+    expect(pv.anchors.map((t) => `${t.tx},${t.ty}`).sort()).toEqual(placed);
+    const item = catalog.items.find((i) => i.id === id)!;
+    const green = new Set(pv.anchors.flatMap((t) => Array.from({ length: item.footprint.w * item.footprint.h },
+      (_, k) => `${t.tx + (k % item.footprint.w)},${t.ty + Math.floor(k / item.footprint.w)}`)));
+    expect(pv.tiles.filter((_, i) => pv.ok[i]).map((t) => `${t.tx},${t.ty}`).sort()).toEqual([...green].sort());
+    expect(pv.tiles.filter((_, i) => !pv.ok[i]).map((t) => `${t.tx},${t.ty}`).sort()).toEqual(r.refused.map(([x, y]) => `${x},${y}`).sort());
+    return placed;
+  }
+
+  it('fill preview of a 2x2 item equals what the commit places (whole footprints), on a mixed valid/invalid area', () => {
+    const s = make();
+    s.selectItem('(O)645');
+    s.applyStroke([{ tx: area.x + 2, ty: area.y }, { tx: area.x + 1, ty: area.y + 3 }, { tx: area.x + 4, ty: area.y + 4 }]);
+    s.selectItem(TABLE);
+    s.setMode('rect');
+    expect(s.getState().rectVariant).toBe('fill');
+    const placed = previewMatchesCommit(s, TABLE, rect(6, 6));
+    expect(placed.length).toBeGreaterThan(2);
+    s.undo();
+    // The same at the map edge (unplaceable tiles) and for a frame.
+    s.setRectVariant('outline');
+    previewMatchesCommit(s, TABLE, rect(6, 6));
+  });
+
+  it('fill preview equals the commit for 1x1 items too (fences set to fill, paths)', () => {
+    const s = make();
+    s.selectItem('(O)645');
+    s.applyStroke([{ tx: area.x + 1, ty: area.y + 1 }]);
+    s.selectItem(FENCE);
+    s.setRectVariant('fill');
+    expect(previewMatchesCommit(s, FENCE, rect(3, 3))).toHaveLength(8);
+    s.selectItem(PATH);
+    previewMatchesCommit(s, PATH, tileRect({ tx: 0, ty: 0 }, { tx: 4, ty: 4 }).map((t) => t)); // the corner of the map: mostly refused
+  });
 });

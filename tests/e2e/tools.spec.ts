@@ -226,6 +226,11 @@ test.describe('pencil', () => {
     });
     const menu = page.getByRole('menu', { name: 'Wood Path: дії' });
     await expect(menu).toBeVisible();
+    // Centred above the slot on the first open.
+    const mb = (await menu.boundingBox())!;
+    const sb = (await strip.locator('[data-pin="(FL)6"]').boundingBox())!;
+    expect(Math.abs(mb.x + mb.width / 2 - (sb.x + sb.width / 2)) < 2 || mb.x <= 8.5).toBe(true);
+    expect(mb.y + mb.height).toBeLessThanOrEqual(sb.y);
     await page.evaluate(() => {
       const el = [...document.querySelectorAll('.item-strip .item-btn')].find((b) => b.getAttribute('aria-label') === 'Wood Path')! as HTMLElement;
       el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'pen', isPrimary: true, button: 0, buttons: 0, bubbles: true }));

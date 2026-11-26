@@ -2,7 +2,8 @@
  * The farm canvas: Pixi scene + minimap + zoom controls, driven by the InputController.
  * - Pointer events go to the controller in canvas-relative px, with pointer capture; lost capture (without an up),
  *   window blur and a hidden page reset it. tick() runs every animation frame while the page is visible.
- * - Actions map to store calls: strokes place (paint/rect: frame or fill, see store.rectTargets) or erase; taps select; pan/zoom move the camera
+ * - Actions map to store calls: strokes place (paint/rect: frame or fill, see store.rectTargets) or erase (a tap until
+ *   the controller's strokeDrag, then a drag that clears and marks every tile it sweeps); taps select; pan/zoom move the camera
  *   synchronously (edge scroll relies on that).
  * - Select mode: a pointer that goes down on the selected placement drags it. The controller then runs that
  *   gesture as a paint stroke (for touch deferral, palm rejection and edge scroll); the target follows the pointer
@@ -110,6 +111,8 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     };
     /** This stroke so far: placements made and the worst refusal reason. */
     let strokeFeedback = { placed: 0, reason: undefined as RejectReason | undefined };
+    /** The controller said this stroke is a drag (not a wobbly tap). */
+    let strokeDragged = false;
 
     // --- overlays -----------------------------------------------------------
     let drag: MoveDrag | null = null;
@@ -129,6 +132,11 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       } else {
         clearOverlays();
       }
+    };
+    /** An eraser drag: mark the tiles it has swept (their contents are gone). */
+    const showErased = () => {
+      const tiles = store.erasedTiles();
+      if (tiles.length) scene.setPreviewTiles(tiles, tiles.map(() => false));
     };
     const updateDrag = () => {
       if (!drag) return;
@@ -161,11 +169,17 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
           if (drag) { updateDrag(); return; }
           clearOverlays();
           strokeFeedback = { placed: 0, reason: undefined };
+          strokeDragged = false;
           store.beginStroke();
+          return;
+        case 'strokeDrag':
+          if (drag) return;
+          strokeDragged = true;
+          if (s.mode === 'erase') { store.erase([], true); showErased(); }
           return;
         case 'strokeTiles':
           if (drag) { updateDrag(); return; }
-          if (s.mode === 'erase') store.erase(a.tiles);
+          if (s.mode === 'erase') { store.erase(a.tiles, strokeDragged); showErased(); }
           else {
             scene.setPreviewTiles([], []);
             const r = store.applyStroke(s.mode === 'rect' ? store.rectTargets(a.tiles) : a.tiles);
@@ -175,20 +189,10 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
           }
           return;
         case 'rectPreview': {
-          const id = s.selectedItem;
-          const item = store.item(id);
-          if (drag || !id || !item) return;
-          if (s.rectVariant === 'fill') {
-            scene.setPreviewTiles(a.tiles, a.tiles.map((t) => store.check(id, t.tx, t.ty).ok));
-            return;
-          }
-          // Outline: exactly the footprints that will be placed, each green or red as a whole.
-          const tiles: { tx: number; ty: number }[] = [], ok: boolean[] = [];
-          for (const t of store.rectTargets(a.tiles)) {
-            const good = store.check(id, t.tx, t.ty).ok;
-            for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) { tiles.push({ tx: t.tx + dx, ty: t.ty + dy }); ok.push(good); }
-          }
-          scene.setPreviewTiles(tiles, ok);
+          if (drag) return;
+          // Exactly what the commit will place (whole footprints), and the tiles it will refuse.
+          const pv = store.rectPreview(a.tiles);
+          scene.setPreviewTiles(pv.tiles, pv.ok);
           return;
         }
         case 'strokeEnd':

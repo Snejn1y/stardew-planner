@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rectOutline, tileLine, tileRect } from '../../../src/core/input/stroke';
+import { placeGreedy, rectOutline, tileLine, tileRect } from '../../../src/core/input/stroke';
 
 const key = (t: { tx: number; ty: number }) => `${t.tx},${t.ty}`;
 
@@ -76,5 +76,15 @@ describe('rectOutline', () => {
   it('a rectangle smaller than the footprint, or with a leftover, keeps whole cells inside it (at least one)', () => {
     expect(rectOutline(t(0, 0), t(0, 0), 2, 2)).toEqual([t(0, 0)]);
     expect(keys(rectOutline(t(0, 0), t(4, 1), 2, 2))).toEqual(keys([t(0, 0), t(2, 0)])); // 5 wide → 2 cells, 2 tall → 1 row
+  });
+});
+
+describe('placeGreedy', () => {
+  it('skips anchors whose footprint overlaps an accepted one, and anchors tryAt refuses', () => {
+    const tiles = tileRect({ tx: 0, ty: 0 }, { tx: 4, ty: 1 });
+    const tried: string[] = [];
+    const out = placeGreedy(tiles, 2, 2, new Set(), (t) => { tried.push(`${t.tx},${t.ty}`); return t.tx !== 2; });
+    expect(out).toEqual([{ tx: 0, ty: 0 }, { tx: 3, ty: 0 }]);
+    expect(tried).toEqual(['0,0', '2,0', '3,0']); // every other anchor's footprint overlaps an accepted one
   });
 });

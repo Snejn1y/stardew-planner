@@ -1,16 +1,18 @@
-import { screenToTile, type Camera } from '../grid/camera';
+import { screenToTile, TILE, type Camera } from '../grid/camera';
 import { tileLine, tileRect, type TilePos } from './stroke';
 
 export type ToolMode = 'paint' | 'rect' | 'pan' | 'select' | 'erase';
 
 /**
+ * `strokeDrag`: once per stroke, after strokeStart, when the pointer has moved at least dragThreshold() from where it
+ * went down. Until then the stroke may still be a tap with a little wobble (it can already have crossed a tile edge).
  * `pan`: dx/dy is how far the camera moves, in screen px (consumer: cam.x += dx / cam.scale).
  * Dragging the content right therefore emits a negative dx; edge auto-scroll near the right edge a positive one.
  * `zoom`: multiply the scale by `factor`, keeping the screen point (sx, sy) fixed.
  */
 export type InputAction =
   | { type: 'hover'; tx: number; ty: number }
-  | { type: 'strokeStart' } | { type: 'strokeTiles'; tiles: TilePos[] } | { type: 'strokeEnd' } | { type: 'strokeCancel' }
+  | { type: 'strokeStart' } | { type: 'strokeTiles'; tiles: TilePos[] } | { type: 'strokeDrag' } | { type: 'strokeEnd' } | { type: 'strokeCancel' }
   | { type: 'rectPreview'; tiles: TilePos[] }
   | { type: 'tap'; tx: number; ty: number }
   | { type: 'pan'; dx: number; dy: number }
@@ -37,6 +39,10 @@ export const TOUCH_SLOP_PX = 6;
 export const PALM_MS = 500;
 export const EDGE_PX = 40;
 export const EDGE_SPEED = 600; // screen px per second
+export const DRAG_MIN_PX = 10;
+
+/** How far (screen px) a stroke's pointer must move from its down point to count as a drag: 10 px or half a tile. */
+export const dragThreshold = (cam: Camera): number => Math.max(DRAG_MIN_PX, (TILE * cam.scale) / 2);
 
 interface Pt { x: number; y: number }
 
@@ -47,6 +53,8 @@ interface StrokeGesture {
   rect: boolean;
   /** false while a touch stroke is still deferred. */
   started: boolean;
+  /** The pointer has moved dragThreshold() from the down point (strokeDrag sent, or due at start). */
+  dragged: boolean;
   downTime: number;
   down: Pt;
   last: Pt;
@@ -229,7 +237,7 @@ export class InputController {
       return;
     }
     const g: StrokeGesture = {
-      kind: 'stroke', id: e.pointerId, touch, rect: mode === 'rect', started: false,
+      kind: 'stroke', id: e.pointerId, touch, rect: mode === 'rect', started: false, dragged: false,
       downTime: now, down: p, last: p, startTile: tile, lastTile: tile,
       seen: new Set(), buffer: [], edgeTime: null,
     };
@@ -246,6 +254,7 @@ export class InputController {
   private begin(g: StrokeGesture): void {
     g.started = true;
     this.opts.emit({ type: 'strokeStart' });
+    if (g.dragged) this.opts.emit({ type: 'strokeDrag' });
     if (g.rect) this.emitRectPreview(g);
     else if (g.buffer.length) this.opts.emit({ type: 'strokeTiles', tiles: g.buffer });
     g.buffer = [];
@@ -258,6 +267,10 @@ export class InputController {
     const moved = tile.tx !== g.lastTile.tx || tile.ty !== g.lastTile.ty;
     const prevTile = g.lastTile;
     g.lastTile = tile;
+    if (!g.dragged && dist(p, g.down) >= dragThreshold(this.opts.getCamera())) {
+      g.dragged = true;
+      if (g.started) this.opts.emit({ type: 'strokeDrag' });
+    }
     if (!g.rect && moved) this.addTiles(g, tileLine(prevTile, tile));
     if (!g.started) {
       if (dist(p, g.down) >= TOUCH_SLOP_PX || now - g.downTime >= TOUCH_DEFER_MS) this.begin(g);

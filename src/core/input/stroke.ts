@@ -45,3 +45,22 @@ export function rectOutline(a: TilePos, b: TilePos, w: number, h: number): TileP
   }
   return out;
 }
+
+/**
+ * Greedy placement of a w x h footprint, shared by placing and its preview: each tile in order is tried as an anchor
+ * unless a tile of the footprint anchored there is already in `covered` (taken earlier in this stroke); `tryAt`
+ * decides and an accepted anchor adds its footprint to `covered`. Returns the accepted anchors.
+ */
+export function placeGreedy(tiles: TilePos[], w: number, h: number, covered: Set<string>, tryAt: (t: TilePos) => boolean): TilePos[] {
+  const out: TilePos[] = [];
+  const free = (t: TilePos) => {
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (covered.has(`${t.tx + dx},${t.ty + dy}`)) return false;
+    return true;
+  };
+  for (const t of tiles) {
+    if (!free(t) || !tryAt(t)) continue;
+    out.push(t);
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) covered.add(`${t.tx + dx},${t.ty + dy}`);
+  }
+  return out;
+}

@@ -54,12 +54,14 @@ interface MenuProps { item: CatalogItem; index: number; count: number; onClose()
 function PinMenu({ item, index, count, onClose, onMove, onUnpin }: MenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; bottom: number } | null>(null);
+  // Runs after the menu is in the DOM (rendered hidden at first), so its real width is known for centring.
   useLayoutEffect(() => {
     const slot = document.querySelector(`[data-pin="${CSS.escape(item.id)}"]`);
-    if (!slot) return;
+    const menu = ref.current;
+    if (!slot || !menu) return;
     slot.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     const r = slot.getBoundingClientRect();
-    const w = ref.current?.offsetWidth ?? 0;
+    const w = menu.getBoundingClientRect().width;
     setPos({ left: Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8)), bottom: window.innerHeight - r.top + 6 });
   }, [item.id, index]);
   useEffect(() => {
@@ -71,7 +73,7 @@ function PinMenu({ item, index, count, onClose, onMove, onUnpin }: MenuProps) {
     <>
       <div className="pop-catcher" onPointerDown={onClose} />
       <div ref={ref} className="pin-menu" role="menu" aria-label={T.itemMenu(item.name)}
-        style={pos ? { left: pos.left, bottom: pos.bottom } : { visibility: 'hidden' }}>
+        style={pos ? { left: pos.left, bottom: pos.bottom } : { left: 0, bottom: 0, visibility: 'hidden' }}>
         <button type="button" role="menuitem" className="btn" disabled={index <= 0} onClick={() => onMove(-1)}>{T.moveLeft}</button>
         <button type="button" role="menuitem" className="btn" onClick={onUnpin}>{T.unpin}</button>
         <button type="button" role="menuitem" className="btn" disabled={index >= count - 1} onClick={() => onMove(1)}>{T.moveRight}</button>

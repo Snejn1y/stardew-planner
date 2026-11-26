@@ -42,6 +42,44 @@ const strokeTiles = (as: InputAction[]): Tile[] => as.flatMap((a) => (a.type ===
 const of = <T extends InputAction['type']>(as: InputAction[], t: T) =>
   as.filter((a): a is Extract<InputAction, { type: T }> => a.type === t);
 
+describe('tap vs drag (strokeDrag)', () => {
+  // scale 2: a tile is 32 px, the threshold is max(10, 16) = 16 px.
+  it('a pen tap that wobbles 3 px across a tile edge sends the second tile but no strokeDrag', () => {
+    const { env, ctl } = setup('erase');
+    ctl.pointerDown(p('pen', 31, 10)); // tile (0,0), 1 px from its right edge
+    ctl.pointerMove(p('pen', 34, 10)); // tile (1,0)
+    ctl.pointerUp(p('pen', 34, 10, { buttons: 0 }));
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeTiles', 'strokeEnd']);
+  });
+
+  it('strokeDrag comes once, before the tiles of the move that crosses the threshold', () => {
+    const { env, ctl } = setup('erase');
+    ctl.pointerDown(p('pen', 16, 16));
+    ctl.pointerMove(p('pen', 28, 16)); // 12 px: same tile, not yet
+    ctl.pointerMove(p('pen', 40, 16)); // 24 px: drag, tile (1,0)
+    ctl.pointerMove(p('pen', 80, 16));
+    ctl.pointerUp(p('pen', 80, 16, { buttons: 0 }));
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeDrag', 'strokeTiles', 'strokeTiles', 'strokeEnd']);
+  });
+
+  it('the threshold is at least 10 px when zoomed out', () => {
+    const { env, ctl } = setup('erase');
+    env.cam = { x: 0, y: 0, scale: 0.5 }; // half a tile = 4 px
+    ctl.pointerDown(p('pen', 2, 2));
+    ctl.pointerMove(p('pen', 10, 2)); // 8 px: tile (1,0), no drag
+    expect(types(env.actions)).not.toContain('strokeDrag');
+    ctl.pointerMove(p('pen', 12, 2)); // 10 px
+    expect(types(env.actions)).toContain('strokeDrag');
+  });
+
+  it('a deferred touch that already moved far sends strokeDrag right after strokeStart', () => {
+    const { env, ctl } = setup('erase');
+    ctl.pointerDown(p('touch', 16, 16));
+    ctl.pointerMove(p('touch', 60, 16));
+    expect(types(env.actions).slice(0, 2)).toEqual(['strokeStart', 'strokeDrag']);
+  });
+});
+
 describe('pen / mouse strokes', () => {
   it('fast pen drag from (0,0) to (10,3) emits every tile of tileLine', () => {
     const { env, ctl } = setup();
@@ -132,7 +170,7 @@ describe('pen / mouse strokes', () => {
     ctl.pointerDown(p('pen', c(0), c(0)));
     ctl.pointerMove(p('pen', c(2), c(0)));
     ctl.pointerCancel(p('pen', c(2), c(0)));
-    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeTiles', 'strokeCancel']);
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeDrag', 'strokeTiles', 'strokeCancel']);
     ctl.pointerMove(p('pen', c(4), c(0)));
     expect(types(env.actions).at(-1)).toBe('strokeCancel');
   });
@@ -491,7 +529,7 @@ describe('robustness', () => {
     ctl.pointerDown(p('pen', c(3), c(3)));
     ctl.pointerMove(p('pen', c(4), c(3)));
     ctl.pointerMove(p('pen', c(6), c(3), { buttons: 0 }));
-    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeTiles', 'strokeTiles', 'strokeEnd']);
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeDrag', 'strokeTiles', 'strokeTiles', 'strokeEnd']);
     expect(strokeTiles(env.actions).map(key)).toEqual(['3,3', '4,3', '5,3', '6,3']);
     ctl.pointerMove(p('pen', c(7), c(3), { buttons: 0 }));
     expect(env.actions.at(-1)).toEqual({ type: 'hover', tx: 7, ty: 3 });
@@ -516,13 +554,13 @@ describe('robustness', () => {
     ctl.pointerMove(p('pen', c(4), c(3), { pointerId: 2 }));
     ctl.pointerDown(p('pen', c(8), c(8), { pointerId: 3 }));
     ctl.pointerUp(p('pen', c(8), c(8), { pointerId: 3, buttons: 0 }));
-    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeTiles', 'strokeCancel', 'strokeStart', 'strokeTiles', 'strokeEnd']);
-    expect(strokeTiles(env.actions.slice(4))).toEqual([{ tx: 8, ty: 8 }]);
+    expect(types(env.actions)).toEqual(['strokeStart', 'strokeTiles', 'strokeDrag', 'strokeTiles', 'strokeCancel', 'strokeStart', 'strokeTiles', 'strokeEnd']);
+    expect(strokeTiles(env.actions.slice(5))).toEqual([{ tx: 8, ty: 8 }]);
     // palm window comes from the new pen's up only; the stale id no longer counts as a pen down
     env.t = 600;
     ctl.pointerDown(p('touch', c(5), c(5)));
     ctl.tick(800);
-    expect(types(env.actions).slice(7)).toEqual(['strokeStart', 'strokeTiles']);
+    expect(types(env.actions).slice(8)).toEqual(['strokeStart', 'strokeTiles']);
   });
 
   it('reset cancels an active stroke and clears pen, palm and space state', () => {
