@@ -186,3 +186,24 @@ describe('zones menu', () => {
     expect(s.getState()).toMatchObject({ aoeKinds: [], showAllAoe: false });
   });
 });
+
+describe('eyedropper', () => {
+  it('takes the topmost placed item (turned as it stands) and goes back to placing', () => {
+    const s = make();
+    field(s);
+    s.toggleTool('pick');
+    expect(s.pickAt(area.x, area.y)).toBe(true); // a parsnip on tilled soil: the crop
+    expect(s.getState()).toMatchObject({ mode: 'paint', selectedItem: PARSNIP, placeItem: PARSNIP });
+    const rots = catalog.items.find((i) => i.id === BENCH)!.rotations!;
+    s.selectItem(BENCH);
+    s.rotateTool();
+    s.applyStroke([{ tx: area.x + 4, ty: area.y + 4 }]);
+    s.selectItem(SPRINKLER);
+    s.toggleTool('pick');
+    expect(s.pickAt(area.x + 4, area.y + 4)).toBe(true);
+    expect(s.getState()).toMatchObject({ selectedItem: BENCH, placeItem: rots[1], rotation: 1 });
+    s.toggleTool('pick');
+    expect(s.pickAt(area.x + 5, area.y + 5)).toBe(false); // empty ground
+    expect(s.getState().mode).toBe('pick');
+  });
+});

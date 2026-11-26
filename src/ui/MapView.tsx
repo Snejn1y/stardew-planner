@@ -32,7 +32,7 @@ import { AoeLegend } from './AoeLegend';
 export interface MapApi {
   centreOn(uid: string): void;
   thumbnail(maxW: number): Promise<Blob | undefined>;
-  /** The whole farm as a PNG (2 image px per game px), with or without the grid. */
+  /** The whole farm as a PNG (as large as the device allows, up to 4 image px per game px), with or without the grid. */
   exportPng(grid: boolean): Promise<Blob | undefined>;
 }
 
@@ -137,12 +137,12 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
 
     // --- refusal feedback (no Pencil hover on many iPads: say why nothing was placed) ---
     let hintTimer: ReturnType<typeof setTimeout> | undefined;
-    const showHint = (reason: RejectReason | undefined) => {
-      if (!reason) return;
+    const showText = (text: string) => {
       clearTimeout(hintTimer);
-      setHint(REJECT_TEXT[reason]);
+      setHint(text);
       hintTimer = setTimeout(() => setHint(null), HINT_MS);
     };
+    const showHint = (reason: RejectReason | undefined) => { if (reason) showText(REJECT_TEXT[reason]); };
     /** This stroke so far: placements made and the worst refusal reason. */
     let strokeFeedback = { placed: 0, reason: undefined as RejectReason | undefined };
     /** The controller said this stroke is a drag (not a wobbly tap). */
@@ -159,6 +159,13 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       const { mode, placeItem } = store.getState();
       if ((mode === 'paint' || mode === 'rect') && placeItem && store.item(placeItem)) {
         scene.setGhost({ itemId: placeItem, tx: hover.tx, ty: hover.ty, check: store.check(placeItem, hover.tx, hover.ty) });
+      } else if (mode === 'pick') {
+        // The placement the eyedropper would take, outlined green.
+        const p = store.topmostAt(hover.tx, hover.ty);
+        const item = p && store.item(p.itemId);
+        const tiles = [];
+        if (p && item) for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) tiles.push({ tx: p.x + dx, ty: p.y + dy });
+        scene.setPreviewTiles(tiles, tiles.map(() => true));
       } else if (mode === 'erase') {
         const p = store.erasableAt(hover.tx, hover.ty);
         const item = p && store.item(p.itemId);
@@ -209,8 +216,11 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
         case 'pan': setCam({ ...cam, x: cam.x + a.dx / cam.scale, y: cam.y + a.dy / cam.scale }); return;
         case 'zoom': zoomBy(a.factor, a.sx, a.sy); return;
         case 'hover': hover = { tx: a.tx, ty: a.ty }; showHover(); return;
-        case 'tap': if (s.mode === 'select') store.select(a.tx, a.ty, additive); return;
-        case 'marquee': scene.setMarquee(a.a, a.b); return;
+        case 'tap':
+          if (s.mode === 'select') store.select(a.tx, a.ty, additive);
+          else if (s.mode === 'pick' && !store.pickAt(a.tx, a.ty)) showText(T.pickNothing);
+          return;
+        case 'marquee': if (s.mode === 'select') scene.setMarquee(a.a, a.b); return;
         case 'marqueeEnd': scene.setMarquee(null); if (s.mode === 'select') store.selectRect(a.a, a.b, additive); return;
         case 'marqueeCancel': scene.setMarquee(null); return;
         case 'strokeStart':
@@ -331,6 +341,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       else if ((e.key === 'Delete' || e.key === 'Backspace') && store.getState().mode === 'select') { e.preventDefault(); store.deleteSelected(); }
       else if (e.key === 'Escape') store.setSelection(null);
       else if (e.code === 'KeyR' && !mod && !e.altKey) { e.preventDefault(); store.rotate(); }
+      else if (e.code === 'KeyI' && !mod && !e.altKey) { e.preventDefault(); store.toggleTool('pick'); }
       else if (ARROWS[e.key] && !mod && store.getState().mode === 'select' && store.getState().selection.length && !drag) {
         e.preventDefault();
         nudge(...ARROWS[e.key]);
@@ -366,7 +377,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       zoom: (f) => { const v = view(); zoomBy(f, v.w / 2, v.h / 2); },
       fit: () => setCam(fit()),
       thumbnail: (maxW) => scene.thumbnail(maxW),
-      exportPng: (grid) => scene.exportPng(2, grid),
+      exportPng: (grid) => scene.exportPng(grid),
       centreOn: (uid) => {
         const p = store.getState().plan.placements.find((q) => q.uid === uid);
         const item = p && store.item(p.itemId);

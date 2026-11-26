@@ -25,6 +25,10 @@ export interface Ghost { itemId: string; tx: number; ty: number; check: Placemen
 const SEASON_INDEX: Record<Season, number> = { spring: 0, summer: 1, fall: 2, winter: 3 };
 const BUSH_TEXTURE = 'game-data/stardew/textures/TileSheets/bushes.png';
 /** Grid line opacity: stronger when zoomed out, where lines are only a screen pixel apart from the tiles' detail. */
+/** iPad Safari refuses canvases above 16 777 216 px; stay a little under. */
+const MAX_CANVAS_PX = 16_000_000;
+/** Side of one rendered piece of a large picture (fits every GPU's texture limit). */
+const EXPORT_CHUNK_PX = 2048;
 /** Grid opacity in an exported picture (1 image px lines). */
 const EXPORT_GRID_ALPHA = 0.3;
 
@@ -323,10 +327,17 @@ export class Scene {
     return toPng(this.snapshot(maxW / (map.width * TILE), false));
   }
 
-  /** The whole farm as a PNG, `scale` image px per game px, with or without the tile grid (never the overlays). */
-  async exportPng(scale: number, grid: boolean): Promise<Blob> {
+  /**
+   * The whole farm as a PNG, with or without the tile grid (never the overlays), at the largest whole scale (≤ 4
+   * image px per game px) whose picture fits iPad Safari's canvas limit.
+   */
+  async exportPng(grid: boolean): Promise<Blob> {
     await this.ready;
-    if (!this.map) throw new Error('exportPng: no farm set');
+    const map = this.map;
+    if (!map) throw new Error('exportPng: no farm set');
+    const area = map.width * map.height * TILE * TILE;
+    let scale = 4;
+    while (scale > 1 && area * scale * scale > MAX_CANVAS_PX) scale--;
     return toPng(this.snapshot(scale, grid));
   }
 
@@ -345,10 +356,27 @@ export class Scene {
     this.overlay.visible = false;
     this.grid.visible = withGrid;
     this.grid.alpha = EXPORT_GRID_ALPHA;
+    const extract = (x: number, y: number, fw: number, fh: number) => this.app.renderer.extract.canvas({
+      target: this.content, frame: new Rectangle(x, y, fw, fh), resolution, antialias: false,
+    }) as HTMLCanvasElement;
     try {
-      return this.app.renderer.extract.canvas({
-        target: this.content, frame: new Rectangle(0, 0, w, h), resolution, antialias: false,
-      }) as HTMLCanvasElement;
+      if (Math.max(w, h) * resolution <= EXPORT_CHUNK_PX) return extract(0, 0, w, h);
+      // Large pictures: render in pieces that fit a GPU texture, put together on a 2D canvas.
+      const out = document.createElement('canvas');
+      out.width = Math.round(w * resolution);
+      out.height = Math.round(h * resolution);
+      const ctx = out.getContext('2d');
+      if (!ctx) throw new Error('snapshot: no 2D context');
+      ctx.imageSmoothingEnabled = false;
+      const step = Math.max(TILE, Math.floor(EXPORT_CHUNK_PX / resolution / TILE) * TILE);
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          const piece = extract(x, y, Math.min(step, w - x), Math.min(step, h - y));
+          ctx.drawImage(piece, Math.round(x * resolution), Math.round(y * resolution));
+          piece.width = piece.height = 0; // free it now (Safari keeps canvas memory until collected)
+        }
+      }
+      return out;
     } finally {
       this.overlay.visible = overlay;
       this.grid.visible = grid;

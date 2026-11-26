@@ -1,6 +1,6 @@
-/** Bottom toolbar: select, eraser, rectangle, ✋ (+ frame/fill while the rectangle is on), then the pinned-item strip, then the catalog button. */
+/** Bottom toolbar: select, eraser, eyedropper, rectangle, ✋ (+ frame/fill while the rectangle is on), then the pinned-item strip, then the catalog button. */
 import type { ReactNode } from 'react';
-import { EraseIcon, FillIcon, FrameIcon, GridIcon, RectIcon, RotateIcon, SelectIcon, TrashIcon } from './icons';
+import { EraseIcon, EyedropperIcon, FillIcon, FrameIcon, GridIcon, RectIcon, RotateIcon, SelectIcon, TrashIcon } from './icons';
 import { ItemStrip } from './ItemStrip';
 import { isMovableOnly } from '../stardew/rules/world';
 import { usePlanner, useStore, type AppState } from './store';
@@ -34,6 +34,7 @@ export function Toolbar({ onOpenCatalog }: { onOpenCatalog(): void }) {
       <div className="tool-group">
         {toolBtn(T.select, mode === 'select', () => s.toggleTool('select'), <SelectIcon />)}
         {toolBtn(T.erase, mode === 'erase', () => s.toggleTool('erase'), <EraseIcon />)}
+        {toolBtn(T.pick, mode === 'pick', () => s.toggleTool('pick'), <EyedropperIcon />, '', T.pickHint)}
         {toolBtn(T.rect, mode === 'rect', s.toggleRect, <RectIcon />, '', T.rectHint)}
         {toolBtn(T.pan, mode === 'pan', s.togglePan, <span className="hand" aria-hidden="true">✋</span>)}
         {mode === 'select' && selected.length > 1 && <span className="sel-count" role="status">{T.selectedCount(selected.length)}</span>}

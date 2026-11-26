@@ -1,7 +1,7 @@
 import { screenToTile, TILE, type Camera } from '../grid/camera';
 import { tileLine, tileRect, type TilePos } from './stroke';
 
-export type ToolMode = 'paint' | 'rect' | 'pan' | 'select' | 'erase';
+export type ToolMode = 'paint' | 'rect' | 'pan' | 'select' | 'erase' | 'pick';
 
 /**
  * `strokeDrag`: once per stroke, after strokeStart, when the pointer has moved at least dragThreshold() from where it
@@ -252,7 +252,7 @@ export class InputController {
     const p = pos(e);
     if (mode === 'pan') return this.startDrag(e, touch);
     const tile = screenToTile(this.opts.getCamera(), p.x, p.y);
-    if (mode === 'select') {
+    if (mode === 'select' || mode === 'pick') {
       this.g = { kind: 'tap', id: e.pointerId, touch, down: p, tile };
       return;
     }

@@ -165,6 +165,20 @@ test.describe('pencil', () => {
     await expect(rotate).toContainText('3/4');
   });
 
+  test('the eyedropper takes a placed item and goes back to placing it', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]); // the default item
+    const first = await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements.at(-1)!.itemId);
+    await toolbar(page).getByRole('button', { name: /^Піпетка/ }).click();
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
+    await expect(toolbar(page).getByRole('button', { name: /^Піпетка/ })).toHaveAttribute('aria-pressed', 'false');
+    await pen(page, 'canvas[data-scene]', [await at(2, 0)]);
+    const ids = await page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements.map((p) => p.itemId));
+    expect(ids.filter((id) => id === first).length).toBe(2);
+  });
+
   test('select mode: the Pencil drags the selection while a palm rests on the screen', async ({ page }) => {
     await openApp(page);
     await zoomToArea(page);

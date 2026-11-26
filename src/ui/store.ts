@@ -301,6 +301,22 @@ export class PlannerStore {
     this.set({ selectedItem: id, mode, rectVariant: this.rectVariantFor(id), placeItem: id, rotation: 0, selection: [] });
   };
 
+  /**
+   * Eyedropper: take the topmost placement's item on the tile (turned as it stands) as the item to place and go back
+   * to placing. False when there is nothing there or the item cannot be placed by hand (e.g. the farmhouse).
+   */
+  pickAt = (tx: number, ty: number): boolean => {
+    const p = this.topmostAt(tx, ty);
+    const item = p && this.items.get(p.itemId);
+    if (!p || !item) return false;
+    const base = item.rotationOf ?? item.id;
+    if (!this.pickable(base)) return false;
+    this.selectItem(base);
+    const rotation = this.items.get(base)?.rotations?.indexOf(p.itemId) ?? -1;
+    if (rotation > 0) this.set({ rotation, placeItem: p.itemId });
+    return true;
+  };
+
   /** Turn the tool item to its next rotation (rotatable furniture only). */
   rotateTool = (): void => {
     const rots = this.item(this.state.selectedItem)?.rotations;
@@ -376,8 +392,8 @@ export class PlannerStore {
     this.setMode(this.state.mode === 'rect' ? 'paint' : 'rect');
   };
 
-  /** Select or eraser on; again returns to the last placing mode (paint or rect). */
-  toggleTool = (tool: 'select' | 'erase'): void => {
+  /** Select, eraser or eyedropper on; again returns to the last placing mode (paint or rect). */
+  toggleTool = (tool: 'select' | 'erase' | 'pick'): void => {
     this.setMode(this.state.mode === tool ? this.placeMode : tool);
   };
 
