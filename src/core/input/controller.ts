@@ -9,12 +9,17 @@ export type ToolMode = 'paint' | 'rect' | 'pan' | 'select' | 'erase';
  * `pan`: dx/dy is how far the camera moves, in screen px (consumer: cam.x += dx / cam.scale).
  * Dragging the content right therefore emits a negative dx; edge auto-scroll near the right edge a positive one.
  * `zoom`: multiply the scale by `factor`, keeping the screen point (sx, sy) fixed.
+ * `marquee`: select mode, the pointer moved TOUCH_SLOP_PX from where it went down: a selection rectangle from tile a
+ * (down) to tile b (now), sent again whenever b changes; `marqueeEnd` on release with the final corners,
+ * `marqueeCancel` when it is dropped (cancel, a second finger, a pen taking over). A select-mode release that never
+ * moved that far is a `tap`.
  */
 export type InputAction =
   | { type: 'hover'; tx: number; ty: number }
   | { type: 'strokeStart' } | { type: 'strokeTiles'; tiles: TilePos[] } | { type: 'strokeDrag' } | { type: 'strokeEnd' } | { type: 'strokeCancel' }
   | { type: 'rectPreview'; tiles: TilePos[] }
   | { type: 'tap'; tx: number; ty: number }
+  | { type: 'marquee'; a: TilePos; b: TilePos } | { type: 'marqueeEnd'; a: TilePos; b: TilePos } | { type: 'marqueeCancel' }
   | { type: 'pan'; dx: number; dy: number }
   | { type: 'zoom'; factor: number; sx: number; sy: number };
 
@@ -70,6 +75,7 @@ type Gesture =
   | StrokeGesture
   | { kind: 'drag'; id: number; touch: boolean; last: Pt }
   | { kind: 'tap'; id: number; touch: boolean; down: Pt; tile: TilePos }
+  | { kind: 'marquee'; id: number; touch: boolean; a: TilePos; b: TilePos }
   | { kind: 'pinch'; ids: [number, number] }
   /** A pinch lost a finger: ignore the remaining touches until all are up. */
   | { kind: 'pinchEnding' };
@@ -135,6 +141,18 @@ export class InputController {
     if (g.kind === 'drag') {
       this.emitPan(g.last.x - p.x, g.last.y - p.y);
       g.last = p;
+    } else if (g.kind === 'tap') {
+      if (dist(p, g.down) >= TOUCH_SLOP_PX) {
+        const b = screenToTile(this.opts.getCamera(), p.x, p.y);
+        this.g = { kind: 'marquee', id: g.id, touch: g.touch, a: g.tile, b };
+        this.opts.emit({ type: 'marquee', a: g.tile, b });
+      }
+    } else if (g.kind === 'marquee') {
+      const b = screenToTile(this.opts.getCamera(), p.x, p.y);
+      if (b.tx !== g.b.tx || b.ty !== g.b.ty) {
+        g.b = b;
+        this.opts.emit({ type: 'marquee', a: g.a, b });
+      }
     } else if (g.kind === 'stroke') {
       this.extend(g, p, now);
       this.edgeScroll(g, now);
@@ -191,6 +209,7 @@ export class InputController {
     if (g.kind === 'none') return this.startToolGesture(e, true, now);
     // A second finger: whatever the first one was doing becomes a pinch.
     if (g.kind === 'stroke' && g.started) this.opts.emit({ type: 'strokeCancel' });
+    if (g.kind === 'marquee') this.opts.emit({ type: 'marqueeCancel' });
     const first = (g as { id: number }).id;
     this.g = { kind: 'pinch', ids: [first, e.pointerId] };
   }
@@ -217,6 +236,7 @@ export class InputController {
 
   private abortGesture(): void {
     if (this.g.kind === 'stroke' && this.g.started) this.opts.emit({ type: 'strokeCancel' });
+    if (this.g.kind === 'marquee') this.opts.emit({ type: 'marqueeCancel' });
     this.g = NONE;
   }
 
@@ -350,6 +370,10 @@ export class InputController {
       this.opts.emit({ type: 'strokeEnd' });
     } else if (g.kind === 'tap' && !cancelled && dist(pos(e), g.down) < TOUCH_SLOP_PX) {
       this.opts.emit({ type: 'tap', tx: g.tile.tx, ty: g.tile.ty });
+    } else if (g.kind === 'marquee') {
+      if (cancelled) { this.opts.emit({ type: 'marqueeCancel' }); return; }
+      const b = screenToTile(this.opts.getCamera(), e.clientX, e.clientY);
+      this.opts.emit({ type: 'marqueeEnd', a: g.a, b });
     }
   }
 }

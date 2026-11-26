@@ -1,8 +1,8 @@
 /**
  * Pixi scene: one Application per canvas, rendered on demand (only after a change), nearest-neighbour textures.
  * Draw order: `below` PNG, ground placements, main placements + permanent map bushes depth-sorted by footprint
- * bottom y (then x, then plan order), `above` PNG, grid (scale >= 2), overlays (AOE, preview tiles, ghost,
- * refused-tile flash, warning badges, selection outline).
+ * bottom y (then x, then plan order), `above` PNG, grid (when on), overlays (AOE, coverage gaps, preview tiles,
+ * ghosts, refused-tile flash, warning badges, selection outlines, selection rectangle).
  * Sprites are kept per placement uid and reused across setPlan calls; textures are cached per source rect.
  * Fences, floors and tilled soil draw the piece their neighbours select (render/connect.ts); only changed placements
  * and their neighbours are re-chosen on each setPlan.
@@ -16,6 +16,7 @@ import { aoeTiles } from '../rules/aoe';
 import { isTileOnMap } from '../rules/tiles';
 import { connectedSprite, isConnected, type NeighbourAt } from './connect';
 import { groundZ, mainZ, STRIDE } from './depth';
+import { AOE_COLORS, aoeKind, CROW_COLOR, DRY_COLOR, type AoeKind } from './aoeStyle';
 import type { PlacementCheck } from '../rules/check';
 import type { Warning } from '../rules/warnings';
 
@@ -23,9 +24,11 @@ export interface Ghost { itemId: string; tx: number; ty: number; check: Placemen
 
 const SEASON_INDEX: Record<Season, number> = { spring: 0, summer: 1, fall: 2, winter: 3 };
 const BUSH_TEXTURE = 'game-data/stardew/textures/TileSheets/bushes.png';
-const GRID_MIN_SCALE = 2;
+/** Grid line opacity: stronger when zoomed out, where lines are only a screen pixel apart from the tiles' detail. */
+const gridAlpha = (scale: number) => (scale >= 2 ? 0.18 : scale >= 1 ? 0.28 : 0.4);
 
 const AOE_COLOR = 0x3fa9f5;
+const MARQUEE_COLOR = 0xfff27a;
 const BAD_COLOR = 0xff2020;
 const OK_COLOR = 0x40e040;
 const GHOST_BAD_TINT = 0xff7070;
@@ -42,7 +45,7 @@ interface Entry {
 const TKEY = 4096;
 const tkey = (x: number, y: number) => y * TKEY + x;
 const pieceKey = (r: SpriteRef): string =>
-  `${r.texture}|${r.x}|${r.y}|${r.w}|${r.h}|${r.offsetX}|${r.offsetY}${r.overlays ? `[${r.overlays.map(pieceKey).join(';')}]` : ''}`;
+  `${r.texture}|${r.x}|${r.y}|${r.w}|${r.h}|${r.offsetX}|${r.offsetY}${r.flipX ? '|f' : ''}${r.underlays ? `<${r.underlays.map(pieceKey).join(';')}>` : ''}${r.overlays ? `[${r.overlays.map(pieceKey).join(';')}]` : ''}`;
 
 /** Bush.setUpSourceRect + Bush.draw (tileSheetOffset 0, unflipped) in world px: source rect and top-left offset from the tile. */
 export function bushSprite(size: number, season: Season): { ref: SpriteRef; width: number } | null {
@@ -110,6 +113,8 @@ export class Scene {
   private readonly aoeG = new Graphics();
   private readonly previewG = new Graphics();
   private readonly ghost = new Container();
+  private readonly gapG = new Graphics();
+  private readonly marqueeG = new Graphics();
   private readonly ghostAoeG = new Graphics();
   private readonly ghostBadG = new Graphics();
   private readonly badges = new Container();
@@ -137,9 +142,11 @@ export class Scene {
   /** Tiles (per kind) whose connected piece must be re-chosen: changed placements and their 8 neighbours. */
   private readonly dirty = new Map<string, Set<number>>([['fence', new Set()], ['flooring', new Set()], ['hoedirt', new Set()]]);
   private readonly seen = new Set<string>();
-  private ghostState: Ghost | null = null;
+  private ghostStates: Ghost[] = [];
   private showAllAoe = false;
-  private selection: string | null = null;
+  private showGrid = true;
+  private selection: string[] = [];
+  private marquee: { x0: number; y0: number; x1: number; y1: number } | null = null;
   private cam: Camera = { x: 0, y: 0, scale: 1 };
   private live = false;   // textures + farm ready
   private raf = 0;
@@ -153,11 +160,11 @@ export class Scene {
 
     this.content.addChild(this.below, this.ground, this.main, this.above, this.grid, this.overlay);
     this.ghost.alpha = 0.5;
-    this.overlay.addChild(this.aoeG, this.previewG, this.ghostAoeG, this.ghost, this.ghostBadG, this.flashG, this.badges, this.selG);
+    this.overlay.addChild(this.aoeG, this.gapG, this.previewG, this.ghostAoeG, this.ghost, this.ghostBadG, this.flashG, this.badges, this.selG, this.marqueeG);
     this.world.addChild(this.content);
 
     const textures = new Set<string>([BUSH_TEXTURE]);
-    const addRef = (r: SpriteRef) => { textures.add(r.texture); r.overlays?.forEach(addRef); };
+    const addRef = (r: SpriteRef) => { textures.add(r.texture); r.underlays?.forEach(addRef); r.overlays?.forEach(addRef); };
     for (const item of catalog.items) { addRef(item.sprite); Object.values(item.seasonSprites ?? {}).forEach(addRef); }
 
     const host = this.host = canvas.parentElement ?? canvas;
@@ -226,13 +233,26 @@ export class Scene {
     this.cam = cam;
     if (!this.live) return;
     this.applyCamera();
-    if (scaleChanged) this.drawSelection();
+    if (scaleChanged) { this.drawSelection(); this.drawAoe(); this.drawMarquee(); }
     this.requestRender();
   }
 
-  setGhost(g: Ghost | null): void {
-    this.ghostState = g;
+  /** One ghost, several (a group being moved) or none. */
+  setGhost(g: Ghost | Ghost[] | null): void {
+    this.ghostStates = g === null ? [] : Array.isArray(g) ? g : [g];
     if (this.live) { this.syncGhost(); this.requestRender(); }
+  }
+
+  /** Selection rectangle over the tiles from a to b (inclusive), or none. */
+  setMarquee(a: { tx: number; ty: number } | null, b?: { tx: number; ty: number }): void {
+    this.marquee = a && b ? { x0: Math.min(a.tx, b.tx), y0: Math.min(a.ty, b.ty), x1: Math.max(a.tx, b.tx), y1: Math.max(a.ty, b.ty) } : null;
+    this.drawMarquee();
+    this.requestRender();
+  }
+
+  setShowGrid(on: boolean): void {
+    this.showGrid = on;
+    if (this.live) { this.applyCamera(); this.requestRender(); }
   }
 
   setPreviewTiles(tiles: { tx: number; ty: number }[], ok: boolean[]): void {
@@ -272,8 +292,8 @@ export class Scene {
     if (this.live) { this.drawAoe(); this.requestRender(); }
   }
 
-  setSelection(uid: string | null): void {
-    this.selection = uid;
+  setSelection(uids: string[]): void {
+    this.selection = uids;
     if (this.live) { this.drawAoe(); this.drawSelection(); this.requestRender(); }
   }
 
@@ -347,7 +367,8 @@ export class Scene {
     const { x, y, scale } = this.cam;
     this.world.scale.set(scale);
     this.world.position.set(-x * scale, -y * scale);
-    this.grid.visible = scale >= GRID_MIN_SCALE;
+    this.grid.visible = this.showGrid;
+    this.grid.alpha = gridAlpha(scale);
   }
 
   private frame(ref: SpriteRef): Texture {
@@ -362,14 +383,17 @@ export class Scene {
     return t;
   }
 
-  /** Puts the sprite and its overlays (in order) into `node`, reusing child sprites. */
+  /** Puts the sprite with its underlays and overlays (in draw order) into `node`, reusing child sprites. */
   private fillNode(node: Container, ref: SpriteRef, tint: number): void {
     let i = 0;
     const put = (r: SpriteRef) => {
+      if (r.underlays) for (const u of r.underlays) put(u);
       let s = node.children[i] as Sprite | undefined;
       if (!s) { s = new Sprite(); node.addChild(s); }
       s.texture = this.frame(r);
-      s.position.set(r.offsetX, r.offsetY);
+      // Mirrored in place: scale -1 about the rect's right edge.
+      s.scale.x = r.flipX ? -1 : 1;
+      s.position.set(r.flipX ? r.offsetX + r.w : r.offsetX, r.offsetY);
       s.tint = r.tint === undefined ? tint : tint === 0xffffff ? r.tint : multiplyColor(parseInt(r.tint.slice(1), 16), tint);
       i++;
       if (r.overlays) for (const o of r.overlays) put(o);
@@ -398,7 +422,7 @@ export class Scene {
     const w = map.width * TILE, h = map.height * TILE;
     for (let x = 0; x <= map.width; x++) g.moveTo(x * TILE, 0).lineTo(x * TILE, h);
     for (let y = 0; y <= map.height; y++) g.moveTo(0, y * TILE).lineTo(w, y * TILE);
-    g.stroke({ width: 1, color: 0x000000, alpha: 0.18, pixelLine: true });
+    g.stroke({ width: 1, color: 0x000000, alpha: 1, pixelLine: true });
   }
 
   private syncPlan(): void {
@@ -504,51 +528,110 @@ export class Scene {
     for (let j = i; j < this.badges.children.length; j++) this.badges.children[j].visible = false;
   }
 
+  /**
+   * Zones of the selected placements, or of every placement when showAllAoe. Sprinkler coverage is filled blue;
+   * scarecrow, bee house and Junimo hut zones get a light wash and the outline of their union in their own colour,
+   * so overlapping kinds stay readable. With every zone shown, coverage gaps are marked too: tilled soil no sprinkler
+   * reaches (once the plan has a sprinkler) and crops no scarecrow covers (once it has a scarecrow).
+   */
   private drawAoe(): void {
     const g = this.aoeG.clear();
+    const gap = this.gapG.clear();
     const map = this.map;
     if (!map) return;
-    const tiles = new Set<number>();
-    const add = (item: CatalogItem, p: { x: number; y: number }) => {
-      for (const [tx, ty] of aoeTiles(item, p.x, p.y, map)) tiles.add(ty * STRIDE + tx);
+    const zones = new Map<AoeKind, Set<number>>();
+    const add = (e: Entry) => {
+      const kind = aoeKind(e.item);
+      if (!kind) return;
+      let set = zones.get(kind);
+      if (!set) zones.set(kind, set = new Set());
+      for (const [tx, ty] of aoeTiles(e.item, e.x, e.y, map)) set.add(ty * STRIDE + tx);
     };
-    if (this.showAllAoe) {
-      for (const e of this.entries.values()) if (e.item.aoe) add(e.item, e);
-    } else if (this.selection) {
-      const e = this.entries.get(this.selection);
-      if (e?.item.aoe) add(e.item, e);
+    if (this.showAllAoe) for (const e of this.entries.values()) add(e);
+    else for (const uid of this.selection) { const e = this.entries.get(uid); if (e) add(e); }
+    const line = 3 / this.cam.scale;
+    for (const [kind, tiles] of zones) {
+      if (tiles.size === 0) continue;
+      const color = AOE_COLORS[kind];
+      for (const k of tiles) g.rect((k % STRIDE) * TILE, Math.floor(k / STRIDE) * TILE, TILE, TILE);
+      g.fill({ color, alpha: kind === 'water' ? 0.3 : 0.12 });
+      if (kind !== 'water') {
+        outline(g, tiles);
+        g.stroke({ width: line, color, alpha: 0.95 });
+      }
     }
-    if (tiles.size === 0) return;
-    for (const k of tiles) g.rect((k % STRIDE) * TILE, Math.floor(k / STRIDE) * TILE, TILE, TILE);
-    g.fill({ color: AOE_COLOR, alpha: 0.3 });
+    if (!this.showAllAoe) return;
+    const water = zones.get('water'), crows = zones.get('scarecrow');
+    let dry = false, bare = false;
+    for (const e of this.entries.values()) {
+      const k = e.y * STRIDE + e.x;
+      if (water && e.item.kind === 'hoedirt' && !water.has(k)) {
+        gap.rect(e.x * TILE + 3, e.y * TILE + 3, TILE - 6, TILE - 6);
+        dry = true;
+      }
+    }
+    if (dry) gap.stroke({ width: line, color: DRY_COLOR, alpha: 0.95 });
+    for (const e of this.entries.values()) {
+      if (crows && e.item.kind === 'crop' && !crows.has(e.y * STRIDE + e.x)) {
+        const x = e.x * TILE, y = e.y * TILE;
+        gap.poly([x + TILE - 8, y, x + TILE, y, x + TILE, y + 8]);
+        bare = true;
+      }
+    }
+    if (bare) gap.fill({ color: CROW_COLOR, alpha: 0.95 });
+  }
+
+  private drawMarquee(): void {
+    const g = this.marqueeG.clear();
+    const m = this.marquee;
+    if (!m) return;
+    const x = m.x0 * TILE, y = m.y0 * TILE, w = (m.x1 - m.x0 + 1) * TILE, h = (m.y1 - m.y0 + 1) * TILE;
+    g.rect(x, y, w, h).fill({ color: MARQUEE_COLOR, alpha: 0.12 });
+    g.rect(x, y, w, h).stroke({ width: 2 / this.cam.scale, color: MARQUEE_COLOR, alignment: 1 });
   }
 
   private drawSelection(): void {
     const g = this.selG.clear();
-    const e = this.selection ? this.entries.get(this.selection) : undefined;
-    if (!e) return;
     const width = 2 / this.cam.scale;
-    g.rect(e.x * TILE, e.y * TILE, e.item.footprint.w * TILE, e.item.footprint.h * TILE)
-      .stroke({ width, color: SELECT_COLOR, alignment: 1 });
+    let any = false;
+    for (const uid of this.selection) {
+      const e = this.entries.get(uid);
+      if (!e) continue;
+      g.rect(e.x * TILE, e.y * TILE, e.item.footprint.w * TILE, e.item.footprint.h * TILE);
+      any = true;
+    }
+    if (any) g.stroke({ width, color: SELECT_COLOR, alignment: 1 });
   }
 
   private syncGhost(): void {
-    const g = this.ghostState;
-    const item = g ? this.items.get(g.itemId) : undefined;
     const aoe = this.ghostAoeG.clear();
     const bad = this.ghostBadG.clear();
-    if (!g || !item || !this.map) { this.ghost.visible = false; return; }
-    this.ghost.visible = true;
-    this.fillNode(this.ghost, spriteRefs(item, this.season), g.check.ok ? 0xffffff : GHOST_BAD_TINT);
-    this.ghost.position.set(g.tx * TILE, g.ty * TILE);
-    const tiles = aoeTiles(item, g.tx, g.ty, this.map);
-    if (tiles.length) {
-      for (const [tx, ty] of tiles) aoe.rect(tx * TILE, ty * TILE, TILE, TILE);
-      aoe.fill({ color: AOE_COLOR, alpha: 0.3 });
-    }
-    if (g.check.badTiles.length) {
-      for (const [tx, ty] of g.check.badTiles) bad.rect(tx * TILE, ty * TILE, TILE, TILE);
-      bad.fill({ color: BAD_COLOR, alpha: 0.45 });
-    }
+    const map = this.map;
+    const list = map ? this.ghostStates.filter((g) => this.items.has(g.itemId)) : [];
+    this.ghost.visible = list.length > 0;
+    while (this.ghost.children.length > list.length) this.ghost.children[this.ghost.children.length - 1].destroy({ children: true });
+    let anyAoe = false, anyBad = false;
+    list.forEach((g, i) => {
+      const item = this.items.get(g.itemId)!;
+      let node = this.ghost.children[i] as Container | undefined;
+      if (!node) { node = new Container(); this.ghost.addChild(node); }
+      this.fillNode(node, spriteRefs(item, this.season), g.check.ok ? 0xffffff : GHOST_BAD_TINT);
+      node.position.set(g.tx * TILE, g.ty * TILE);
+      for (const [tx, ty] of aoeTiles(item, g.tx, g.ty, map!)) { aoe.rect(tx * TILE, ty * TILE, TILE, TILE); anyAoe = true; }
+      for (const [tx, ty] of g.check.badTiles) { bad.rect(tx * TILE, ty * TILE, TILE, TILE); anyBad = true; }
+    });
+    if (anyAoe) aoe.fill({ color: AOE_COLOR, alpha: 0.3 });
+    if (anyBad) bad.fill({ color: BAD_COLOR, alpha: 0.45 });
+  }
+}
+
+/** Adds the outline of a tile set (keys y * STRIDE + x) to g's path: every tile edge with no tile of the set beyond it. */
+function outline(g: Graphics, tiles: Set<number>): void {
+  for (const k of tiles) {
+    const px = (k % STRIDE) * TILE, py = Math.floor(k / STRIDE) * TILE;
+    if (!tiles.has(k - STRIDE)) g.moveTo(px, py).lineTo(px + TILE, py);
+    if (!tiles.has(k + STRIDE)) g.moveTo(px, py + TILE).lineTo(px + TILE, py + TILE);
+    if (!tiles.has(k - 1)) g.moveTo(px, py).lineTo(px, py + TILE);
+    if (!tiles.has(k + 1)) g.moveTo(px + TILE, py).lineTo(px + TILE, py + TILE);
   }
 }

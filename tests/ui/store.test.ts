@@ -224,7 +224,7 @@ describe('store', () => {
     s.applyStroke([{ tx: area.x + 4, ty: area.y }]);
     s.select(area.x + 1, area.y + 1);
     const well = s.getState().plan.placements.find((p) => p.itemId === WELL)!;
-    expect(s.getState().selection).toBe(well.uid);
+    expect(s.getState().selection).toEqual([well.uid]);
     // Overlapping its own old footprint is fine.
     expect(s.moveSelected(area.x, area.y + 1)).toBe(true);
     expect(s.getState().plan.placements.find((p) => p.uid === well.uid)).toMatchObject({ x: area.x, y: area.y + 1 });
@@ -253,14 +253,14 @@ describe('store', () => {
     s.selectItem(SPRINKLER);
     s.applyStroke([{ tx: area.x, ty: area.y }]);
     s.select(area.x, area.y);
-    expect(s.getState().selection).not.toBeNull();
+    expect(s.getState().selection).toHaveLength(1);
     s.deleteSelected();
     expect(count(s, SPRINKLER)).toBe(0);
-    expect(s.getState().selection).toBeNull();
+    expect(s.getState().selection).toEqual([]);
     s.undo();
     expect(count(s, SPRINKLER)).toBe(1);
     s.select(area.x + 5, area.y + 5);
-    expect(s.getState().selection).toBeNull();
+    expect(s.getState().selection).toEqual([]);
   });
 
   it('switching season keeps the plan; opening another plan replaces it and its history', () => {
@@ -336,9 +336,9 @@ describe('store', () => {
     s.applyStroke([{ tx: area.x, ty: area.y }]);
     const uid = s.getState().plan.placements.find((p) => p.itemId === SPRINKLER)!.uid;
     s.setSelection(uid);
-    expect(s.getState()).toMatchObject({ mode: 'rect', selectedItem: SPRINKLER, selection: uid });
+    expect(s.getState()).toMatchObject({ mode: 'rect', selectedItem: SPRINKLER, selection: [uid] });
     s.beginStroke();
-    expect(s.getState().selection).toBeNull();
+    expect(s.getState().selection).toEqual([]);
     s.endStroke();
   });
 
@@ -462,7 +462,7 @@ describe('movableOnly items in the store', () => {
     expect(s.erasableAt(fh.x + 1, fh.y + 1)).toBeUndefined();
     s.setMode('select');
     s.select(fh.x + 1, fh.y + 1);
-    expect(s.getState().selection).toBe(fh.uid);
+    expect(s.getState().selection).toEqual([fh.uid]);
     s.deleteSelected();
     expect(fhOf(s)).toBeDefined();
     expect(s.getState().canUndo).toBe(false);

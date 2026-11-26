@@ -47,6 +47,10 @@ export interface SpriteRef {
   tint?: string;
   /** Further parts the game draws above this one, in draw order (tree crowns, crop colour layers). */
   overlays?: SpriteRef[];
+  /** Parts the game draws behind this one, in draw order (a building's closed animal door, the pet bowl's base). */
+  underlays?: SpriteRef[];
+  /** Drawn mirrored horizontally within its own rect (SpriteEffects.FlipHorizontally; rotated furniture). */
+  flipX?: boolean;
 }
 export type Aoe =
   | { kind: 'tiles'; tiles: [number, number][] }  // relative to footprint top-left (sprinklers)
@@ -78,5 +82,12 @@ export interface CatalogItem {
   /** Buildings: Data/Buildings AllowsFlooringUnderneath; absent = true (the game default). */
   allowsFlooringUnderneath?: boolean;
   meta?: Record<string, string | number | boolean>; // kind-specific fields needed by rules
+  /**
+   * Rotatable furniture: the item ids of every rotation in Furniture.rotate() order, the default one first. Each
+   * rotation is its own item (own footprint and sprite); the same list is on all of them.
+   */
+  rotations?: string[];
+  /** A rotation other than the default: the id of the default item. Not listed in the catalog on its own. */
+  rotationOf?: string;
 }
 export interface Catalog { items: CatalogItem[] }

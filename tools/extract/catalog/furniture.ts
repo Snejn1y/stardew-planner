@@ -51,7 +51,50 @@ function allowedOnFarm(qid: string, type: number, restriction: number): boolean 
   return !(type === 6 || type === 17 || type === 13 || qid === '(F)1293');
 }
 
-/** Data/Furniture entries the player can place outdoors on the farm. */
+interface Px { x: number; y: number; w: number; h: number }
+/** One rotation: source rect (px), bounding box (tiles), mirrored. */
+interface Rotation { rot: number; src: Px; bw: number; bh: number; flip: boolean }
+
+/**
+ * Furniture.rotate + updateRotation from the default rotation: 4 rotations step 0→1→2→3, 2 rotations step 0→2;
+ * tables, rugs and (F)724/(F)727 draw rotation 2 as 1. Every rotation starts from the default bounding box (rotate
+ * only ever reaches 1 or 3 from 0 or 2). Rotations that come out identical are dropped.
+ */
+function rotationsOf(qid: string, internalName: string, type: number, count: number, def: Px, box: [number, number]): Rotation[] {
+  const steps = count === 4 ? [0, 1, 2, 3] : count === 2 ? [0, 2] : [0];
+  const p = type === 2 || type === 3 ? { x: -1, y: 1 } : type === 5 ? { x: -1, y: 0 } : { x: 0, y: 0 };
+  const isTable = type === 11 || type === 5;
+  const flag = (isTable || type === 12 || qid === '(F)724' || qid === '(F)727') && !internalName.includes('End Table') && !internalName.includes('EndTable');
+  const flag2 = box[0] !== box[1];
+  const p2 = type === 12 ? { x: 1, y: -1 } : { x: 0, y: 0 };
+  const out: Rotation[] = [];
+  const seen = new Set<string>();
+  for (const rot of steps) {
+    let r = rot;
+    let src = def, [bw, bh] = box, flip = false;
+    if (r > 0) {
+      if (flag && r === 2) r = 1;
+      if (flag2 && (r === 1 || r === 3)) [bw, bh] = [box[1] + p.y, box[0] + p.x];
+      if (flag2) {
+        const side = { x: def.x + def.w, y: def.y, w: def.h - 16 + p.y * 16 + p2.x * 16, h: def.w + 16 + p.x * 16 + p2.y * 16 };
+        if (r === 1) src = side;
+        else if (r === 2) src = { x: def.x + def.w + def.h - 16 + p.y * 16 + p2.x * 16, y: def.y, w: def.w, h: def.h };
+        else if (r === 3) { src = side; flip = true; }
+      } else {
+        flip = r === 3;
+        const step = count === 2 ? (r === 2 ? 1 : 0) : r === 3 ? 1 : r;
+        src = { ...def, x: def.x + step * def.w };
+      }
+    }
+    const key = JSON.stringify([src, bw, bh, flip]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ rot, src, bw, bh, flip });
+  }
+  return out;
+}
+
+/** Data/Furniture entries the player can place outdoors on the farm (each rotation its own item, see rotations). */
 export function buildFurniture(): CatalogItem[] {
   const items: CatalogItem[] = [];
   for (const [key, raw] of Object.entries(readData<Record<string, string>>('Furniture'))) {
@@ -73,17 +116,26 @@ export function buildFurniture(): CatalogItem[] {
     const [bw, bh] = f[3] == null ? [1, 1] : size(f[3], DEFAULT_BOX[type] ?? [1, 1]);
     const meta: Record<string, string | number | boolean> = { furnitureType: f[1], placement: restriction };
     if (f[1] === 'randomized_plant') meta.ambiguous = 'RandomizedPlantFurniture draws random parts; the default sprite is shown';
-    items.push({
-      id: qid,
-      name: parseText(f[7]),
-      category: 'Furniture',
-      kind: 'furniture',
-      layer: 'main',
-      footprint: { w: bw, h: bh }, // bounding box (getTilesWide/High) in default rotation
-      passable: type === 12, // Furniture.isPassable: rugs
-      // getDefaultSourceRect; updateDrawPosition: bottom of the sprite aligns with the bounding box bottom.
-      sprite: spriteRef(texture, (spriteIndex * 16) % texW, Math.floor((spriteIndex * 16) / texW) * 16, sw * 16, sh * 16, 0, bh * 16 - sh * 16),
-      meta,
+    const def = { x: (spriteIndex * 16) % texW, y: Math.floor((spriteIndex * 16) / texW) * 16, w: sw * 16, h: sh * 16 };
+    const rots = rotationsOf(qid, f[0], type, Number.parseInt(f[4] ?? '1', 10) || 1, def, [bw, bh]);
+    const ids = rots.map((r) => (r.rot === 0 ? qid : `${qid}@${r.rot}`));
+    rots.forEach((r, i) => {
+      const item: CatalogItem = {
+        id: ids[i],
+        name: parseText(f[7]),
+        category: 'Furniture',
+        kind: 'furniture',
+        layer: 'main',
+        footprint: { w: r.bw, h: r.bh }, // bounding box (getTilesWide/High) in this rotation
+        passable: type === 12, // Furniture.isPassable: rugs
+        // updateDrawPosition: bottom of the sprite aligns with the bounding box bottom.
+        sprite: spriteRef(texture, r.src.x, r.src.y, r.src.w, r.src.h, 0, r.bh * 16 - r.src.h),
+        meta,
+      };
+      if (r.flip) item.sprite.flipX = true;
+      if (ids.length > 1) item.rotations = ids;
+      if (i > 0) item.rotationOf = qid;
+      items.push(item);
     });
   }
   return items;

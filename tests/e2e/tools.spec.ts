@@ -128,6 +128,40 @@ test.describe('pencil', () => {
     expect(await where()).toEqual([[AREA.x + 3, AREA.y]]);
   });
 
+  test('select mode: a drag over empty ground selects a group; dragging one of it moves them all', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
+    for (const [tx, ty] of [[0, 0], [1, 0], [0, 1]]) await pen(page, 'canvas[data-scene]', [await at(tx, ty)]);
+    await page.getByRole('button', { name: 'Вибір' }).click();
+    // Rectangle from an empty tile across the three sprinklers.
+    await pen(page, 'canvas[data-scene]', [await at(2, 2), await at(1, 1), await at(0, 0)]);
+    await expect(page.getByRole('status').filter({ hasText: 'Вибрано: 3' })).toBeVisible();
+    await pen(page, 'canvas[data-scene]', [await at(1, 0), await at(2, 1), await at(3, 2)]);
+    const where = () => page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements
+      .filter((p) => p.itemId === '(O)645').map((p) => [p.x, p.y]).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+    expect(await where()).toEqual([[AREA.x + 2, AREA.y + 2], [AREA.x + 2, AREA.y + 3], [AREA.x + 3, AREA.y + 2]]);
+    await page.getByRole('button', { name: 'Скасувати' }).click();
+    expect(await where()).toEqual([[AREA.x, AREA.y], [AREA.x, AREA.y + 1], [AREA.x + 1, AREA.y]]);
+  });
+
+  test('furniture turns before placing and after, with the Повернути button', async ({ page }) => {
+    await openApp(page, null);
+    await pickFromCatalog(page, 'oak bench', 'Oak Bench');
+    await zoomToArea(page);
+    const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
+    const rotate = toolbar(page).getByRole('button', { name: 'Повернути (R)' });
+    await rotate.click();
+    await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
+    const ids = () => page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements
+      .filter((p) => p.itemId.startsWith('(F)192')).map((p) => p.itemId));
+    expect(await ids()).toEqual(['(F)192@1']);
+    await page.getByRole('button', { name: 'Вибір' }).click();
+    await pen(page, 'canvas[data-scene]', [await at(0, 1)]);
+    await rotate.click();
+    expect(await ids()).toEqual(['(F)192@2']);
+  });
+
   test('select mode: the Pencil drags the selection while a palm rests on the screen', async ({ page }) => {
     await openApp(page);
     await zoomToArea(page);
@@ -275,6 +309,24 @@ test.describe('pencil', () => {
     expect(cam1.x).toBeGreaterThan(cam0.x + 200);
     expect(cam1.y).toBeGreaterThan(cam0.y + 200);
   });
+});
+
+test('the grid button turns the grid off and on, and it stays as set after a reload', async ({ page }) => {
+  await openApp(page);
+  const grid = page.getByRole('button', { name: 'Сітка' });
+  await expect(grid).toHaveAttribute('aria-pressed', 'true');
+  await grid.click();
+  await expect(grid).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Сітка' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('all zones on shows the legend', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'Усі зони дії' }).click();
+  await expect(page.getByRole('note', { name: 'Усі зони дії' })).toContainText('Без опудала');
+  await page.getByRole('button', { name: 'Усі зони дії' }).click();
+  await expect(page.getByRole('note', { name: 'Усі зони дії' })).toBeHidden();
 });
 
 test('switching farm asks first and never changes the current plan', async ({ page }) => {

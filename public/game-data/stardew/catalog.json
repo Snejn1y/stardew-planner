@@ -182,7 +182,27 @@
     "w": 96,
     "h": 112,
     "offsetX": 0,
-    "offsetY": -64
+    "offsetY": -64,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Coop.png",
+      "x": 16,
+      "y": 112,
+      "w": 16,
+      "h": 16,
+      "offsetX": 32,
+      "offsetY": 32
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Coop.png",
+      "x": 0,
+      "y": 112,
+      "w": 16,
+      "h": 16,
+      "offsetX": 32,
+      "offsetY": 32
+     }
+    ]
    },
    "doors": {
     "human": [
@@ -218,7 +238,45 @@
     "w": 112,
     "h": 112,
     "offsetX": 0,
-    "offsetY": -48
+    "offsetY": -48,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Barn.png",
+      "x": 32,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 48,
+      "offsetY": 32
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Barn.png",
+      "x": 64,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 48,
+      "offsetY": 48
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Barn.png",
+      "x": 0,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 48,
+      "offsetY": 48
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Barn.png",
+      "x": 0,
+      "y": 112,
+      "w": 32,
+      "h": 12,
+      "offsetX": 48,
+      "offsetY": 36
+     }
+    ]
    },
    "doors": {
     "human": [
@@ -315,7 +373,18 @@
     "w": 64,
     "h": 128,
     "offsetX": 0,
-    "offsetY": -96
+    "offsetY": -96,
+    "overlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Mill.png",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "offsetX": 8,
+      "offsetY": -95
+     }
+    ]
    },
    "meta": {
     "builder": "Robin"
@@ -496,7 +565,18 @@
     "w": 32,
     "h": 32,
     "offsetX": 0,
-    "offsetY": 0
+    "offsetY": 0,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Pet Bowl.png",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "offsetX": 0,
+      "offsetY": 0
+     }
+    ]
    },
    "blocked": [
     [
@@ -632,7 +712,27 @@
     "w": 96,
     "h": 112,
     "offsetX": 0,
-    "offsetY": -64
+    "offsetY": -64,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Big Coop.png",
+      "x": 16,
+      "y": 112,
+      "w": 16,
+      "h": 16,
+      "offsetX": 32,
+      "offsetY": 32
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Big Coop.png",
+      "x": 0,
+      "y": 112,
+      "w": 16,
+      "h": 16,
+      "offsetX": 32,
+      "offsetY": 32
+     }
+    ]
    },
    "doors": {
     "human": [
@@ -669,7 +769,27 @@
     "w": 96,
     "h": 112,
     "offsetX": 0,
-    "offsetY": -64
+    "offsetY": -64,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Deluxe Coop.png",
+      "x": 16,
+      "y": 112,
+      "w": 16,
+      "h": 16,
+      "offsetX": 32,
+      "offsetY": 32
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Deluxe Coop.png",
+      "x": 0,
+      "y": 112,
+      "w": 16,
+      "h": 16,
+      "offsetX": 32,
+      "offsetY": 32
+     }
+    ]
    },
    "doors": {
     "human": [
@@ -706,7 +826,45 @@
     "w": 112,
     "h": 112,
     "offsetX": 0,
-    "offsetY": -48
+    "offsetY": -48,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Big Barn.png",
+      "x": 32,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 64,
+      "offsetY": 32
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Big Barn.png",
+      "x": 64,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 64,
+      "offsetY": 48
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Big Barn.png",
+      "x": 0,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 64,
+      "offsetY": 48
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Big Barn.png",
+      "x": 0,
+      "y": 112,
+      "w": 32,
+      "h": 12,
+      "offsetX": 64,
+      "offsetY": 36
+     }
+    ]
    },
    "doors": {
     "human": [
@@ -743,7 +901,45 @@
     "w": 112,
     "h": 112,
     "offsetX": 0,
-    "offsetY": -48
+    "offsetY": -48,
+    "underlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Deluxe Barn.png",
+      "x": 32,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 64,
+      "offsetY": 32
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Deluxe Barn.png",
+      "x": 64,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 64,
+      "offsetY": 48
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Deluxe Barn.png",
+      "x": 0,
+      "y": 112,
+      "w": 32,
+      "h": 16,
+      "offsetX": 64,
+      "offsetY": 48
+     },
+     {
+      "texture": "game-data/stardew/textures/Buildings/Deluxe Barn.png",
+      "x": 0,
+      "y": 112,
+      "w": 32,
+      "h": 12,
+      "offsetX": 64,
+      "offsetY": 36
+     }
+    ]
    },
    "doors": {
     "human": [
@@ -836,7 +1032,18 @@
     "w": 160,
     "h": 144,
     "offsetX": -16,
-    "offsetY": -62
+    "offsetY": -62,
+    "overlays": [
+     {
+      "texture": "game-data/stardew/textures/Buildings/Mailbox.png",
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 32,
+      "offsetX": 146,
+      "offsetY": 48
+     }
+    ]
    },
    "blocked": [
     [
@@ -2796,7 +3003,7 @@
   {
    "id": "(BC)99",
    "name": "Feed Hopper",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -2838,7 +3045,7 @@
   {
    "id": "(BC)104",
    "name": "Heater",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -3964,7 +4171,7 @@
   {
    "id": "(BC)165",
    "name": "Auto-Grabber",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4201,7 +4408,7 @@
   {
    "id": "(BC)208",
    "name": "Workbench",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4222,7 +4429,7 @@
   {
    "id": "(BC)209",
    "name": "Mini-Jukebox",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4264,7 +4471,7 @@
   {
    "id": "(BC)214",
    "name": "Telephone",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4369,7 +4576,7 @@
   {
    "id": "(BC)238",
    "name": "Mini-Obelisk",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4394,7 +4601,7 @@
   {
    "id": "(BC)239",
    "name": "Farm Computer",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4436,7 +4643,7 @@
   {
    "id": "(BC)247",
    "name": "Sewing Machine",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4586,7 +4793,7 @@
   {
    "id": "(BC)272",
    "name": "Auto-Petter",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4775,7 +4982,7 @@
   {
    "id": "(BC)StatueOfBlessings",
    "name": "Statue Of Blessings",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4796,7 +5003,7 @@
   {
    "id": "(BC)StatueOfTheDwarfKing",
    "name": "Statue Of The Dwarf King",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -4838,7 +5045,7 @@
   {
    "id": "(BC)MiniForge",
    "name": "Mini-Forge",
-   "category": "Decor",
+   "category": "Machines",
    "kind": "object",
    "layer": "main",
    "footprint": {
@@ -8874,7 +9081,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)0",
+    "(F)0@1",
+    "(F)0@2",
+    "(F)0@3"
+   ]
+  },
+  {
+   "id": "(F)0@1",
+   "name": "Oak Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)0",
+    "(F)0@1",
+    "(F)0@2",
+    "(F)0@3"
+   ],
+   "rotationOf": "(F)0"
+  },
+  {
+   "id": "(F)0@2",
+   "name": "Oak Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 32,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)0",
+    "(F)0@1",
+    "(F)0@2",
+    "(F)0@3"
+   ],
+   "rotationOf": "(F)0"
+  },
+  {
+   "id": "(F)0@3",
+   "name": "Oak Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)0",
+    "(F)0@1",
+    "(F)0@2",
+    "(F)0@3"
+   ],
+   "rotationOf": "(F)0"
   },
   {
    "id": "(F)3",
@@ -8899,7 +9209,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)3",
+    "(F)3@1",
+    "(F)3@2",
+    "(F)3@3"
+   ]
+  },
+  {
+   "id": "(F)3@1",
+   "name": "Walnut Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 64,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)3",
+    "(F)3@1",
+    "(F)3@2",
+    "(F)3@3"
+   ],
+   "rotationOf": "(F)3"
+  },
+  {
+   "id": "(F)3@2",
+   "name": "Walnut Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 80,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)3",
+    "(F)3@1",
+    "(F)3@2",
+    "(F)3@3"
+   ],
+   "rotationOf": "(F)3"
+  },
+  {
+   "id": "(F)3@3",
+   "name": "Walnut Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 64,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)3",
+    "(F)3@1",
+    "(F)3@2",
+    "(F)3@3"
+   ],
+   "rotationOf": "(F)3"
   },
   {
    "id": "(F)6",
@@ -8924,7 +9337,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)6",
+    "(F)6@1",
+    "(F)6@2",
+    "(F)6@3"
+   ]
+  },
+  {
+   "id": "(F)6@1",
+   "name": "Birch Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)6",
+    "(F)6@1",
+    "(F)6@2",
+    "(F)6@3"
+   ],
+   "rotationOf": "(F)6"
+  },
+  {
+   "id": "(F)6@2",
+   "name": "Birch Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 128,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)6",
+    "(F)6@1",
+    "(F)6@2",
+    "(F)6@3"
+   ],
+   "rotationOf": "(F)6"
+  },
+  {
+   "id": "(F)6@3",
+   "name": "Birch Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)6",
+    "(F)6@1",
+    "(F)6@2",
+    "(F)6@3"
+   ],
+   "rotationOf": "(F)6"
   },
   {
    "id": "(F)9",
@@ -8949,7 +9465,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)9",
+    "(F)9@1",
+    "(F)9@2",
+    "(F)9@3"
+   ]
+  },
+  {
+   "id": "(F)9@1",
+   "name": "Mahogany Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 160,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)9",
+    "(F)9@1",
+    "(F)9@2",
+    "(F)9@3"
+   ],
+   "rotationOf": "(F)9"
+  },
+  {
+   "id": "(F)9@2",
+   "name": "Mahogany Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 176,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)9",
+    "(F)9@1",
+    "(F)9@2",
+    "(F)9@3"
+   ],
+   "rotationOf": "(F)9"
+  },
+  {
+   "id": "(F)9@3",
+   "name": "Mahogany Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 160,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)9",
+    "(F)9@1",
+    "(F)9@2",
+    "(F)9@3"
+   ],
+   "rotationOf": "(F)9"
   },
   {
    "id": "(F)12",
@@ -8974,7 +9593,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)12",
+    "(F)12@1",
+    "(F)12@2",
+    "(F)12@3"
+   ]
+  },
+  {
+   "id": "(F)12@1",
+   "name": "Red Diner Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 208,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)12",
+    "(F)12@1",
+    "(F)12@2",
+    "(F)12@3"
+   ],
+   "rotationOf": "(F)12"
+  },
+  {
+   "id": "(F)12@2",
+   "name": "Red Diner Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 224,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)12",
+    "(F)12@1",
+    "(F)12@2",
+    "(F)12@3"
+   ],
+   "rotationOf": "(F)12"
+  },
+  {
+   "id": "(F)12@3",
+   "name": "Red Diner Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 208,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)12",
+    "(F)12@1",
+    "(F)12@2",
+    "(F)12@3"
+   ],
+   "rotationOf": "(F)12"
   },
   {
    "id": "(F)15",
@@ -8999,7 +9721,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)15",
+    "(F)15@1",
+    "(F)15@2",
+    "(F)15@3"
+   ]
+  },
+  {
+   "id": "(F)15@1",
+   "name": "Blue Diner Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 256,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)15",
+    "(F)15@1",
+    "(F)15@2",
+    "(F)15@3"
+   ],
+   "rotationOf": "(F)15"
+  },
+  {
+   "id": "(F)15@2",
+   "name": "Blue Diner Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 272,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)15",
+    "(F)15@1",
+    "(F)15@2",
+    "(F)15@3"
+   ],
+   "rotationOf": "(F)15"
+  },
+  {
+   "id": "(F)15@3",
+   "name": "Blue Diner Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 256,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)15",
+    "(F)15@1",
+    "(F)15@2",
+    "(F)15@3"
+   ],
+   "rotationOf": "(F)15"
   },
   {
    "id": "(F)18",
@@ -9024,7 +9849,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)18",
+    "(F)18@1",
+    "(F)18@2",
+    "(F)18@3"
+   ]
+  },
+  {
+   "id": "(F)18@1",
+   "name": "Country Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 304,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)18",
+    "(F)18@1",
+    "(F)18@2",
+    "(F)18@3"
+   ],
+   "rotationOf": "(F)18"
+  },
+  {
+   "id": "(F)18@2",
+   "name": "Country Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 320,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)18",
+    "(F)18@1",
+    "(F)18@2",
+    "(F)18@3"
+   ],
+   "rotationOf": "(F)18"
+  },
+  {
+   "id": "(F)18@3",
+   "name": "Country Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 304,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)18",
+    "(F)18@1",
+    "(F)18@2",
+    "(F)18@3"
+   ],
+   "rotationOf": "(F)18"
   },
   {
    "id": "(F)21",
@@ -9049,7 +9977,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)21",
+    "(F)21@1",
+    "(F)21@2",
+    "(F)21@3"
+   ]
+  },
+  {
+   "id": "(F)21@1",
+   "name": "Breakfast Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)21",
+    "(F)21@1",
+    "(F)21@2",
+    "(F)21@3"
+   ],
+   "rotationOf": "(F)21"
+  },
+  {
+   "id": "(F)21@2",
+   "name": "Breakfast Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 368,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)21",
+    "(F)21@1",
+    "(F)21@2",
+    "(F)21@3"
+   ],
+   "rotationOf": "(F)21"
+  },
+  {
+   "id": "(F)21@3",
+   "name": "Breakfast Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)21",
+    "(F)21@1",
+    "(F)21@2",
+    "(F)21@3"
+   ],
+   "rotationOf": "(F)21"
   },
   {
    "id": "(F)24",
@@ -9074,7 +10105,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)24",
+    "(F)24@1",
+    "(F)24@2",
+    "(F)24@3"
+   ]
+  },
+  {
+   "id": "(F)24@1",
+   "name": "Pink Office Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 400,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)24",
+    "(F)24@1",
+    "(F)24@2",
+    "(F)24@3"
+   ],
+   "rotationOf": "(F)24"
+  },
+  {
+   "id": "(F)24@2",
+   "name": "Pink Office Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 416,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)24",
+    "(F)24@1",
+    "(F)24@2",
+    "(F)24@3"
+   ],
+   "rotationOf": "(F)24"
+  },
+  {
+   "id": "(F)24@3",
+   "name": "Pink Office Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 400,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)24",
+    "(F)24@1",
+    "(F)24@2",
+    "(F)24@3"
+   ],
+   "rotationOf": "(F)24"
   },
   {
    "id": "(F)27",
@@ -9099,7 +10233,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)27",
+    "(F)27@1",
+    "(F)27@2",
+    "(F)27@3"
+   ]
+  },
+  {
+   "id": "(F)27@1",
+   "name": "Purple Office Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 448,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)27",
+    "(F)27@1",
+    "(F)27@2",
+    "(F)27@3"
+   ],
+   "rotationOf": "(F)27"
+  },
+  {
+   "id": "(F)27@2",
+   "name": "Purple Office Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 464,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)27",
+    "(F)27@1",
+    "(F)27@2",
+    "(F)27@3"
+   ],
+   "rotationOf": "(F)27"
+  },
+  {
+   "id": "(F)27@3",
+   "name": "Purple Office Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 448,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)27",
+    "(F)27@1",
+    "(F)27@2",
+    "(F)27@3"
+   ],
+   "rotationOf": "(F)27"
   },
   {
    "id": "(F)30",
@@ -9174,7 +10411,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)64",
+    "(F)64@1",
+    "(F)64@2",
+    "(F)64@3"
+   ]
+  },
+  {
+   "id": "(F)64@1",
+   "name": "Dark Throne",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 16,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)64",
+    "(F)64@1",
+    "(F)64@2",
+    "(F)64@3"
+   ],
+   "rotationOf": "(F)64"
+  },
+  {
+   "id": "(F)64@2",
+   "name": "Dark Throne",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 32,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)64",
+    "(F)64@1",
+    "(F)64@2",
+    "(F)64@3"
+   ],
+   "rotationOf": "(F)64"
+  },
+  {
+   "id": "(F)64@3",
+   "name": "Dark Throne",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 16,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)64",
+    "(F)64@1",
+    "(F)64@2",
+    "(F)64@3"
+   ],
+   "rotationOf": "(F)64"
   },
   {
    "id": "(F)67",
@@ -9199,7 +10539,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)67",
+    "(F)67@1",
+    "(F)67@2",
+    "(F)67@3"
+   ]
+  },
+  {
+   "id": "(F)67@1",
+   "name": "Dining Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 64,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)67",
+    "(F)67@1",
+    "(F)67@2",
+    "(F)67@3"
+   ],
+   "rotationOf": "(F)67"
+  },
+  {
+   "id": "(F)67@2",
+   "name": "Dining Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 80,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)67",
+    "(F)67@1",
+    "(F)67@2",
+    "(F)67@3"
+   ],
+   "rotationOf": "(F)67"
+  },
+  {
+   "id": "(F)67@3",
+   "name": "Dining Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 64,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)67",
+    "(F)67@1",
+    "(F)67@2",
+    "(F)67@3"
+   ],
+   "rotationOf": "(F)67"
   },
   {
    "id": "(F)70",
@@ -9224,7 +10667,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)70",
+    "(F)70@1",
+    "(F)70@2",
+    "(F)70@3"
+   ]
+  },
+  {
+   "id": "(F)70@1",
+   "name": "Dining Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)70",
+    "(F)70@1",
+    "(F)70@2",
+    "(F)70@3"
+   ],
+   "rotationOf": "(F)70"
+  },
+  {
+   "id": "(F)70@2",
+   "name": "Dining Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 128,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)70",
+    "(F)70@1",
+    "(F)70@2",
+    "(F)70@3"
+   ],
+   "rotationOf": "(F)70"
+  },
+  {
+   "id": "(F)70@3",
+   "name": "Dining Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)70",
+    "(F)70@1",
+    "(F)70@2",
+    "(F)70@3"
+   ],
+   "rotationOf": "(F)70"
   },
   {
    "id": "(F)73",
@@ -9249,7 +10795,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)73",
+    "(F)73@1",
+    "(F)73@2",
+    "(F)73@3"
+   ]
+  },
+  {
+   "id": "(F)73@1",
+   "name": "Green Plush Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 160,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)73",
+    "(F)73@1",
+    "(F)73@2",
+    "(F)73@3"
+   ],
+   "rotationOf": "(F)73"
+  },
+  {
+   "id": "(F)73@2",
+   "name": "Green Plush Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 176,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)73",
+    "(F)73@1",
+    "(F)73@2",
+    "(F)73@3"
+   ],
+   "rotationOf": "(F)73"
+  },
+  {
+   "id": "(F)73@3",
+   "name": "Green Plush Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 160,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)73",
+    "(F)73@1",
+    "(F)73@2",
+    "(F)73@3"
+   ],
+   "rotationOf": "(F)73"
   },
   {
    "id": "(F)76",
@@ -9274,7 +10923,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)76",
+    "(F)76@1",
+    "(F)76@2",
+    "(F)76@3"
+   ]
+  },
+  {
+   "id": "(F)76@1",
+   "name": "Pink Plush Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 208,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)76",
+    "(F)76@1",
+    "(F)76@2",
+    "(F)76@3"
+   ],
+   "rotationOf": "(F)76"
+  },
+  {
+   "id": "(F)76@2",
+   "name": "Pink Plush Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 224,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)76",
+    "(F)76@1",
+    "(F)76@2",
+    "(F)76@3"
+   ],
+   "rotationOf": "(F)76"
+  },
+  {
+   "id": "(F)76@3",
+   "name": "Pink Plush Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 208,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)76",
+    "(F)76@1",
+    "(F)76@2",
+    "(F)76@3"
+   ],
+   "rotationOf": "(F)76"
   },
   {
    "id": "(F)79",
@@ -9299,7 +11051,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)79",
+    "(F)79@1",
+    "(F)79@2",
+    "(F)79@3"
+   ]
+  },
+  {
+   "id": "(F)79@1",
+   "name": "Winter Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 256,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)79",
+    "(F)79@1",
+    "(F)79@2",
+    "(F)79@3"
+   ],
+   "rotationOf": "(F)79"
+  },
+  {
+   "id": "(F)79@2",
+   "name": "Winter Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 272,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)79",
+    "(F)79@1",
+    "(F)79@2",
+    "(F)79@3"
+   ],
+   "rotationOf": "(F)79"
+  },
+  {
+   "id": "(F)79@3",
+   "name": "Winter Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 256,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)79",
+    "(F)79@1",
+    "(F)79@2",
+    "(F)79@3"
+   ],
+   "rotationOf": "(F)79"
   },
   {
    "id": "(F)82",
@@ -9324,7 +11179,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)82",
+    "(F)82@1",
+    "(F)82@2",
+    "(F)82@3"
+   ]
+  },
+  {
+   "id": "(F)82@1",
+   "name": "Groovy Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 304,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)82",
+    "(F)82@1",
+    "(F)82@2",
+    "(F)82@3"
+   ],
+   "rotationOf": "(F)82"
+  },
+  {
+   "id": "(F)82@2",
+   "name": "Groovy Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 320,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)82",
+    "(F)82@1",
+    "(F)82@2",
+    "(F)82@3"
+   ],
+   "rotationOf": "(F)82"
+  },
+  {
+   "id": "(F)82@3",
+   "name": "Groovy Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 304,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)82",
+    "(F)82@1",
+    "(F)82@2",
+    "(F)82@3"
+   ],
+   "rotationOf": "(F)82"
   },
   {
    "id": "(F)85",
@@ -9349,7 +11307,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)85",
+    "(F)85@1",
+    "(F)85@2",
+    "(F)85@3"
+   ]
+  },
+  {
+   "id": "(F)85@1",
+   "name": "Cute Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)85",
+    "(F)85@1",
+    "(F)85@2",
+    "(F)85@3"
+   ],
+   "rotationOf": "(F)85"
+  },
+  {
+   "id": "(F)85@2",
+   "name": "Cute Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 368,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)85",
+    "(F)85@1",
+    "(F)85@2",
+    "(F)85@3"
+   ],
+   "rotationOf": "(F)85"
+  },
+  {
+   "id": "(F)85@3",
+   "name": "Cute Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)85",
+    "(F)85@1",
+    "(F)85@2",
+    "(F)85@3"
+   ],
+   "rotationOf": "(F)85"
   },
   {
    "id": "(F)88",
@@ -9374,7 +11435,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)88",
+    "(F)88@1",
+    "(F)88@2",
+    "(F)88@3"
+   ]
+  },
+  {
+   "id": "(F)88@1",
+   "name": "Stump Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 400,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)88",
+    "(F)88@1",
+    "(F)88@2",
+    "(F)88@3"
+   ],
+   "rotationOf": "(F)88"
+  },
+  {
+   "id": "(F)88@2",
+   "name": "Stump Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 416,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)88",
+    "(F)88@1",
+    "(F)88@2",
+    "(F)88@3"
+   ],
+   "rotationOf": "(F)88"
+  },
+  {
+   "id": "(F)88@3",
+   "name": "Stump Seat",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 400,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)88",
+    "(F)88@1",
+    "(F)88@2",
+    "(F)88@3"
+   ],
+   "rotationOf": "(F)88"
   },
   {
    "id": "(F)91",
@@ -9399,7 +11563,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)91",
+    "(F)91@1",
+    "(F)91@2",
+    "(F)91@3"
+   ]
+  },
+  {
+   "id": "(F)91@1",
+   "name": "Metal Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 448,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)91",
+    "(F)91@1",
+    "(F)91@2",
+    "(F)91@3"
+   ],
+   "rotationOf": "(F)91"
+  },
+  {
+   "id": "(F)91@2",
+   "name": "Metal Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 464,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)91",
+    "(F)91@1",
+    "(F)91@2",
+    "(F)91@3"
+   ],
+   "rotationOf": "(F)91"
+  },
+  {
+   "id": "(F)91@3",
+   "name": "Metal Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 448,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)91",
+    "(F)91@1",
+    "(F)91@2",
+    "(F)91@3"
+   ],
+   "rotationOf": "(F)91"
   },
   {
    "id": "(F)94",
@@ -9474,7 +11741,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)128",
+    "(F)128@1",
+    "(F)128@2",
+    "(F)128@3"
+   ]
+  },
+  {
+   "id": "(F)128@1",
+   "name": "King Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 16,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)128",
+    "(F)128@1",
+    "(F)128@2",
+    "(F)128@3"
+   ],
+   "rotationOf": "(F)128"
+  },
+  {
+   "id": "(F)128@2",
+   "name": "King Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 32,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)128",
+    "(F)128@1",
+    "(F)128@2",
+    "(F)128@3"
+   ],
+   "rotationOf": "(F)128"
+  },
+  {
+   "id": "(F)128@3",
+   "name": "King Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 16,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)128",
+    "(F)128@1",
+    "(F)128@2",
+    "(F)128@3"
+   ],
+   "rotationOf": "(F)128"
   },
   {
    "id": "(F)131",
@@ -9499,7 +11869,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)131",
+    "(F)131@1",
+    "(F)131@2",
+    "(F)131@3"
+   ]
+  },
+  {
+   "id": "(F)131@1",
+   "name": "Crystal Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 64,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)131",
+    "(F)131@1",
+    "(F)131@2",
+    "(F)131@3"
+   ],
+   "rotationOf": "(F)131"
+  },
+  {
+   "id": "(F)131@2",
+   "name": "Crystal Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 80,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)131",
+    "(F)131@1",
+    "(F)131@2",
+    "(F)131@3"
+   ],
+   "rotationOf": "(F)131"
+  },
+  {
+   "id": "(F)131@3",
+   "name": "Crystal Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 64,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)131",
+    "(F)131@1",
+    "(F)131@2",
+    "(F)131@3"
+   ],
+   "rotationOf": "(F)131"
   },
   {
    "id": "(F)134",
@@ -9524,7 +11997,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)134",
+    "(F)134@1",
+    "(F)134@2",
+    "(F)134@3"
+   ]
+  },
+  {
+   "id": "(F)134@1",
+   "name": "Tropical Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)134",
+    "(F)134@1",
+    "(F)134@2",
+    "(F)134@3"
+   ],
+   "rotationOf": "(F)134"
+  },
+  {
+   "id": "(F)134@2",
+   "name": "Tropical Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 128,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)134",
+    "(F)134@1",
+    "(F)134@2",
+    "(F)134@3"
+   ],
+   "rotationOf": "(F)134"
+  },
+  {
+   "id": "(F)134@3",
+   "name": "Tropical Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)134",
+    "(F)134@1",
+    "(F)134@2",
+    "(F)134@3"
+   ],
+   "rotationOf": "(F)134"
   },
   {
    "id": "(F)192",
@@ -9549,7 +12125,110 @@
    "meta": {
     "furnitureType": "bench",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)192",
+    "(F)192@1",
+    "(F)192@2",
+    "(F)192@3"
+   ]
+  },
+  {
+   "id": "(F)192@1",
+   "name": "Oak Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 32,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)192",
+    "(F)192@1",
+    "(F)192@2",
+    "(F)192@3"
+   ],
+   "rotationOf": "(F)192"
+  },
+  {
+   "id": "(F)192@2",
+   "name": "Oak Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 48,
+    "y": 96,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)192",
+    "(F)192@1",
+    "(F)192@2",
+    "(F)192@3"
+   ],
+   "rotationOf": "(F)192"
+  },
+  {
+   "id": "(F)192@3",
+   "name": "Oak Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 32,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)192",
+    "(F)192@1",
+    "(F)192@2",
+    "(F)192@3"
+   ],
+   "rotationOf": "(F)192"
   },
   {
    "id": "(F)197",
@@ -9574,7 +12253,110 @@
    "meta": {
     "furnitureType": "bench",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)197",
+    "(F)197@1",
+    "(F)197@2",
+    "(F)197@3"
+   ]
+  },
+  {
+   "id": "(F)197@1",
+   "name": "Walnut Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)197",
+    "(F)197@1",
+    "(F)197@2",
+    "(F)197@3"
+   ],
+   "rotationOf": "(F)197"
+  },
+  {
+   "id": "(F)197@2",
+   "name": "Walnut Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 128,
+    "y": 96,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)197",
+    "(F)197@1",
+    "(F)197@2",
+    "(F)197@3"
+   ],
+   "rotationOf": "(F)197"
+  },
+  {
+   "id": "(F)197@3",
+   "name": "Walnut Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 112,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)197",
+    "(F)197@1",
+    "(F)197@2",
+    "(F)197@3"
+   ],
+   "rotationOf": "(F)197"
   },
   {
    "id": "(F)202",
@@ -9599,7 +12381,110 @@
    "meta": {
     "furnitureType": "bench",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)202",
+    "(F)202@1",
+    "(F)202@2",
+    "(F)202@3"
+   ]
+  },
+  {
+   "id": "(F)202@1",
+   "name": "Birch Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 192,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)202",
+    "(F)202@1",
+    "(F)202@2",
+    "(F)202@3"
+   ],
+   "rotationOf": "(F)202"
+  },
+  {
+   "id": "(F)202@2",
+   "name": "Birch Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 208,
+    "y": 96,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)202",
+    "(F)202@1",
+    "(F)202@2",
+    "(F)202@3"
+   ],
+   "rotationOf": "(F)202"
+  },
+  {
+   "id": "(F)202@3",
+   "name": "Birch Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 192,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)202",
+    "(F)202@1",
+    "(F)202@2",
+    "(F)202@3"
+   ],
+   "rotationOf": "(F)202"
   },
   {
    "id": "(F)207",
@@ -9624,7 +12509,110 @@
    "meta": {
     "furnitureType": "bench",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)207",
+    "(F)207@1",
+    "(F)207@2",
+    "(F)207@3"
+   ]
+  },
+  {
+   "id": "(F)207@1",
+   "name": "Mahogany Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 272,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)207",
+    "(F)207@1",
+    "(F)207@2",
+    "(F)207@3"
+   ],
+   "rotationOf": "(F)207"
+  },
+  {
+   "id": "(F)207@2",
+   "name": "Mahogany Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 288,
+    "y": 96,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)207",
+    "(F)207@1",
+    "(F)207@2",
+    "(F)207@3"
+   ],
+   "rotationOf": "(F)207"
+  },
+  {
+   "id": "(F)207@3",
+   "name": "Mahogany Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 272,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)207",
+    "(F)207@1",
+    "(F)207@2",
+    "(F)207@3"
+   ],
+   "rotationOf": "(F)207"
   },
   {
    "id": "(F)212",
@@ -9649,7 +12637,110 @@
    "meta": {
     "furnitureType": "bench",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)212",
+    "(F)212@1",
+    "(F)212@2",
+    "(F)212@3"
+   ]
+  },
+  {
+   "id": "(F)212@1",
+   "name": "Modern Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)212",
+    "(F)212@1",
+    "(F)212@2",
+    "(F)212@3"
+   ],
+   "rotationOf": "(F)212"
+  },
+  {
+   "id": "(F)212@2",
+   "name": "Modern Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 368,
+    "y": 96,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)212",
+    "(F)212@1",
+    "(F)212@2",
+    "(F)212@3"
+   ],
+   "rotationOf": "(F)212"
+  },
+  {
+   "id": "(F)212@3",
+   "name": "Modern Bench",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 96,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "bench",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)212",
+    "(F)212@1",
+    "(F)212@2",
+    "(F)212@3"
+   ],
+   "rotationOf": "(F)212"
   },
   {
    "id": "(F)724",
@@ -9674,7 +12765,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)724",
+    "(F)724@2"
+   ]
+  },
+  {
+   "id": "(F)724@2",
+   "name": "Coffee Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 352,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)724",
+    "(F)724@2"
+   ],
+   "rotationOf": "(F)724"
   },
   {
    "id": "(F)727",
@@ -9699,7 +12824,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)727",
+    "(F)727@2"
+   ]
+  },
+  {
+   "id": "(F)727@2",
+   "name": "Stone Slab",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 400,
+    "y": 352,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)727",
+    "(F)727@2"
+   ],
+   "rotationOf": "(F)727"
   },
   {
    "id": "(F)800",
@@ -9724,7 +12883,41 @@
    "meta": {
     "furnitureType": "long table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)800",
+    "(F)800@2"
+   ]
+  },
+  {
+   "id": "(F)800@2",
+   "name": "Winter Dining Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 80,
+    "y": 400,
+    "w": 32,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "long table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)800",
+    "(F)800@2"
+   ],
+   "rotationOf": "(F)800"
   },
   {
    "id": "(F)807",
@@ -9749,7 +12942,41 @@
    "meta": {
     "furnitureType": "long table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)807",
+    "(F)807@2"
+   ]
+  },
+  {
+   "id": "(F)807@2",
+   "name": "Festive Dining Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 192,
+    "y": 400,
+    "w": 32,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "long table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)807",
+    "(F)807@2"
+   ],
+   "rotationOf": "(F)807"
   },
   {
    "id": "(F)814",
@@ -9774,7 +13001,41 @@
    "meta": {
     "furnitureType": "long table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)814",
+    "(F)814@2"
+   ]
+  },
+  {
+   "id": "(F)814@2",
+   "name": "Mahogany Dining Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 304,
+    "y": 400,
+    "w": 32,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "long table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)814",
+    "(F)814@2"
+   ],
+   "rotationOf": "(F)814"
   },
   {
    "id": "(F)821",
@@ -9799,7 +13060,41 @@
    "meta": {
     "furnitureType": "long table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)821",
+    "(F)821@2"
+   ]
+  },
+  {
+   "id": "(F)821@2",
+   "name": "Modern Dining Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 416,
+    "y": 400,
+    "w": 32,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "long table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)821",
+    "(F)821@2"
+   ],
+   "rotationOf": "(F)821"
   },
   {
    "id": "(F)984",
@@ -11574,7 +14869,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)1391",
+    "(F)1391@2"
+   ]
+  },
+  {
+   "id": "(F)1391@2",
+   "name": "Oak End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 256,
+    "y": 688,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)1391",
+    "(F)1391@2"
+   ],
+   "rotationOf": "(F)1391"
   },
   {
    "id": "(F)1393",
@@ -11599,7 +14928,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)1393",
+    "(F)1393@2"
+   ]
+  },
+  {
+   "id": "(F)1393@2",
+   "name": "Walnut End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 288,
+    "y": 688,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)1393",
+    "(F)1393@2"
+   ],
+   "rotationOf": "(F)1393"
   },
   {
    "id": "(F)1395",
@@ -11624,7 +14987,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)1395",
+    "(F)1395@2"
+   ]
+  },
+  {
+   "id": "(F)1395@2",
+   "name": "Birch End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 320,
+    "y": 688,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)1395",
+    "(F)1395@2"
+   ],
+   "rotationOf": "(F)1395"
   },
   {
    "id": "(F)1397",
@@ -11649,7 +15046,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)1397",
+    "(F)1397@2"
+   ]
+  },
+  {
+   "id": "(F)1397@2",
+   "name": "Mahogany End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture.png",
+    "x": 352,
+    "y": 688,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)1397",
+    "(F)1397@2"
+   ],
+   "rotationOf": "(F)1397"
   },
   {
    "id": "(F)1399",
@@ -12375,7 +15806,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)DesertChair",
+    "(F)DesertChair@1",
+    "(F)DesertChair@2",
+    "(F)DesertChair@3"
+   ]
+  },
+  {
+   "id": "(F)DesertChair@1",
+   "name": "Desert Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_2.png",
+    "x": 48,
+    "y": 80,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)DesertChair",
+    "(F)DesertChair@1",
+    "(F)DesertChair@2",
+    "(F)DesertChair@3"
+   ],
+   "rotationOf": "(F)DesertChair"
+  },
+  {
+   "id": "(F)DesertChair@2",
+   "name": "Desert Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_2.png",
+    "x": 64,
+    "y": 80,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)DesertChair",
+    "(F)DesertChair@1",
+    "(F)DesertChair@2",
+    "(F)DesertChair@3"
+   ],
+   "rotationOf": "(F)DesertChair"
+  },
+  {
+   "id": "(F)DesertChair@3",
+   "name": "Desert Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_2.png",
+    "x": 48,
+    "y": 80,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)DesertChair",
+    "(F)DesertChair@1",
+    "(F)DesertChair@2",
+    "(F)DesertChair@3"
+   ],
+   "rotationOf": "(F)DesertChair"
   },
   {
    "id": "(F)DesertEndTable",
@@ -12400,7 +15934,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)DesertEndTable",
+    "(F)DesertEndTable@2"
+   ]
+  },
+  {
+   "id": "(F)DesertEndTable@2",
+   "name": "Desert End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_2.png",
+    "x": 48,
+    "y": 112,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)DesertEndTable",
+    "(F)DesertEndTable@2"
+   ],
+   "rotationOf": "(F)DesertEndTable"
   },
   {
    "id": "(F)DecorativeBarrel",
@@ -12475,7 +16043,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)JojaChair",
+    "(F)JojaChair@1",
+    "(F)JojaChair@2",
+    "(F)JojaChair@3"
+   ]
+  },
+  {
+   "id": "(F)JojaChair@1",
+   "name": "Joja Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 144,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JojaChair",
+    "(F)JojaChair@1",
+    "(F)JojaChair@2",
+    "(F)JojaChair@3"
+   ],
+   "rotationOf": "(F)JojaChair"
+  },
+  {
+   "id": "(F)JojaChair@2",
+   "name": "Joja Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 160,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JojaChair",
+    "(F)JojaChair@1",
+    "(F)JojaChair@2",
+    "(F)JojaChair@3"
+   ],
+   "rotationOf": "(F)JojaChair"
+  },
+  {
+   "id": "(F)JojaChair@3",
+   "name": "Joja Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 144,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JojaChair",
+    "(F)JojaChair@1",
+    "(F)JojaChair@2",
+    "(F)JojaChair@3"
+   ],
+   "rotationOf": "(F)JojaChair"
   },
   {
    "id": "(F)JojaColaTeaTable",
@@ -12800,7 +16471,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)JojaCoffeeTable",
+    "(F)JojaCoffeeTable@2"
+   ]
+  },
+  {
+   "id": "(F)JojaCoffeeTable@2",
+   "name": "Joja Coffee Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 112,
+    "y": 240,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JojaCoffeeTable",
+    "(F)JojaCoffeeTable@2"
+   ],
+   "rotationOf": "(F)JojaCoffeeTable"
   },
   {
    "id": "(F)GrayJojaCoffeeTable",
@@ -12825,7 +16530,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)GrayJojaCoffeeTable",
+    "(F)GrayJojaCoffeeTable@2"
+   ]
+  },
+  {
+   "id": "(F)GrayJojaCoffeeTable@2",
+   "name": "Gray Joja Coffee Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 160,
+    "y": 240,
+    "w": 16,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)GrayJojaCoffeeTable",
+    "(F)GrayJojaCoffeeTable@2"
+   ],
+   "rotationOf": "(F)GrayJojaCoffeeTable"
   },
   {
    "id": "(F)JojaStool",
@@ -12875,7 +16614,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)JojaEndTable",
+    "(F)JojaEndTable@2"
+   ]
+  },
+  {
+   "id": "(F)JojaEndTable@2",
+   "name": "Joja End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 160,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JojaEndTable",
+    "(F)JojaEndTable@2"
+   ],
+   "rotationOf": "(F)JojaEndTable"
   },
   {
    "id": "(F)GrayJojaEndTable",
@@ -12900,7 +16673,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)GrayJojaEndTable",
+    "(F)GrayJojaEndTable@2"
+   ]
+  },
+  {
+   "id": "(F)GrayJojaEndTable@2",
+   "name": "Gray Joja End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/joja_furniture.png",
+    "x": 192,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)GrayJojaEndTable",
+    "(F)GrayJojaEndTable@2"
+   ],
+   "rotationOf": "(F)GrayJojaEndTable"
   },
   {
    "id": "(F)WizardStool",
@@ -12975,7 +16782,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)WizardEndTable",
+    "(F)WizardEndTable@2"
+   ]
+  },
+  {
+   "id": "(F)WizardEndTable@2",
+   "name": "Wizard End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/wizard_furniture.png",
+    "x": 176,
+    "y": 48,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)WizardEndTable",
+    "(F)WizardEndTable@2"
+   ],
+   "rotationOf": "(F)WizardEndTable"
   },
   {
    "id": "(F)Cauldron",
@@ -13075,7 +16916,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)WizardChair",
+    "(F)WizardChair@1",
+    "(F)WizardChair@2",
+    "(F)WizardChair@3"
+   ]
+  },
+  {
+   "id": "(F)WizardChair@1",
+   "name": "Wizard Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/wizard_furniture.png",
+    "x": 96,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)WizardChair",
+    "(F)WizardChair@1",
+    "(F)WizardChair@2",
+    "(F)WizardChair@3"
+   ],
+   "rotationOf": "(F)WizardChair"
+  },
+  {
+   "id": "(F)WizardChair@2",
+   "name": "Wizard Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/wizard_furniture.png",
+    "x": 112,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)WizardChair",
+    "(F)WizardChair@1",
+    "(F)WizardChair@2",
+    "(F)WizardChair@3"
+   ],
+   "rotationOf": "(F)WizardChair"
+  },
+  {
+   "id": "(F)WizardChair@3",
+   "name": "Wizard Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/wizard_furniture.png",
+    "x": 96,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)WizardChair",
+    "(F)WizardChair@1",
+    "(F)WizardChair@2",
+    "(F)WizardChair@3"
+   ],
+   "rotationOf": "(F)WizardChair"
   },
   {
    "id": "(F)WizardTable",
@@ -14100,7 +18044,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)JunimoChair",
+    "(F)JunimoChair@1",
+    "(F)JunimoChair@2",
+    "(F)JunimoChair@3"
+   ]
+  },
+  {
+   "id": "(F)JunimoChair@1",
+   "name": "Junimo Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/junimo_furniture.png",
+    "x": 96,
+    "y": 80,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JunimoChair",
+    "(F)JunimoChair@1",
+    "(F)JunimoChair@2",
+    "(F)JunimoChair@3"
+   ],
+   "rotationOf": "(F)JunimoChair"
+  },
+  {
+   "id": "(F)JunimoChair@2",
+   "name": "Junimo Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/junimo_furniture.png",
+    "x": 112,
+    "y": 80,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JunimoChair",
+    "(F)JunimoChair@1",
+    "(F)JunimoChair@2",
+    "(F)JunimoChair@3"
+   ],
+   "rotationOf": "(F)JunimoChair"
+  },
+  {
+   "id": "(F)JunimoChair@3",
+   "name": "Junimo Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/junimo_furniture.png",
+    "x": 96,
+    "y": 80,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JunimoChair",
+    "(F)JunimoChair@1",
+    "(F)JunimoChair@2",
+    "(F)JunimoChair@3"
+   ],
+   "rotationOf": "(F)JunimoChair"
   },
   {
    "id": "(F)SmallJunimoPot",
@@ -14175,7 +18222,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)JunimoEndTable",
+    "(F)JunimoEndTable@2"
+   ]
+  },
+  {
+   "id": "(F)JunimoEndTable@2",
+   "name": "Junimo End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/junimo_furniture.png",
+    "x": 64,
+    "y": 112,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)JunimoEndTable",
+    "(F)JunimoEndTable@2"
+   ],
+   "rotationOf": "(F)JunimoEndTable"
   },
   {
    "id": "(F)JunimoCatalogue",
@@ -14575,7 +18656,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)RetroChair",
+    "(F)RetroChair@1",
+    "(F)RetroChair@2",
+    "(F)RetroChair@3"
+   ]
+  },
+  {
+   "id": "(F)RetroChair@1",
+   "name": "Retro Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/retro_furniture.png",
+    "x": 176,
+    "y": 48,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)RetroChair",
+    "(F)RetroChair@1",
+    "(F)RetroChair@2",
+    "(F)RetroChair@3"
+   ],
+   "rotationOf": "(F)RetroChair"
+  },
+  {
+   "id": "(F)RetroChair@2",
+   "name": "Retro Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/retro_furniture.png",
+    "x": 192,
+    "y": 48,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)RetroChair",
+    "(F)RetroChair@1",
+    "(F)RetroChair@2",
+    "(F)RetroChair@3"
+   ],
+   "rotationOf": "(F)RetroChair"
+  },
+  {
+   "id": "(F)RetroChair@3",
+   "name": "Retro Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/retro_furniture.png",
+    "x": 176,
+    "y": 48,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)RetroChair",
+    "(F)RetroChair@1",
+    "(F)RetroChair@2",
+    "(F)RetroChair@3"
+   ],
+   "rotationOf": "(F)RetroChair"
   },
   {
    "id": "(F)RetroTable",
@@ -14650,7 +18834,41 @@
    "meta": {
     "furnitureType": "table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)RetroEndTable",
+    "(F)RetroEndTable@2"
+   ]
+  },
+  {
+   "id": "(F)RetroEndTable@2",
+   "name": "Retro End Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/retro_furniture.png",
+    "x": 48,
+    "y": 112,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)RetroEndTable",
+    "(F)RetroEndTable@2"
+   ],
+   "rotationOf": "(F)RetroEndTable"
   },
   {
    "id": "(F)RetroTeaTable",
@@ -15225,7 +19443,41 @@
    "meta": {
     "furnitureType": "long table",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)BountifulDiningTable",
+    "(F)BountifulDiningTable@2"
+   ]
+  },
+  {
+   "id": "(F)BountifulDiningTable@2",
+   "name": "Bountiful Dining Table",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 80,
+    "y": 176,
+    "w": 32,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "long table",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)BountifulDiningTable",
+    "(F)BountifulDiningTable@2"
+   ],
+   "rotationOf": "(F)BountifulDiningTable"
   },
   {
    "id": "(F)PlasticLawnEndTable",
@@ -15275,7 +19527,110 @@
    "meta": {
     "furnitureType": "chair",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)PlasticLawnChair",
+    "(F)PlasticLawnChair@1",
+    "(F)PlasticLawnChair@2",
+    "(F)PlasticLawnChair@3"
+   ]
+  },
+  {
+   "id": "(F)PlasticLawnChair@1",
+   "name": "Plastic Lawn Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 144,
+    "y": 240,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)PlasticLawnChair",
+    "(F)PlasticLawnChair@1",
+    "(F)PlasticLawnChair@2",
+    "(F)PlasticLawnChair@3"
+   ],
+   "rotationOf": "(F)PlasticLawnChair"
+  },
+  {
+   "id": "(F)PlasticLawnChair@2",
+   "name": "Plastic Lawn Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 160,
+    "y": 240,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)PlasticLawnChair",
+    "(F)PlasticLawnChair@1",
+    "(F)PlasticLawnChair@2",
+    "(F)PlasticLawnChair@3"
+   ],
+   "rotationOf": "(F)PlasticLawnChair"
+  },
+  {
+   "id": "(F)PlasticLawnChair@3",
+   "name": "Plastic Lawn Chair",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 144,
+    "y": 240,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "chair",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)PlasticLawnChair",
+    "(F)PlasticLawnChair@1",
+    "(F)PlasticLawnChair@2",
+    "(F)PlasticLawnChair@3"
+   ],
+   "rotationOf": "(F)PlasticLawnChair"
   },
   {
    "id": "(F)BrokenTelevision",
@@ -15450,7 +19805,41 @@
    "meta": {
     "furnitureType": "decor",
     "placement": 1
-   }
+   },
+   "rotations": [
+    "(F)BuriedTire",
+    "(F)BuriedTire@2"
+   ]
+  },
+  {
+   "id": "(F)BuriedTire@2",
+   "name": "Buried Tire",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 80,
+    "y": 256,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "furnitureType": "decor",
+    "placement": 1
+   },
+   "rotations": [
+    "(F)BuriedTire",
+    "(F)BuriedTire@2"
+   ],
+   "rotationOf": "(F)BuriedTire"
   },
   {
    "id": "(F)Tire",
@@ -15600,7 +19989,110 @@
    "meta": {
     "furnitureType": "couch",
     "placement": 2
-   }
+   },
+   "rotations": [
+    "(F)MoldyCouch",
+    "(F)MoldyCouch@1",
+    "(F)MoldyCouch@2",
+    "(F)MoldyCouch@3"
+   ]
+  },
+  {
+   "id": "(F)MoldyCouch@1",
+   "name": "Moldy Couch",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 128,
+    "y": 272,
+    "w": 32,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "couch",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)MoldyCouch",
+    "(F)MoldyCouch@1",
+    "(F)MoldyCouch@2",
+    "(F)MoldyCouch@3"
+   ],
+   "rotationOf": "(F)MoldyCouch"
+  },
+  {
+   "id": "(F)MoldyCouch@2",
+   "name": "Moldy Couch",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 160,
+    "y": 272,
+    "w": 48,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "furnitureType": "couch",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)MoldyCouch",
+    "(F)MoldyCouch@1",
+    "(F)MoldyCouch@2",
+    "(F)MoldyCouch@3"
+   ],
+   "rotationOf": "(F)MoldyCouch"
+  },
+  {
+   "id": "(F)MoldyCouch@3",
+   "name": "Moldy Couch",
+   "category": "Furniture",
+   "kind": "furniture",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/furniture_3.png",
+    "x": 128,
+    "y": 272,
+    "w": 32,
+    "h": 48,
+    "offsetX": 0,
+    "offsetY": -16,
+    "flipX": true
+   },
+   "meta": {
+    "furnitureType": "couch",
+    "placement": 2
+   },
+   "rotations": [
+    "(F)MoldyCouch",
+    "(F)MoldyCouch@1",
+    "(F)MoldyCouch@2",
+    "(F)MoldyCouch@3"
+   ],
+   "rotationOf": "(F)MoldyCouch"
   },
   {
    "id": "(F)FancyTree1",

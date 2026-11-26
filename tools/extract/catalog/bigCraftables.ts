@@ -21,6 +21,15 @@ interface BigCraftableData {
  */
 const FAILS_ON_FARM = new Set(['(BC)71', '(BC)216', '(BC)254']);
 
+/**
+ * Working equipment that is not in Data/Machines (statues, the Mini-Obelisk, farm helpers): listed with the machines,
+ * where players look for it, instead of under Decor.
+ */
+const EQUIPMENT = new Set([
+  '(BC)StatueOfBlessings', '(BC)StatueOfTheDwarfKing', '(BC)238', '(BC)239', '(BC)165', '(BC)272', '(BC)104', '(BC)99',
+  '(BC)208', '(BC)MiniForge', '(BC)247', '(BC)214', '(BC)209',
+]);
+
 /** Object.placementAction branches that create a Chest. */
 const CHESTS = new Set(['(BC)130', '(BC)232', '(BC)248', '(BC)256', '(BC)275', '(BC)BigChest', '(BC)BigStoneChest']);
 
@@ -43,7 +52,7 @@ export function buildBigCraftables(): CatalogItem[] {
     if (isScarecrow(d.Name, tags)) {
       category = 'Scarecrows';
       aoe = { kind: 'radius', r: scarecrowRadius(d.Name, tags), metric: 'euclid', strict: true }; // Vector2.Distance(...) < radius
-    } else if (isMachine(qid)) {
+    } else if (isMachine(qid) || EQUIPMENT.has(qid)) {
       category = 'Machines';
       aoe = flowerAoe(qid);
     } else if (CHESTS.has(qid)) {

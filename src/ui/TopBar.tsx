@@ -27,7 +27,10 @@ export function TopBar({ onRequestFarm, onOpenPlans, onPickWarning }: Props) {
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const p of committed.placements) m.set(p.itemId, (m.get(p.itemId) ?? 0) + 1);
+    for (const p of committed.placements) {
+      const id = store.item(p.itemId)?.rotationOf ?? p.itemId; // rotations count as their item
+      m.set(id, (m.get(id) ?? 0) + 1);
+    }
     return [...m].map(([id, n]) => ({ id, n, name: store.item(id)?.name ?? id }))
       .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   }, [committed, store]);

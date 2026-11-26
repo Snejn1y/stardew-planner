@@ -16,9 +16,20 @@ function image(rel: string): Promise<HTMLImageElement | null> {
 }
 
 function parts(ref: SpriteRef, out: SpriteRef[] = []): SpriteRef[] {
+  for (const u of ref.underlays ?? []) parts(u, out);
   out.push(ref);
   for (const o of ref.overlays ?? []) parts(o, out);
   return out;
+}
+
+/** Draw a source rect into (dx, dy, dw, dh), mirrored in place when flipX. */
+function blit(ctx: CanvasRenderingContext2D, img: CanvasImageSource, p: SpriteRef, sx: number, sy: number, dx: number, dy: number, dw: number, dh: number) {
+  if (!p.flipX) { ctx.drawImage(img, sx, sy, p.w, p.h, dx, dy, dw, dh); return; }
+  ctx.save();
+  ctx.translate(dx + dw, dy);
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, sx, sy, p.w, p.h, 0, 0, dw, dh);
+  ctx.restore();
 }
 
 export const ItemIcon = memo(function ItemIcon({ item, size = 40 }: { item: CatalogItem; size?: number }) {
@@ -45,7 +56,7 @@ export const ItemIcon = memo(function ItemIcon({ item, size = 40 }: { item: Cata
         const img = imgs[i];
         if (!img) return;
         const dx = ox + p.offsetX * scale, dy = oy + p.offsetY * scale, dw = p.w * scale, dh = p.h * scale;
-        if (!p.tint) { ctx.drawImage(img, p.x, p.y, p.w, p.h, dx, dy, dw, dh); return; }
+        if (!p.tint) { blit(ctx, img, p, p.x, p.y, dx, dy, dw, dh); return; }
         // Multiply tint, masked to the part's own pixels.
         const t = document.createElement('canvas');
         t.width = p.w; t.height = p.h;
@@ -56,7 +67,7 @@ export const ItemIcon = memo(function ItemIcon({ item, size = 40 }: { item: Cata
         tc.fillRect(0, 0, p.w, p.h);
         tc.globalCompositeOperation = 'destination-in';
         tc.drawImage(img, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
-        ctx.drawImage(t, 0, 0, p.w, p.h, dx, dy, dw, dh);
+        blit(ctx, t, p, 0, 0, dx, dy, dw, dh);
       });
     });
     return () => { live = false; };

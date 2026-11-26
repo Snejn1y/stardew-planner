@@ -15,9 +15,9 @@ import type { ToolMode } from '../core/input/controller';
 import { placeGreedy, rectOutline, type TilePos } from '../core/input/stroke';
 import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/types';
 import {
-  addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, type LiveIndex, type Placement, type Plan,
+  addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, replaceItemCmd, type LiveIndex, type Placement, type Plan,
 } from '../stardew/plan/model';
-import { PRIORITY } from '../stardew/rules/check';
+import { Failures, PRIORITY } from '../stardew/rules/check';
 import { canPlace, type PlacementCheck, type RejectReason, type RuleContext } from '../stardew/rules/place';
 import { replacedBy } from '../stardew/rules/replace';
 import { planWarnings, type Warning } from '../stardew/rules/warnings';
@@ -29,6 +29,8 @@ export const FAVOURITES_KEY = 'sfp.favourites';
 export const SELECTED_KEY = 'sfp.selected';
 /** Rectangle variant chosen per item id (only items whose variant the user changed). */
 export const RECT_VARIANT_KEY = 'sfp.rectVariant';
+/** Grid on/off ('0' = off). */
+export const GRID_KEY = 'sfp.grid';
 
 /** Rectangle tool: `outline` places only the frame (Рамка), `fill` every tile (Заливка). */
 export type RectVariant = 'outline' | 'fill';
@@ -58,8 +60,17 @@ export interface AppState {
   favourites: string[];
   /** The rectangle variant for the selected item. */
   rectVariant: RectVariant;
-  /** uid of the selected (outlined) placement. */
-  selection: string | null;
+  /**
+   * What placing puts down: the selected item turned to `rotation` (rotatable furniture: one of item.rotations),
+   * else the selected item itself.
+   */
+  placeItem: string | null;
+  /** Index into the selected item's rotations (0 = default; reset when another item is selected). */
+  rotation: number;
+  /** uids of the selected (outlined) placements, in selection order; empty = nothing selected. */
+  selection: string[];
+  /** Tile grid shown at every zoom level. */
+  showGrid: boolean;
   canUndo: boolean;
   canRedo: boolean;
   showAllAoe: boolean;
@@ -163,7 +174,8 @@ export class PlannerStore {
     this.variants = readVariants(this.storage);
     this.state = {
       map: this.map, catalog: this.catalog, plan, committed: plan, warnings: [], mode: 'paint',
-      selectedItem, favourites, rectVariant: this.rectVariantFor(selectedItem), selection: null,
+      selectedItem, favourites, rectVariant: this.rectVariantFor(selectedItem), placeItem: selectedItem, rotation: 0, selection: [],
+      showGrid: readValue(this.storage, GRID_KEY) !== '0',
       canUndo: false, canRedo: false, showAllAoe: false, stroking: false, planId: deps.planId ?? this.uid(),
     };
     this.state.warnings = planWarnings(this.context());
@@ -209,7 +221,11 @@ export class PlannerStore {
     const live = this.live();
     const committed = this.withSeason(this.committedBase());
     const plan = live ? this.withSeason(live.plan) : committed;
-    const exists = this.state.selection !== null && plan.placements.some((p) => p.uid === this.state.selection);
+    let selection = this.state.selection;
+    if (selection.length) {
+      const uids = new Set(plan.placements.map((p) => p.uid));
+      if (!selection.every((u) => uids.has(u))) selection = selection.filter((u) => uids.has(u));
+    }
     let warnings = this.state.warnings;
     if (!live && this.warnedFor !== this.committedBase()) {
       this.warnedFor = this.committedBase();
@@ -220,7 +236,7 @@ export class PlannerStore {
       committed,
       map: this.map,
       warnings,
-      selection: exists ? this.state.selection : null,
+      selection,
       canUndo: this.history.canUndo(),
       canRedo: this.history.canRedo(),
       stroking: this.stroke !== null,
@@ -242,10 +258,13 @@ export class PlannerStore {
     return id === null ? undefined : this.items.get(id);
   }
 
-  /** Whether the item can be the tool item: known and not movableOnly (Farmhouse, Greenhouse are only moved). */
+  /**
+   * Whether the item can be the tool item: known, not movableOnly (Farmhouse, Greenhouse are only moved) and not a
+   * rotation of another item (the default rotation is picked; rotateTool turns it).
+   */
   pickable(id: string): boolean {
     const item = this.items.get(id);
-    return !!item && !isMovableOnly(item);
+    return !!item && !isMovableOnly(item) && !item.rotationOf;
   }
 
   /** canPlace on the shown plan; an unknown item is simply not placeable. */
@@ -275,7 +294,15 @@ export class PlannerStore {
     if (!this.pickable(id)) return;
     writeValue(this.storage, SELECTED_KEY, id);
     const mode = isPlacing(this.state.mode) ? this.state.mode : this.placeMode;
-    this.set({ selectedItem: id, mode, rectVariant: this.rectVariantFor(id), selection: null });
+    this.set({ selectedItem: id, mode, rectVariant: this.rectVariantFor(id), placeItem: id, rotation: 0, selection: [] });
+  };
+
+  /** Turn the tool item to its next rotation (rotatable furniture only). */
+  rotateTool = (): void => {
+    const rots = this.item(this.state.selectedItem)?.rotations;
+    if (!rots || rots.length < 2) return;
+    const rotation = (this.state.rotation + 1) % rots.length;
+    this.set({ rotation, placeItem: rots[rotation] });
   };
 
   /** The user's choice for the item, else outline for fences and gates (frames), fill for everything else. */
@@ -298,7 +325,7 @@ export class PlannerStore {
    * plan): the anchors that will be placed, and the tiles to draw: their whole footprints ok, refused tiles not ok.
    */
   rectPreview(tiles: TilePos[]): { anchors: TilePos[]; tiles: TilePos[]; ok: boolean[] } {
-    const id = this.state.selectedItem;
+    const id = this.state.placeItem;
     const item = this.item(id);
     if (!id || !item) return { anchors: [], tiles: [], ok: [] };
     const { w, h } = item.footprint;
@@ -320,7 +347,7 @@ export class PlannerStore {
    * (applyStroke skips tiles a multi-tile item already covers); outline → the frame anchors (rectOutline).
    */
   rectTargets(tiles: TilePos[]): TilePos[] {
-    const item = this.item(this.state.selectedItem);
+    const item = this.item(this.state.placeItem);
     if (!item || !tiles.length || this.state.rectVariant === 'fill') return tiles;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const t of tiles) { x0 = Math.min(x0, t.tx); y0 = Math.min(y0, t.ty); x1 = Math.max(x1, t.tx); y1 = Math.max(y1, t.ty); }
@@ -331,7 +358,7 @@ export class PlannerStore {
   setMode = (mode: ToolMode): void => {
     if (mode === 'pan' && this.state.mode !== 'pan') this.prevMode = this.state.mode;
     if (isPlacing(mode)) this.placeMode = mode;
-    this.set({ mode, selection: mode === 'select' || mode === 'pan' ? this.state.selection : null });
+    this.set({ mode, selection: mode === 'select' || mode === 'pan' ? this.state.selection : [] });
   };
 
   /** Pan on; again restores the mode that was active before. */
@@ -373,6 +400,12 @@ export class PlannerStore {
 
   setShowAllAoe = (on: boolean): void => { this.set({ showAllAoe: on }); };
 
+  /** Show or hide the tile grid (remembered). */
+  setShowGrid = (on: boolean): void => {
+    writeValue(this.storage, GRID_KEY, on ? '1' : '0');
+    this.set({ showGrid: on });
+  };
+
   /** Season is a view setting of the plan: it keeps every placement and is not an undo step. */
   setSeason = (season: Season): void => {
     this.season = season;
@@ -395,7 +428,7 @@ export class PlannerStore {
     this.history = new History(plan);
     this.ctxCache = null;
     this.warnedFor = null;
-    this.set({ selection: null, planId });
+    this.set({ selection: [], planId });
     this.syncPlan();
   };
 
@@ -429,7 +462,7 @@ export class PlannerStore {
   beginStroke = (): void => {
     this.endStroke();
     this.stroke = this.openStroke();
-    if (this.state.mode !== 'select' && this.state.selection !== null) this.set({ selection: null });
+    if (this.state.mode !== 'select' && this.state.selection.length) this.set({ selection: [] });
     this.syncPlan();
   };
 
@@ -491,7 +524,7 @@ export class PlannerStore {
    * highest-priority reason among them.
    */
   applyStroke = (tiles: TilePos[]): StrokeResult => {
-    const itemId = this.state.selectedItem;
+    const itemId = this.state.placeItem;
     const item = this.item(itemId);
     const result: StrokeResult = { placed: 0, refused: [], reason: undefined };
     if (!item || !itemId) return result;
@@ -561,20 +594,53 @@ export class PlannerStore {
 
   // --- selection ---------------------------------------------------------
 
-  /** Select the topmost placement on the tile, or clear the selection. */
-  select = (tx: number, ty: number): void => {
-    this.set({ selection: this.topmostAt(tx, ty)?.uid ?? null });
+  /**
+   * Select the topmost placement on the tile (nothing there: clear). `additive` (Shift): add it to the selection, or
+   * take it out when it is already selected; an empty tile then keeps the selection.
+   */
+  select = (tx: number, ty: number, additive = false): void => {
+    const uid = this.topmostAt(tx, ty)?.uid;
+    if (!additive) { this.set({ selection: uid ? [uid] : [] }); return; }
+    if (!uid) return;
+    const cur = this.state.selection;
+    this.set({ selection: cur.includes(uid) ? cur.filter((u) => u !== uid) : [...cur, uid] });
   };
 
-  /** Outline a placement without changing the mode or the selected item (e.g. from the warnings list). */
-  setSelection = (uid: string | null): void => { this.set({ selection: uid }); };
+  /**
+   * Select every placement whose footprint touches the rectangle spanned by tiles a and b (both layers, in plan
+   * order). `additive` (Shift): add them to the selection.
+   */
+  selectRect = (a: TilePos, b: TilePos, additive = false): void => {
+    const x0 = Math.min(a.tx, b.tx), x1 = Math.max(a.tx, b.tx), y0 = Math.min(a.ty, b.ty), y1 = Math.max(a.ty, b.ty);
+    const hit: string[] = [];
+    for (const p of this.state.plan.placements) {
+      const item = this.items.get(p.itemId);
+      if (!item) continue;
+      if (p.x <= x1 && p.x + item.footprint.w - 1 >= x0 && p.y <= y1 && p.y + item.footprint.h - 1 >= y0) hit.push(p.uid);
+    }
+    if (!additive) { this.set({ selection: hit }); return; }
+    const cur = new Set(this.state.selection);
+    this.set({ selection: [...this.state.selection, ...hit.filter((u) => !cur.has(u))] });
+  };
 
-  selectedPlacement(): Placement | undefined {
-    const uid = this.state.selection;
-    return uid === null ? undefined : this.state.plan.placements.find((p) => p.uid === uid);
+  /** Outline one placement (or none) without changing the mode or the selected item (e.g. from the warnings list). */
+  setSelection = (uid: string | null): void => { this.set({ selection: uid === null ? [] : [uid] }); };
+
+  /** The selected placements, in plan order. */
+  selectedPlacements(): Placement[] {
+    const sel = this.state.selection;
+    if (!sel.length) return [];
+    const set = new Set(sel);
+    return this.state.plan.placements.filter((p) => set.has(p.uid));
   }
 
-  /** Move the selection's top-left to (tx, ty). Returns false (and changes nothing) when canPlace refuses. */
+  /** The selected placement when exactly one is selected. */
+  selectedPlacement(): Placement | undefined {
+    const list = this.selectedPlacements();
+    return list.length === 1 ? list[0] : undefined;
+  }
+
+  /** Move the single selection's top-left to (tx, ty). Returns false (and changes nothing) when canPlace refuses. */
   moveSelected = (tx: number, ty: number): boolean => {
     const p = this.selectedPlacement();
     if (!p || !this.items.has(p.itemId) || this.stroke?.dead) return false;
@@ -588,10 +654,106 @@ export class PlannerStore {
     return true;
   };
 
-  deleteSelected = (): void => {
+  /**
+   * Moving the whole selection by (dx, dy), worked out on a stroke of its own (not yet committed). The group moves
+   * rigidly: every member is taken off the plan and put back moved, ground layer first (crops need their soil),
+   * each checked with canPlace against the plan as it is by then and applying what the game replaces. Farmhouse
+   * and Greenhouse cannot be put back as new: they are moved in place (canPlace with ignoreUid), before the rest.
+   */
+  private groupMove(dx: number, dy: number): { stroke: Stroke; check: PlacementCheck } {
+    const s = this.openStroke();
+    const failures = new Failures();
+    const group = this.selectedPlacements();
+    const fixed = group.filter((p) => isMovableOnly(this.items.get(p.itemId)));
+    const rest = group.filter((p) => !isMovableOnly(this.items.get(p.itemId)));
+    for (const p of rest) this.removeP(s, p.uid);
+    const fail = (c: PlacementCheck) => { for (const [x, y] of c.badTiles) failures.add(x, y, c.reason); };
+    for (const p of fixed) {
+      const x = p.x + dx, y = p.y + dy;
+      const c = canPlace(s.ctx, p.itemId, x, y, { ignoreUid: p.uid });
+      if (!c.ok) { fail(c); continue; }
+      for (const uid of replacedBy(s.ctx, p.itemId, x, y, { ignoreUid: p.uid })) this.removeP(s, uid);
+      this.run(s, moveCmd(p.uid, x, y));
+      s.ctx = { map: this.map, catalog: this.catalog, plan: s.plan, index: liveIndex(s.plan, this.catalog) };
+    }
+    const rank = (p: Placement) => (this.items.get(p.itemId)?.layer === 'ground' ? 0 : 1);
+    for (const p of [...rest].sort((a, b) => rank(a) - rank(b))) {
+      const x = p.x + dx, y = p.y + dy;
+      const c = canPlace(s.ctx, p.itemId, x, y);
+      if (!c.ok) { fail(c); continue; }
+      for (const uid of replacedBy(s.ctx, p.itemId, x, y)) this.removeP(s, uid);
+      this.addP(s, { ...p, x, y });
+    }
+    return { stroke: s, check: failures.result() };
+  }
+
+  /** Whether the selection can move by (dx, dy), and the tiles that refuse it. */
+  checkMoveSelection(dx: number, dy: number): PlacementCheck {
+    const group = this.selectedPlacements();
+    if (!group.length) return { ok: false, badTiles: [] };
+    if (group.length === 1) return this.check(group[0].itemId, group[0].x + dx, group[0].y + dy, group[0].uid);
+    return this.groupMove(dx, dy).check;
+  }
+
+  /** Move the whole selection by (dx, dy) as one undo step. Returns false (and changes nothing) when any member is refused. */
+  moveSelection = (dx: number, dy: number): boolean => {
+    const group = this.selectedPlacements();
+    if (!group.length || this.stroke) return false;
+    if (dx === 0 && dy === 0) return true;
+    if (group.length === 1) return this.moveSelected(group[0].x + dx, group[0].y + dy);
+    const { stroke, check } = this.groupMove(dx, dy);
+    if (!check.ok) return false;
+    this.stroke = stroke;
+    this.endStroke();
+    return true;
+  };
+
+  /** The next rotation of the placement that fits where it stands, or undefined. */
+  private nextRotation(p: Placement): string | undefined {
+    const rots = this.items.get(p.itemId)?.rotations;
+    if (!rots || rots.length < 2) return undefined;
+    const at = rots.indexOf(p.itemId);
+    for (let i = 1; i < rots.length; i++) {
+      const id = rots[(at + i) % rots.length];
+      if (this.check(id, p.x, p.y, p.uid).ok) return id;
+    }
+    return undefined;
+  }
+
+  /** Whether the selection is one rotatable placement. */
+  canRotateSelected(): boolean {
     const p = this.selectedPlacement();
-    if (!p || isMovableOnly(this.items.get(p.itemId))) return;
-    this.inStroke((s) => this.removeP(s, p.uid));
+    return !!p && (this.items.get(p.itemId)?.rotations?.length ?? 0) > 1;
+  }
+
+  /**
+   * Turn the single selected placement to its next rotation that fits where it stands (skipping ones that do not).
+   * Returns false (and changes nothing) when none fits.
+   */
+  rotateSelected = (): boolean => {
+    const p = this.selectedPlacement();
+    if (!p || this.stroke?.dead) return false;
+    const id = this.nextRotation(p);
+    if (!id) return false;
+    this.inStroke((s) => {
+      for (const uid of replacedBy(s.ctx, id, p.x, p.y, { ignoreUid: p.uid })) this.removeP(s, uid);
+      this.run(s, replaceItemCmd(p.uid, id));
+      s.ctx = { map: this.map, catalog: this.catalog, plan: s.plan, index: liveIndex(s.plan, this.catalog) };
+    });
+    return true;
+  };
+
+  /** Rotate the selection (select mode) or the tool item (placing). */
+  rotate = (): void => {
+    if (this.state.mode === 'select') this.rotateSelected();
+    else this.rotateTool();
+  };
+
+  /** Delete every selected placement except Farmhouse/Greenhouse, as one undo step. */
+  deleteSelected = (): void => {
+    const list = this.selectedPlacements().filter((p) => !isMovableOnly(this.items.get(p.itemId)));
+    if (!list.length) return;
+    this.inStroke((s) => { for (const p of list) this.removeP(s, p.uid); });
   };
 }
 
@@ -629,7 +791,8 @@ export function shallowEqual<T>(a: T, b: T): boolean {
 
 export type StoreView = AppState & { store: PlannerStore } & Pick<PlannerStore,
   'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleTool' | 'toggleFavourite' | 'moveFavourite' | 'setRectVariant' | 'setShowAllAoe' | 'setSeason'
-  | 'undo' | 'redo' | 'applyStroke' | 'erase' | 'select' | 'moveSelected' | 'deleteSelected' | 'setSelection'>;
+  | 'undo' | 'redo' | 'applyStroke' | 'erase' | 'select' | 'moveSelected' | 'deleteSelected' | 'setSelection'
+  | 'selectRect' | 'moveSelection' | 'rotate' | 'rotateTool' | 'rotateSelected' | 'setShowGrid'>;
 
 /**
  * useStore(): the whole state plus the actions; re-renders on every change.
@@ -658,6 +821,8 @@ export function useStore<T>(sel?: (s: AppState) => T, eq: (a: T, b: T) => boolea
       toggleTool: store.toggleTool, toggleFavourite: store.toggleFavourite, moveFavourite: store.moveFavourite, setRectVariant: store.setRectVariant, setShowAllAoe: store.setShowAllAoe,
       setSeason: store.setSeason, undo: store.undo, redo: store.redo, applyStroke: store.applyStroke, erase: store.erase,
       select: store.select, moveSelected: store.moveSelected, deleteSelected: store.deleteSelected, setSelection: store.setSelection,
+      selectRect: store.selectRect, moveSelection: store.moveSelection, rotate: store.rotate, rotateTool: store.rotateTool,
+      rotateSelected: store.rotateSelected, setShowGrid: store.setShowGrid,
     };
   }, [value, store]);
 }

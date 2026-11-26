@@ -88,6 +88,27 @@ describe('catalog core (generated output)', () => {
     expect(get('(BC)8').meta?.aoeStrict).toBeUndefined();
   });
 
+  it('buildings carry their draw layers: closed animal doors behind, the mailbox in front', () => {
+    const barn = get('(BLD)Barn').sprite;
+    // Building.draw: layer at (DrawPosition - (0, sourceRect.Height)) from the footprint bottom-left; closed door last.
+    expect(barn.underlays?.at(-1)).toMatchObject({ x: 0, y: 112, w: 32, h: 12, offsetX: 48, offsetY: 4 * 16 - 112 + 84 });
+    expect(barn.overlays).toBeUndefined();
+    expect(get('(BLD)Coop').sprite.underlays?.at(-1)).toMatchObject({ x: 0, y: 112, w: 16, h: 16, offsetX: 32 });
+    expect(get('(BLD)Farmhouse').sprite.overlays).toEqual([
+      expect.objectContaining({ texture: expect.stringContaining('Buildings/Mailbox.png'), offsetX: 146, offsetY: 5 * 16 - 144 + 112 }),
+    ]);
+    expect(get('(BLD)Pet Bowl').sprite.underlays).toHaveLength(1); // drawBackground: the bowl's base
+    // Chest-only layers (the Mill's shaft) are not drawn on an empty building.
+    expect(get('(BLD)Mill').sprite.overlays).toHaveLength(1);
+  });
+
+  it('working equipment outside Data/Machines is listed with the machines', () => {
+    for (const id of ['(BC)StatueOfBlessings', '(BC)StatueOfTheDwarfKing', '(BC)238', '(BC)239', '(BC)165']) {
+      expect(get(id).category).toBe('Machines');
+    }
+    expect(get('(BC)238').meta).toMatchObject({ maxPerFarm: 2 });
+  });
+
   it('bee house uses findCloseFlower range 5 (manhattan)', () => {
     expect(get('(BC)10').aoe).toEqual({ kind: 'radius', r: 5, metric: 'manhattan', strict: false });
     expect(get('(BC)10').category).toBe('Machines');

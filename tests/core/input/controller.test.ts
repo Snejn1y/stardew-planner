@@ -175,16 +175,38 @@ describe('pen / mouse strokes', () => {
     expect(types(env.actions).at(-1)).toBe('strokeCancel');
   });
 
-  it('select mode emits tap on up; a drag is not a tap', () => {
+  it('select mode emits tap on up; a drag is not a tap but a selection rectangle', () => {
     const { env, ctl } = setup('select');
     ctl.pointerDown(p('pen', c(3), c(4)));
     ctl.pointerMove(p('pen', c(3) + 2, c(4) + 1));
     ctl.pointerUp(p('pen', c(3) + 2, c(4) + 1, { buttons: 0 }));
     expect(env.actions).toEqual([{ type: 'tap', tx: 3, ty: 4 }]);
+    env.actions = [];
     ctl.pointerDown(p('pen', c(3), c(4)));
     ctl.pointerMove(p('pen', c(6), c(4)));
-    ctl.pointerUp(p('pen', c(6), c(4), { buttons: 0 }));
-    expect(env.actions.length).toBe(1);
+    ctl.pointerMove(p('pen', c(6) + 3, c(4) + 2)); // same tile: nothing new
+    ctl.pointerMove(p('pen', c(6), c(7)));
+    ctl.pointerUp(p('pen', c(6), c(7), { buttons: 0 }));
+    expect(env.actions).toEqual([
+      { type: 'marquee', a: { tx: 3, ty: 4 }, b: { tx: 6, ty: 4 } },
+      { type: 'marquee', a: { tx: 3, ty: 4 }, b: { tx: 6, ty: 7 } },
+      { type: 'marqueeEnd', a: { tx: 3, ty: 4 }, b: { tx: 6, ty: 7 } },
+    ]);
+  });
+
+  it('a selection rectangle is cancelled by a second finger (pinch) and by pointercancel', () => {
+    const { env, ctl } = setup('select');
+    ctl.pointerDown(p('touch', c(1), c(1)));
+    ctl.pointerMove(p('touch', c(4), c(4)));
+    ctl.pointerDown(p('touch', c(8), c(8), { pointerId: 11 }));
+    expect(types(env.actions)).toEqual(['marquee', 'marqueeCancel']);
+    ctl.pointerUp(p('touch', c(4), c(4), { buttons: 0 }));
+    ctl.pointerUp(p('touch', c(8), c(8), { pointerId: 11, buttons: 0 }));
+    env.actions = [];
+    ctl.pointerDown(p('pen', c(1), c(1)));
+    ctl.pointerMove(p('pen', c(3), c(1)));
+    ctl.pointerCancel(p('pen', c(3), c(1), { buttons: 0 }));
+    expect(types(env.actions)).toEqual(['marquee', 'marqueeCancel']);
   });
 });
 

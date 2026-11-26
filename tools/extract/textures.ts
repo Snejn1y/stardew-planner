@@ -36,7 +36,7 @@ export function spriteRef(asset: string, x: number, y: number, w: number, h: num
 /** Every texture URL an item draws with: its sprite, overlays and season variants. */
 export function itemTextures(item: CatalogItem): string[] {
   const out: string[] = [];
-  const walk = (s: SpriteRef) => { out.push(s.texture); s.overlays?.forEach(walk); };
+  const walk = (s: SpriteRef) => { out.push(s.texture); s.underlays?.forEach(walk); s.overlays?.forEach(walk); };
   walk(item.sprite);
   Object.values(item.seasonSprites ?? {}).forEach(walk);
   return out;

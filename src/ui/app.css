@@ -228,3 +228,15 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 .dialog-actions-wrap { flex-wrap: wrap; }
 .notice .btn { flex: none; }
+
+/* --- zones legend (all zones shown): top-left of the map --- */
+.aoe-legend {
+  position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
+  padding: 8px 10px; border-radius: 10px; background: #2a1f17e6; border: 1px solid var(--line); color: var(--text); font-size: 13px;
+}
+.aoe-legend span { display: flex; align-items: center; gap: 8px; }
+.aoe-legend .sw { width: 14px; height: 14px; border: 2px solid transparent; border-radius: 2px; box-sizing: border-box; flex: none; }
+.aoe-legend .sw.is-fill { opacity: 0.6; }
+.aoe-legend .sw.is-dry { width: 10px; height: 10px; margin: 2px; }
+.aoe-legend .sw.is-crow { width: 0; height: 0; border-radius: 0; border-width: 0 0 0 0; border-top: 10px solid; border-left: 10px solid transparent; margin: 2px; }
+.sel-count { align-self: center; padding: 0 6px; color: var(--text); font-size: 14px; white-space: nowrap; }

@@ -134,6 +134,24 @@ export function moveCmd(uid: string, x: number, y: number): Command<Plan> {
   };
 }
 
+/** Swap a placement's item in place (rotating furniture: another rotation of the same item), keeping uid, tile and order. */
+export function replaceItemCmd(uid: string, itemId: string): Command<Plan> {
+  let prev: string | undefined;
+  return {
+    apply: (s) => {
+      const cur = s.placements.find((q) => q.uid === uid);
+      if (!cur) { prev = undefined; return s; }
+      prev = cur.itemId;
+      return { ...s, placements: s.placements.map((q) => (q.uid === uid ? { ...q, itemId } : q)) };
+    },
+    revert: (s) => {
+      const back = prev;
+      if (back === undefined) return s;
+      return { ...s, placements: s.placements.map((q) => (q.uid === uid ? { ...q, itemId: back } : q)) };
+    },
+  };
+}
+
 export function newPlan(farm: FarmTypeId, map: FarmMap, catalog: Catalog, newUid: () => string = randomUid): Plan {
   const items = itemMap(catalog);
   const placements = map.defaultBuildings.map((b) => {

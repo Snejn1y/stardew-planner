@@ -216,6 +216,20 @@ describe('furniture', () => {
     expect(get('(F)Clothesline').sprite.texture).toBe(tex('TileSheets/furniture_3'));
   });
 
+  it('rotatable furniture: one item per rotation (Furniture.updateRotation), only the default listed', () => {
+    const bench = get('(F)192'); // Oak Bench, bench type: 4 rotations, 2x2 sprite, 2x1 box
+    expect(bench.rotations).toEqual(['(F)192', '(F)192@1', '(F)192@2', '(F)192@3']);
+    expect(bench.rotationOf).toBeUndefined();
+    const [, r1, r2, r3] = bench.rotations!.map(get);
+    expect(r1).toMatchObject({ rotationOf: '(F)192', footprint: { w: 1, h: 2 } });
+    expect(r1.sprite).toMatchObject({ x: bench.sprite.x + 32, w: 16, h: 48, offsetY: 32 - 48 });
+    expect(r2).toMatchObject({ footprint: { w: 2, h: 1 } });
+    expect(r2.sprite.x).toBe(bench.sprite.x + 32 + 16);
+    expect(r3.sprite).toMatchObject({ x: r1.sprite.x, flipX: true });
+    expect(get('(F)0').rotations).toHaveLength(4); // chairs: square box, side by side in the sheet
+    expect(get('(F)0@3').sprite).toMatchObject({ x: 16, flipX: true });
+  });
+
   it('indoor-only, wall and bed furniture is excluded', () => {
     for (const id of [
       '(F)1228', // rug, default restriction 0

@@ -1,4 +1,4 @@
-import type { Aoe, CatalogItem } from '../../../src/stardew/data/types';
+import type { Aoe, CatalogItem, SpriteRef } from '../../../src/stardew/data/types';
 import { textureSize, textureUrl } from '../textures';
 import { readData } from './data';
 import { parseText } from './strings';
@@ -24,6 +24,42 @@ interface BuildingData {
   DefaultAction: string | null;
   AdditionalPlacementTiles: { TileArea: XYWH; OnlyNeedsToBePassable: boolean }[] | null;
   TileProperties: { Name: string; Value: string | null; Layer: string; TileArea: XYWH }[] | null;
+  DrawLayers: DrawLayer[] | null;
+}
+
+interface DrawLayer {
+  Id: string;
+  Texture: string | null;
+  SourceRect: XYWH;
+  DrawPosition: string;
+  DrawInBackground: boolean;
+  SortTileOffset: number;
+  OnlyDrawIfChestHasContents: string | null;
+}
+
+/**
+ * BuildingData.DrawLayers as the game draws them on a new, empty, closed building (first animation frame, the animal
+ * door's open amount 0, chest-only layers skipped). Building.draw puts a layer at (tileX, tileY + tilesHigh) +
+ * (DrawPosition - (0, sourceRect.Height)) * 4 (the building's DrawOffset is not applied), sorted at
+ * (tileY + tilesHigh - SortTileOffset) * 64 + 1 against the building's (tileY + tilesHigh) * 64: SortTileOffset > 0
+ * goes behind the building, else in front. drawBackground layers go under everything.
+ */
+function drawLayers(d: BuildingData, srcH: number, h: number): Pick<SpriteRef, 'underlays' | 'overlays'> {
+  const layers = (d.DrawLayers ?? []).filter((l) => l.OnlyDrawIfChestHasContents == null);
+  const ref = (l: DrawLayer): SpriteRef => {
+    const [px, py] = parseVector(l.DrawPosition);
+    const r = l.SourceRect;
+    return { texture: textureUrl(l.Texture ?? d.Texture), x: r.X, y: r.Y, w: r.Width, h: r.Height, offsetX: px, offsetY: h * 16 - srcH + py };
+  };
+  // Stable sort by depth: background first, then larger SortTileOffset (further back) first.
+  const depth = (l: DrawLayer) => (l.DrawInBackground ? -Infinity : -l.SortTileOffset);
+  const sorted = layers.map((l, i) => ({ l, i })).sort((a, b) => depth(a.l) - depth(b.l) || a.i - b.i).map((x) => x.l);
+  const under = sorted.filter((l) => l.DrawInBackground || l.SortTileOffset > 0).map(ref);
+  const over = sorted.filter((l) => !l.DrawInBackground && l.SortTileOffset <= 0).map(ref);
+  const out: Pick<SpriteRef, 'underlays' | 'overlays'> = {};
+  if (under.length) out.underlays = under;
+  if (over.length) out.overlays = over;
+  return out;
 }
 
 /** BuildingData.TileProperties grouped by layer + area (BuildingData.HasPropertyAtTile: later entries overwrite). */
@@ -133,6 +169,7 @@ export function buildBuildings(): CatalogItem[] {
         // Building.draw: position (tileX, tileY + tilesHigh) + DrawOffset, origin (0, sourceRect.Height).
         offsetX: dx,
         offsetY: h * 16 - rect.h + dy,
+        ...drawLayers(d, rect.h, h),
       },
     };
     const blocked = blockedTiles(d);

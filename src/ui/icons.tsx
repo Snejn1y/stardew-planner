@@ -17,6 +17,8 @@ export const FillIcon = () => <Svg><rect x="4" y="5" width="16" height="14" rx="
 export const RectIcon = () => <Svg><rect x="4" y="5" width="16" height="14" rx="1" strokeDasharray="3 2" /></Svg>;
 export const TrashIcon = () => <Svg><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>;
 export const GridIcon = () => <Svg><rect x="4" y="4" width="6" height="6" /><rect x="14" y="4" width="6" height="6" /><rect x="4" y="14" width="6" height="6" /><rect x="14" y="14" width="6" height="6" /></Svg>;
+export const GridLinesIcon = () => <Svg><path d="M4 4h16v16H4z" /><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" strokeWidth="1.5" /></Svg>;
+export const RotateIcon = () => <Svg><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 4v5h-5" /></Svg>;
 export const AoeIcon = () => <Svg><circle cx="12" cy="12" r="8" strokeDasharray="3 2" /><circle cx="12" cy="12" r="2" /></Svg>;
 export const ListIcon = () => <Svg><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h1M4 12h1M4 18h1" /></Svg>;
 export const WarnIcon = () => <Svg><path d="M12 3 2 20h20z" /><path d="M12 10v4M12 17v.5" /></Svg>;
