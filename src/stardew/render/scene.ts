@@ -554,10 +554,13 @@ export class Scene {
       if (tiles.size === 0) continue;
       const color = AOE_COLORS[kind];
       for (const k of tiles) g.rect((k % STRIDE) * TILE, Math.floor(k / STRIDE) * TILE, TILE, TILE);
-      g.fill({ color, alpha: kind === 'water' ? 0.3 : 0.12 });
+      g.fill({ color, alpha: kind === 'water' ? 0.3 : 0.22 });
       if (kind !== 'water') {
+        // A dark casing under the coloured line keeps the border readable on sand, grass and water alike.
         outline(g, tiles);
-        g.stroke({ width: line, color, alpha: 0.95 });
+        g.stroke({ width: line * 2.2, color: 0x1a1020, alpha: 0.7 });
+        outline(g, tiles);
+        g.stroke({ width: line, color, alpha: 1 });
       }
     }
     if (!this.showAllAoe) return;
