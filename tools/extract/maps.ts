@@ -3,7 +3,7 @@ import { dirname, join, posix } from 'node:path';
 import sharp from 'sharp';
 import type { FarmMap, FarmTypeId, Rect, Season, TileProps } from '../../src/stardew/data/types';
 import { CONTENT_DIR, FARMS } from './config';
-import { parseTmx, resolveGid, type RawLayer, type RawMap } from './tmx';
+import { parseTmx, resolveGid, type RawLayer, type RawMap, type RawTileset } from './tmx';
 
 export const SEASONS: Season[] = ['spring', 'summer', 'fall', 'winter'];
 export const FARMS_OUT_DIR = 'public/game-data/stardew/farms';
@@ -32,7 +32,7 @@ function propNumbers(props: TileProps, key: string, count: number, integerOnly: 
   return nums;
 }
 
-/** Port of Farm.AddDefaultBuildings' four GetStarter*Location / GetGreenhouseStartLocation calls (new farm). */
+/** Port of Farm.AddDefaultBuildings' four GetStarter*Location / GetGreenhouseStartLocation calls, plus the Meadowlands Coop from Farm.onNewGame. */
 export function defaultBuildings(id: FarmTypeId, mapProps: TileProps): FarmMap['defaultBuildings'] {
   const vec = (key: string, fallback: [number, number]) => propNumbers(mapProps, key, 2, false) ?? fallback;
   // GetMainFarmHouseEntry: FarmHouseEntry (Point) or 64,15; no farmhouse exists yet on a new farm.
@@ -40,12 +40,15 @@ export function defaultBuildings(id: FarmTypeId, mapProps: TileProps): FarmMap['
   const greenhouseFallback: [number, number] =
     WHICH_FARM[id] === 5 ? [36, 29] : WHICH_FARM[id] === 6 ? [14, 14] : [25, 10];
   const at = (typeId: string, [x, y]: number[]) => ({ typeId, x: Math.trunc(x), y: Math.trunc(y) });
-  return [
+  const buildings = [
     at('Farmhouse', [entry[0] - 5, entry[1] - 3]),
     at('Greenhouse', vec('GreenhouseLocation', greenhouseFallback)),
     at('Shipping Bin', vec('ShippingBinLocation', [71, 14])),
     at('Pet Bowl', vec('PetBowlLocation', [53, 7])),
   ];
+  // Farm.onNewGame: Meadowlands ("MeadowlandsFarm") also starts with a Coop at 54,9 (its fences/animals are not buildings).
+  if (id === 'meadowlands') buildings.push(at('Coop', [54, 9]));
+  return buildings;
 }
 
 /** GameLocation.GetBuildableRectangle (Farm doesn't override it): ValidBuildRect or Empty (= whole map). */
@@ -131,11 +134,13 @@ export async function renderLayers(map: RawMap, layers: RawLayer[], season: Seas
   const tw = map.tileWidth, th = map.tileHeight;
   const W = map.width * tw, H = map.height * th;
   const out = Buffer.alloc(W * H * 4);
+  const sheets = new Map<RawTileset, Sheet>();
+  for (const ts of map.tilesets) sheets.set(ts, await loadSheet(sheetFile(ts.image, season)));
   for (const layer of layers) {
     for (let i = 0; i < layer.gids.length; i++) {
       const r = resolveGid(map, layer.gids[i]);
       if (!r) continue;
-      const sheet = await loadSheet(sheetFile(r.tileset.image, season));
+      const sheet = sheets.get(r.tileset)!;
       const sx = (r.drawId % r.tileset.columns) * r.tileset.tileWidth;
       const sy = Math.floor(r.drawId / r.tileset.columns) * r.tileset.tileHeight;
       const dx = (i % layer.width) * tw, dy = Math.floor(i / layer.width) * th;

@@ -1,6 +1,6 @@
 import { inflateSync, gunzipSync } from 'node:zlib';
 import { XMLParser } from 'fast-xml-parser';
-import type { TileProps } from '../../src/stardew/data/types';
+import type { TilePropSources, TileProps } from '../../src/stardew/data/types';
 
 export interface RawTile {
   props: TileProps;
@@ -36,8 +36,8 @@ export interface RawMap {
   properties: TileProps;
   tilesets: RawTileset[];
   layers: RawLayer[];
-  /** layer name → sparse index (y*width+x) → tileset props merged with TileData props (TileData wins). */
-  props: Record<string, Record<number, TileProps>>;
+  /** layer name → sparse index (y*width+x) → property sources: `index` = tileset props of the drawn tile, `tile` = per-tile TileData. */
+  props: Record<string, Record<number, TilePropSources>>;
 }
 
 const FLIP_MASK = 0x1fffffff;
@@ -119,12 +119,12 @@ export function parseTmx(xml: string): RawMap {
 
   // Tileset (per tile index) properties of the tile as drawn.
   for (const layer of layers) {
-    const out: Record<number, TileProps> = {};
+    const out: Record<number, TilePropSources> = {};
     layer.gids.forEach((gid, i) => {
       const r = resolveGid(raw, gid);
       if (!r) return;
       const p = r.tileset.tiles[r.drawId]?.props;
-      if (p && Object.keys(p).length) out[i] = { ...p };
+      if (p && Object.keys(p).length) out[i] = { index: { ...p } };
     });
     raw.props[layer.name] = out;
   }
@@ -143,7 +143,7 @@ export function parseTmx(xml: string): RawMap {
       // Instance properties exist only on an actual tile.
       if (!layer.gids[i]) continue;
       const p = readProps(obj);
-      if (Object.keys(p).length) out[i] = { ...out[i], ...p };
+      if (Object.keys(p).length) out[i] = { ...out[i], tile: { ...out[i]?.tile, ...p } };
     }
   }
   return raw;

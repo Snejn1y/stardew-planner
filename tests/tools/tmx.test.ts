@@ -11,15 +11,15 @@ describe('parseTmx', () => {
     expect(m.height).toBe(3);
     expect(m.layers.map((l) => l.name)).toEqual(['Back', 'Buildings']);
     expect(m.properties).toEqual({ Outdoors: 'T' });
-    expect(m.props.Back[2 * 4 + 1]).toEqual({ Diggable: 'T' });
+    expect(m.props.Back[2 * 4 + 1]).toEqual({ index: { Diggable: 'T' } });
     // bool-typed property keeps its written value
-    expect(m.props.Buildings[1 * 4 + 3]).toEqual({ Buildable: 'True' });
+    expect(m.props.Buildings[1 * 4 + 3]).toEqual({ index: { Buildable: 'True' } });
     // tiles without properties are absent (sparse)
     expect(m.props.Back[0]).toBeUndefined();
   });
 
-  it('per-tile TileData properties override tileset properties', () => {
-    expect(mini().props.Back[1 * 4 + 1]).toEqual({ Type: 'Stone' });
+  it('keeps per-tile TileData properties separate from tileset properties', () => {
+    expect(mini().props.Back[1 * 4 + 1]).toEqual({ tile: { Type: 'Stone' }, index: { Type: 'Grass' } });
   });
 
   it('reads layer gids row-major with 0 for empty', () => {

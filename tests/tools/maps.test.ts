@@ -24,7 +24,7 @@ describe('farm maps (generated output)', () => {
   });
 
   it('beach farm has water tiles', () => {
-    expect(Object.values(load('beach').props.Back).some((p) => 'Water' in p)).toBe(true);
+    expect(Object.values(load('beach').props.Back).some((p) => 'Water' in (p.index ?? {}) || 'Water' in (p.tile ?? {}))).toBe(true);
   });
 
   it.each(FARMS.map((f) => f.id))('%s backgrounds exist and measure width*16 x height*16', async (id) => {
@@ -48,6 +48,7 @@ describe('ported game rules', () => {
       { typeId: 'Shipping Bin', x: 71, y: 14 },
       { typeId: 'Pet Bowl', x: 53, y: 7 },
     ]);
+    expect(defaultBuildings('meadowlands', {}).map((b) => b.typeId)).toEqual(['Farmhouse', 'Greenhouse', 'Shipping Bin', 'Pet Bowl', 'Coop']);
     expect(defaultBuildings('fourcorners', {})[1]).toEqual({ typeId: 'Greenhouse', x: 36, y: 29 });
     expect(defaultBuildings('beach', {})[1]).toEqual({ typeId: 'Greenhouse', x: 14, y: 14 });
   });
@@ -58,6 +59,7 @@ describe('ported game rules', () => {
       { typeId: 'Greenhouse', x: 37, y: 19 },
       { typeId: 'Shipping Bin', x: 88, y: 18 },
       { typeId: 'Pet Bowl', x: 91, y: 14 },
+      { typeId: 'Coop', x: 54, y: 9 },
     ]);
     expect(load('beach').defaultBuildings[3]).toEqual({ typeId: 'Pet Bowl', x: 78, y: 21 });
   });
