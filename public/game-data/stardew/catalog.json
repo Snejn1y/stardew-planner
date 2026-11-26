@@ -1850,7 +1850,11 @@
     "h": 32,
     "offsetX": 0,
     "offsetY": -16
-   }
+   },
+   "rotations": [
+    "(BC)26",
+    "(BC)27"
+   ]
   },
   {
    "id": "(BC)27",
@@ -1871,7 +1875,12 @@
     "h": 32,
     "offsetX": 0,
     "offsetY": -16
-   }
+   },
+   "rotations": [
+    "(BC)26",
+    "(BC)27"
+   ],
+   "rotationOf": "(BC)26"
   },
   {
    "id": "(BC)28",

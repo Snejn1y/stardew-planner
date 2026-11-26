@@ -25,6 +25,9 @@ const FAILS_ON_FARM = new Set(['(BC)71', '(BC)216', '(BC)254']);
  * Working equipment that is not in Data/Machines (statues, the Mini-Obelisk, farm helpers): listed with the machines,
  * where players look for it, instead of under Decor.
  */
+/** Same craftable facing another way, as separate game items (Wood Chair: 26 facing down, 27 facing sideways). */
+const FACINGS: string[][] = [['(BC)26', '(BC)27']];
+
 const EQUIPMENT = new Set([
   '(BC)StatueOfBlessings', '(BC)StatueOfTheDwarfKing', '(BC)238', '(BC)239', '(BC)165', '(BC)272', '(BC)104', '(BC)99',
   '(BC)208', '(BC)MiniForge', '(BC)247', '(BC)214', '(BC)209',
@@ -87,6 +90,12 @@ export function buildBigCraftables(): CatalogItem[] {
     if (aoe) item.aoe = aoe;
     if (Object.keys(meta).length) item.meta = meta;
     items.push(item);
+  }
+  // Craftables the game sells as separate items, one per facing: offered as one item with rotations.
+  for (const ids of FACINGS) {
+    const found = ids.map((id) => items.find((i) => i.id === id));
+    if (found.some((i) => !i)) continue;
+    found.forEach((i, n) => { i!.rotations = ids; if (n > 0) i!.rotationOf = ids[0]; });
   }
   return items;
 }

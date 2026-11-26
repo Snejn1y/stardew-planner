@@ -98,6 +98,9 @@ describe('catalog core (generated output)', () => {
       expect.objectContaining({ texture: expect.stringContaining('Buildings/Mailbox.png'), offsetX: 146, offsetY: 5 * 16 - 144 + 112 }),
     ]);
     expect(get('(BLD)Pet Bowl').sprite.underlays).toHaveLength(1); // drawBackground: the bowl's base
+    // Wood Chair is two game items, one per facing: one item with two rotations.
+    expect(get('(BC)26').rotations).toEqual(['(BC)26', '(BC)27']);
+    expect(get('(BC)27').rotationOf).toBe('(BC)26');
     // FishPond.draw: tinted water base under the frame, netting above.
     const pond = get('(BLD)Fish Pond').sprite;
     expect(pond.underlays).toEqual([expect.objectContaining({ x: 0, y: 80, w: 80, h: 80, offsetY: 0, tint: '#3C7E96' })]);
