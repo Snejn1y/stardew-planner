@@ -9,7 +9,7 @@ export function WarningsList({ onPick }: { onPick(uid: string): void }) {
   return (
     <ul className="list">
       {warnings.map((w, i) => {
-        const uid = w.kind === 'onePerFarm' ? w.uids[0] : w.uid;
+        const uid = 'uids' in w ? w.uids[0] : w.uid;
         return (
           <li key={`${w.kind}:${uid}:${i}`}>
             <button type="button" className="list-btn" onClick={() => onPick(uid)}>{warningText(w, catalog, itemIdOf)}</button>

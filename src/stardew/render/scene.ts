@@ -407,7 +407,7 @@ export class Scene {
   private drawBadges(): void {
     const uids = new Set<string>();
     for (const w of this.warnings) {
-      if (w.kind === 'onePerFarm') for (const u of w.uids) uids.add(u); else uids.add(w.uid);
+      if ('uids' in w) for (const u of w.uids) uids.add(u); else uids.add(w.uid);
     }
     let i = 0;
     for (const uid of uids) {

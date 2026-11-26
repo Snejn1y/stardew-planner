@@ -11,16 +11,20 @@
  *   buildStructure requires passable) is not walkable; animal door — every tile of the row below the AnimalDoor rect
  *   is not walkable (animals pass through the door rect extended one tile down, GameLocation.isCollidingPosition;
  *   Utility.spreadAnimalsAround starts there). A 48px animal fits through any one free tile.
+ * - trellisNoPath: trellis crops (Crop.raisedSeeds, impassable) can only be harvested from a neighbouring tile; a
+ *   4-connected group of them with no walkable 4-neighbour (on the map, not water, not blocked) cannot be reached.
+ *   One warning per group, listing its crops in plan order.
  */
 import { growthBlockers } from './items';
-import { isPermanentBushAt, isTilePassable } from './tiles';
+import { isPermanentBushAt, isTileOnMap, isTilePassable, isWaterTileWith } from './tiles';
 import { buildingBlocksTile, catalogItem, makeWorld, occupantsAt, terrainAt, type RuleContext, type World } from './world';
 
 export type Warning =
   | { kind: 'onePerFarm'; itemId: string; uids: string[] }
   | { kind: 'fruitTreeBlocked'; uid: string }
   | { kind: 'treeGrowthBlocked'; uid: string }
-  | { kind: 'doorBlocked'; uid: string; door: 'human' | 'animal' };
+  | { kind: 'doorBlocked'; uid: string; door: 'human' | 'animal' }
+  | { kind: 'trellisNoPath'; uids: string[] };
 
 /** Whether a farmer or animal cannot stand on the tile: impassable map tile, map bush, building collision or any impassable placement. */
 function walkBlocked(w: World, x: number, y: number): boolean {
@@ -65,6 +69,41 @@ export function planWarnings(ctx: RuleContext): Warning[] {
         for (let i = 0; i < dw && !open; i++) open = !walkBlocked(w, p.x + animal[0] + i, p.y + animal[1] + dh);
         if (!open) out.push({ kind: 'doorBlocked', uid: p.uid, door: 'animal' });
       }
+    }
+  }
+  out.push(...trellisGroupsWithoutPath(w));
+  return out;
+}
+
+const TILE_KEY = 4096;
+const NEIGHBOURS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+function trellisGroupsWithoutPath(w: World): Warning[] {
+  const crops = new Map<number, string>(); // tile → uid
+  for (const p of w.ctx.plan.placements) {
+    const item = catalogItem(w.ctx.catalog, p.itemId);
+    if (item?.kind === 'crop' && item.meta?.trellis === true) crops.set(p.y * TILE_KEY + p.x, p.uid);
+  }
+  const walkable = (x: number, y: number) =>
+    isTileOnMap(w.ctx.map, x, y) && !isWaterTileWith(w.prop, x, y) && !walkBlocked(w, x, y);
+  const order = new Map(w.ctx.plan.placements.map((p, i) => [p.uid, i]));
+  const done = new Set<number>();
+  const out: Warning[] = [];
+  for (const start of crops.keys()) {
+    if (done.has(start)) continue;
+    const group: number[] = [start];
+    done.add(start);
+    let reachable = false;
+    for (let i = 0; i < group.length; i++) {
+      const x = group[i] % TILE_KEY, y = Math.floor(group[i] / TILE_KEY);
+      for (const [dx, dy] of NEIGHBOURS) {
+        const k = (y + dy) * TILE_KEY + x + dx;
+        if (crops.has(k)) { if (!done.has(k)) { done.add(k); group.push(k); } } else if (!reachable && walkable(x + dx, y + dy)) reachable = true;
+      }
+    }
+    if (!reachable) {
+      const uids = group.map((k) => crops.get(k)!).sort((a, b) => order.get(a)! - order.get(b)!);
+      out.push({ kind: 'trellisNoPath', uids });
     }
   }
   return out;

@@ -129,6 +129,13 @@ export function warningText(w: Warning, catalog: Catalog, itemIdOf: (uid: string
     const max = typeof item?.meta?.maxPerFarm === 'number' ? item.meta.maxPerFarm : 1;
     return `${item?.name ?? w.itemId}: забагато (${w.uids.length}, максимум ${max})`;
   }
+  if (w.kind === 'trellisNoPath') {
+    const id = itemIdOf(w.uids[0]);
+    const name = id ? nameOf(catalog, id) : '?';
+    return w.uids.length === 1
+      ? `${name}: культура на опорі без проходу — не зібрати врожай`
+      : `${name} та ще ${w.uids.length - 1}: культури на опорі без проходу — не зібрати врожай`;
+  }
   const id = itemIdOf(w.uid);
   const name = id ? nameOf(catalog, id) : '?';
   switch (w.kind) {

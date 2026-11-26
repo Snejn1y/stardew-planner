@@ -64,3 +64,62 @@ describe('doorBlocked', () => {
   });
 });
 
+
+describe('trellisNoPath (trellis crop without a walkway to harvest it)', () => {
+  const BEAN = 'crop:473'; // Green Bean: meta.trellis, impassable
+  const PARSNIP = 'crop:472';
+  const ring = (cells: [number, number][]) => {
+    const inGroup = new Set(cells.map(([x, y]) => `${x},${y}`));
+    const out: ReturnType<typeof pl>[] = [];
+    const seen = new Set<string>();
+    for (const [x, y] of cells) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${x + dx},${y + dy}`;
+        if (inGroup.has(k) || seen.has(k)) continue;
+        seen.add(k);
+        out.push(pl(CHEST, x + dx, y + dy));
+      }
+    }
+    return out;
+  };
+  const trellis = (...extra: ReturnType<typeof pl>[]) => planWarnings(at(...extra)).filter((w) => w.kind === 'trellisNoPath');
+  const cx = X + 5, cy = Y + 5;
+
+  it('a trellis crop or block with walkable tiles next to it is fine', () => {
+    expect(trellis(pl(BEAN, cx, cy))).toEqual([]);
+    const block = [];
+    for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) block.push(pl(BEAN, cx + dx, cy + dy));
+    expect(trellis(...block)).toEqual([]);
+  });
+
+  it('a trellis crop walled in on all 4 sides is warned; a free diagonal does not help', () => {
+    const bean = pl(BEAN, cx, cy);
+    expect(trellis(bean, ...ring([[cx, cy]]))).toEqual([{ kind: 'trellisNoPath', uids: [bean.uid] }]);
+  });
+
+  it('a walled-in connected group is one warning listing every crop of it', () => {
+    const a = pl(BEAN, cx, cy), b = pl(BEAN, cx + 1, cy);
+    expect(trellis(a, b, ...ring([[cx, cy], [cx + 1, cy]]))).toEqual([{ kind: 'trellisNoPath', uids: [a.uid, b.uid] }]);
+  });
+
+  it('one open side is enough; passable things (flooring) count as walkway', () => {
+    const bean = pl(BEAN, cx, cy);
+    const walls = ring([[cx, cy]]);
+    expect(trellis(bean, ...walls.slice(1))).toEqual([]);
+    expect(trellis(bean, ...walls.slice(1), pl(FLOOR, walls[0].x, walls[0].y))).toEqual([]);
+  });
+
+  it('map obstacles and water count as walls', () => {
+    const bean = pl(BEAN, cx, cy);
+    const [first, ...rest] = ring([[cx, cy]]);
+    const i = first.y * map.width + first.x;
+    const blocked: FarmMap = { ...map, hasBuildingsTile: Array.from(map.hasBuildingsTile, (v, j) => (j === i ? 1 : v)) };
+    expect(planWarnings(ctxOf(blocked, [...base, bean, ...rest])).filter((w) => w.kind === 'trellisNoPath')).toHaveLength(1);
+    const wet: FarmMap = { ...map, props: { ...map.props, Back: { ...map.props.Back, [i]: { tile: { Water: 'T' } } } } };
+    expect(planWarnings(ctxOf(wet, [...base, bean, ...rest])).filter((w) => w.kind === 'trellisNoPath')).toHaveLength(1);
+  });
+
+  it('non-trellis crops are never warned', () => {
+    expect(trellis(pl(PARSNIP, cx, cy), ...ring([[cx, cy]]))).toEqual([]);
+  });
+});
