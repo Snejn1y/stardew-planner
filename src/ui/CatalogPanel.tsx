@@ -1,4 +1,4 @@
-/** Full catalog: category tabs, search, item grid with a favourite star on each item. */
+/** Full catalog: category tabs, search, item grid with a pin star on each item (a long press pins too). */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CloseIcon, StarIcon } from './icons';
 import { ItemButton } from './ItemButton';
@@ -58,10 +58,10 @@ export function CatalogPanel({ onClose }: { onClose(): void }) {
             const fav = s.favourites.includes(i.id);
             return (
               <div key={i.id} className="catalog-cell">
-                <ItemButton item={i} selected={i.id === s.selectedItem} favourite={false}
-                  onSelect={(id) => { s.selectItem(id); onClose(); }} onToggleFavourite={s.toggleFavourite} />
+                <ItemButton item={i} selected={i.id === s.selectedItem}
+                  onSelect={(id) => { s.selectItem(id); onClose(); }} onLongPress={s.toggleFavourite} />
                 <button type="button" className={`star-btn${fav ? ' is-on' : ''}`} aria-pressed={fav}
-                  aria-label={T.favouriteOn(i.name)} title={T.favouriteOn(i.name)} onClick={() => s.toggleFavourite(i.id)}>
+                  aria-label={T.pinItem(i.name)} title={T.pinItem(i.name)} onClick={() => s.toggleFavourite(i.id)}>
                   <StarIcon filled={fav} />
                 </button>
               </div>

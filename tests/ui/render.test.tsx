@@ -19,6 +19,7 @@ describe('re-render granularity', () => {
   it('stroke batches re-render neither the toolbar nor the top bar; the commit re-renders only the top bar', () => {
     let seq = 0;
     const store = createStore({ map, catalog, uid: () => `r${seq++}` });
+    store.selectItem('(O)645');
     const renders = { toolbar: 0, topbar: 0 };
     const el = document.createElement('div');
     document.body.appendChild(el);
@@ -65,5 +66,65 @@ describe('toolbar delete button', () => {
     act(() => store.setSelection(tile.uid));
     expect(hasDelete()).toBe(true);
     act(() => root.unmount());
+  });
+});
+
+describe('item strip (pinned items only)', () => {
+  const SPR = '(O)645', PATH = '(FL)6', WELL = '(BLD)Well';
+  function mount() {
+    let seq = 0;
+    const store = createStore({ map, catalog, uid: () => `s${seq++}` });
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    act(() => root.render(<StoreContext.Provider value={store}><Toolbar onOpenCatalog={() => {}} /></StoreContext.Provider>));
+    const strip = () => el.querySelector('.item-strip')!;
+    const names = () => [...strip().querySelectorAll('.item-btn')].map((b) => b.getAttribute('aria-label'));
+    const button = (label: string) => [...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === label || b.textContent === label)!;
+    return { store, el, strip, names, button, unmount: () => act(() => root.unmount()) };
+  }
+  const name = (id: string) => catalog.items.find((i) => i.id === id)!.name;
+
+  it('starts empty with a hint; the selected unpinned item shows as a temporary slot that can be pinned', () => {
+    const { store, strip, names, button, unmount } = mount();
+    expect(names()).toEqual([]);
+    expect(strip().textContent).toBe('Закріпіть предмети з каталогу ★');
+    act(() => store.selectItem(SPR));
+    expect(names()).toEqual([name(SPR)]);
+    expect(strip().querySelector('.item-btn')!.classList.contains('is-temp')).toBe(true);
+    act(() => store.selectItem(PATH));
+    expect(names()).toEqual([name(PATH)]); // the temporary slot follows the selection
+    act(() => button(`${name(PATH)}: закріпити`).click());
+    expect(store.getState().favourites).toEqual([PATH]);
+    expect(strip().querySelector('.is-temp')).toBeNull();
+    expect(names()).toEqual([name(PATH)]);
+    act(() => store.selectItem(SPR));
+    expect(names()).toEqual([name(SPR), name(PATH)]); // temporary first, then the pins
+    unmount();
+  });
+
+  it('a long press on a pinned item opens the menu without selecting; unpin and move work', () => {
+    vi.useFakeTimers();
+    try {
+      const { store, names, button, unmount } = mount();
+      act(() => { store.toggleFavourite(PATH); store.toggleFavourite(WELL); store.selectItem(PATH); });
+      expect(names()).toEqual([name(PATH), name(WELL)]);
+      const well = button(name(WELL));
+      act(() => { well.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3, button: 0 })); });
+      act(() => { vi.advanceTimersByTime(600); });
+      act(() => { well.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 3 })); well.click(); });
+      expect(store.getState().selectedItem).toBe(PATH); // the press did not select
+      expect(document.querySelector('[role="menu"]')!.getAttribute('aria-label')).toBe(`${name(WELL)}: дії`);
+      act(() => button('Ліворуч').click());
+      expect(store.getState().favourites).toEqual([WELL, PATH]);
+      expect(button('Ліворуч').disabled).toBe(true);
+      act(() => button('Відкріпити').click());
+      expect(store.getState().favourites).toEqual([PATH]);
+      expect(document.querySelector('[role="menu"]')).toBeNull();
+      expect(store.getState().selectedItem).toBe(PATH);
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

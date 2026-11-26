@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalog, findOpenArea, loadFarm } from '../stardew/rules/helpers';
-import { createStore, DEFAULT_RECENTS, randomUid, type KeyValueStorage } from '../../src/ui/store';
+import { createStore, randomUid, type KeyValueStorage } from '../../src/ui/store';
 import { indexPlan, newPlan, type Placement } from '../../src/stardew/plan/model';
 import { canPlace } from '../../src/stardew/rules/place';
 import { occupantsAt, makeWorld } from '../../src/stardew/rules/world';
@@ -98,7 +98,6 @@ describe('store', () => {
     const before = s.getState().selectedItem;
     s.selectItem('(O)does-not-exist');
     expect(s.getState().selectedItem).toBe(before);
-    expect(s.getState().recents).not.toContain('(O)does-not-exist');
   });
 
   it('togglePan twice restores previous mode and selected item', () => {
@@ -118,24 +117,33 @@ describe('store', () => {
     expect(s.getState().selectedItem).toBe(SPRINKLER);
   });
 
-  it('selectItem pushes to recents, max 8', () => {
+  it('first launch: nothing pinned, nothing pre-filled, no tool item; selecting does not pin', () => {
     const s = make();
-    expect(s.getState().recents).toEqual(DEFAULT_RECENTS);
-    const extra = ['(BC)13', '(BC)15', '(BC)16'];
-    for (const id of extra) s.selectItem(id);
-    const r = s.getState().recents;
-    expect(r).toHaveLength(8);
-    expect(r.slice(0, 3)).toEqual([...extra].reverse());
-    expect(r.slice(3)).toEqual(DEFAULT_RECENTS.slice(0, 5));
-    s.selectItem(DEFAULT_RECENTS[2]);
-    expect(s.getState().recents[0]).toBe(DEFAULT_RECENTS[2]);
-    expect(new Set(s.getState().recents).size).toBe(8);
+    expect(s.getState().favourites).toEqual([]);
+    expect(s.getState().selectedItem).toBeNull();
+    expect('recents' in s.getState()).toBe(false);
+    s.selectItem(SPRINKLER);
+    s.selectItem(PATH);
+    expect(s.getState().favourites).toEqual([]);
+    expect(s.getState().selectedItem).toBe(PATH);
   });
 
-  it('first-launch recents are the brief defaults and the first one is selected', () => {
-    expect(DEFAULT_RECENTS).toEqual(['(O)645', '(O)621', '(BC)8', 'hoedirt', '(FL)6', 'fence:322', '(BC)10', '(BC)12']);
-    for (const id of DEFAULT_RECENTS) expect(catalog.items.some((i) => i.id === id)).toBe(true);
-    expect(make().getState().selectedItem).toBe('(O)645');
+  it('pins keep their order; pin/unpin/move never change the selected item', () => {
+    const s = make();
+    s.selectItem(PATH);
+    for (const id of [SPRINKLER, WELL, SILO]) s.toggleFavourite(id);
+    expect(s.getState().favourites).toEqual([SPRINKLER, WELL, SILO]);
+    s.moveFavourite(SILO, -1);
+    expect(s.getState().favourites).toEqual([SPRINKLER, SILO, WELL]);
+    s.moveFavourite(SPRINKLER, -1); // already first
+    s.moveFavourite(WELL, 1); // already last
+    expect(s.getState().favourites).toEqual([SPRINKLER, SILO, WELL]);
+    s.toggleFavourite(SILO);
+    expect(s.getState().favourites).toEqual([SPRINKLER, WELL]);
+    s.toggleFavourite('(O)does-not-exist');
+    s.toggleFavourite('(BLD)Farmhouse');
+    expect(s.getState().favourites).toEqual([SPRINKLER, WELL]);
+    expect(s.getState().selectedItem).toBe(PATH);
   });
 
   it('placing, erasing, selecting and undoing never change the selected item', () => {
@@ -152,26 +160,30 @@ describe('store', () => {
     expect(s.getState().selectedItem).toBe(SPRINKLER);
   });
 
-  it('recents and favourites persist in storage', () => {
+  it('pins and the selected item persist in storage', () => {
     const storage = memStorage();
     const s = make(storage);
     s.selectItem('(BC)13');
-    s.toggleFavourite('(BC)13');
+    s.toggleFavourite(SPRINKLER);
     s.toggleFavourite(WELL);
-    expect(JSON.parse(storage.data['sfp.recents'])[0]).toBe('(BC)13');
-    expect(JSON.parse(storage.data['sfp.favourites'])).toEqual(['(BC)13', WELL]);
+    s.moveFavourite(WELL, -1);
+    expect(JSON.parse(storage.data['sfp.favourites'])).toEqual([WELL, SPRINKLER]);
     const again = make(storage);
-    expect(again.getState().recents[0]).toBe('(BC)13');
     expect(again.getState().selectedItem).toBe('(BC)13');
-    expect(again.getState().favourites).toEqual(['(BC)13', WELL]);
-    again.toggleFavourite('(BC)13');
-    expect(again.getState().favourites).toEqual([WELL]);
+    expect(again.getState().favourites).toEqual([WELL, SPRINKLER]);
+    again.toggleFavourite(WELL);
+    expect(again.getState().favourites).toEqual([SPRINKLER]);
   });
 
-  it('broken or unknown stored recents fall back gracefully', () => {
-    const s = make(memStorage({ 'sfp.recents': '{nope', 'sfp.favourites': JSON.stringify(['(O)gone', WELL]) }));
-    expect(s.getState().recents).toEqual(DEFAULT_RECENTS);
+  it('without a stored selection the first pin is the tool item', () => {
+    expect(make(memStorage({ 'sfp.favourites': JSON.stringify([PATH, WELL]) })).getState().selectedItem).toBe(PATH);
+    expect(make(memStorage({ 'sfp.favourites': JSON.stringify([PATH]), 'sfp.selected': '(O)gone' })).getState().selectedItem).toBe(PATH);
+  });
+
+  it('old stored recents are ignored (never auto-pinned); broken or unknown pins fall back gracefully', () => {
+    const s = make(memStorage({ 'sfp.recents': JSON.stringify([SPRINKLER, PATH]), 'sfp.favourites': JSON.stringify(['(O)gone', WELL]) }));
     expect(s.getState().favourites).toEqual([WELL]);
+    expect(make(memStorage({ 'sfp.favourites': '{nope' })).getState().favourites).toEqual([]);
   });
 
   it('erase: a tap removes the topmost placement, a drag everything on its tiles; one group per stroke', () => {
@@ -432,14 +444,13 @@ describe('movableOnly items in the store', () => {
   const FH = '(BLD)Farmhouse';
   const fhOf = (s: ReturnType<typeof make>) => s.getState().plan.placements.find((p) => p.itemId === FH)!;
 
-  it('cannot be selected as the tool item and are dropped from stored recents/favourites', () => {
-    const storage = memStorage({ 'sfp.recents': JSON.stringify([FH, SPRINKLER]), 'sfp.favourites': JSON.stringify(['(BLD)Greenhouse', PATH]) });
+  it('cannot be selected as the tool item and are dropped from stored pins and selection', () => {
+    const storage = memStorage({ 'sfp.selected': FH, 'sfp.favourites': JSON.stringify(['(BLD)Greenhouse', PATH]) });
     const s = make(storage);
-    expect(s.getState().recents).toEqual([SPRINKLER]);
     expect(s.getState().favourites).toEqual([PATH]);
+    expect(s.getState().selectedItem).toBe(PATH);
     s.selectItem(FH);
-    expect(s.getState().selectedItem).toBe(SPRINKLER);
-    expect(s.getState().recents).not.toContain(FH);
+    expect(s.getState().selectedItem).toBe(PATH);
   });
 
   it('erase skips them (the ground under them can still be erased); deleteSelected leaves them', () => {

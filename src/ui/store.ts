@@ -1,5 +1,5 @@
 /**
- * App state: the plan (through History), the tool mode, the selected item, recents/favourites and the selection.
+ * App state: the plan (through History), the tool mode, the selected item, the pinned items (favourites) and the selection.
  * The selected item only changes through selectItem(): placing, erasing, selecting, undo and pan never touch it.
  *
  * A stroke (beginStroke … endStroke) collects its commands on a working copy of the plan and pushes them to History
@@ -23,11 +23,10 @@ import { replacedBy } from '../stardew/rules/replace';
 import { planWarnings, type Warning } from '../stardew/rules/warnings';
 import { isMovableOnly, stacksAdded, stacksRemoved } from '../stardew/rules/world';
 
-/** First-launch recents: Iridium Sprinkler, Quality Sprinkler, Scarecrow, Hoe Dirt (game: Tilled Soil), Wood Path, Wood Fence, Bee House, Keg. */
-export const DEFAULT_RECENTS: readonly string[] = ['(O)645', '(O)621', '(BC)8', 'hoedirt', '(FL)6', 'fence:322', '(BC)10', '(BC)12'];
-export const MAX_RECENTS = 8;
-export const RECENTS_KEY = 'sfp.recents';
+/** Pinned items (the toolbar strip), in pin order. The old `sfp.recents` key is no longer read. */
 export const FAVOURITES_KEY = 'sfp.favourites';
+/** The tool item, so it survives a reload. */
+export const SELECTED_KEY = 'sfp.selected';
 
 export interface KeyValueStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 
@@ -49,7 +48,7 @@ export interface AppState {
   warnings: Warning[];
   mode: ToolMode;
   selectedItem: string | null;
-  recents: string[];
+  /** Pinned items, in the order they were pinned (or moved). */
   favourites: string[];
   /** uid of the selected (outlined) placement. */
   selection: string | null;
@@ -93,6 +92,14 @@ function readList(storage: KeyValueStorage | null, key: string, valid: (id: stri
   }
 }
 
+function readValue(storage: KeyValueStorage | null, key: string): string | null {
+  try { return storage?.getItem(key) ?? null; } catch { return null; }
+}
+
+function writeValue(storage: KeyValueStorage | null, key: string, value: string): void {
+  try { storage?.setItem(key, value); } catch { /* storage full or blocked: keep in memory only */ }
+}
+
 function writeList(storage: KeyValueStorage | null, key: string, list: string[]): void {
   try { storage?.setItem(key, JSON.stringify(list)); } catch { /* storage full or blocked: keep in memory only */ }
 }
@@ -129,12 +136,11 @@ export class PlannerStore {
     this.name = plan.name;
     this.history = new History(plan);
     const known = (id: string) => this.pickable(id);
-    const stored = readList(this.storage, RECENTS_KEY, known);
-    const recents = (stored && stored.length ? stored : DEFAULT_RECENTS.filter(known)).slice(0, MAX_RECENTS);
     const favourites = readList(this.storage, FAVOURITES_KEY, known) ?? [];
+    const stored = readValue(this.storage, SELECTED_KEY);
     this.state = {
       map: this.map, catalog: this.catalog, plan, committed: plan, warnings: [], mode: 'paint',
-      selectedItem: recents[0] ?? null, recents, favourites, selection: null,
+      selectedItem: stored !== null && known(stored) ? stored : favourites[0] ?? null, favourites, selection: null,
       canUndo: false, canRedo: false, showAllAoe: false, stroking: false, planId: deps.planId ?? this.uid(),
     };
     this.state.warnings = planWarnings(this.context());
@@ -244,10 +250,9 @@ export class PlannerStore {
 
   selectItem = (id: string): void => {
     if (!this.pickable(id)) return;
-    const recents = [id, ...this.state.recents.filter((r) => r !== id)].slice(0, MAX_RECENTS);
-    writeList(this.storage, RECENTS_KEY, recents);
+    writeValue(this.storage, SELECTED_KEY, id);
     const mode = isPlacing(this.state.mode) ? this.state.mode : this.placeMode;
-    this.set({ selectedItem: id, recents, mode, selection: null });
+    this.set({ selectedItem: id, mode, selection: null });
   };
 
   /** Pan and select keep the selection; placing and erasing clear it. */
@@ -273,12 +278,26 @@ export class PlannerStore {
     this.setMode(this.state.mode === tool ? this.placeMode : tool);
   };
 
+  /** Pin (append to the strip) or unpin an item. Never changes the selected item. */
   toggleFavourite = (id: string): void => {
     const has = this.state.favourites.includes(id);
-    const favourites = has ? this.state.favourites.filter((f) => f !== id) : [...this.state.favourites, id];
+    if (!has && !this.pickable(id)) return;
+    this.setFavourites(has ? this.state.favourites.filter((f) => f !== id) : [...this.state.favourites, id]);
+  };
+
+  /** Move a pinned item one place left (-1) or right (+1) in the strip; no-op at the ends. */
+  moveFavourite = (id: string, dir: -1 | 1): void => {
+    const list = [...this.state.favourites];
+    const i = list.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    this.setFavourites(list);
+  };
+
+  private setFavourites(favourites: string[]): void {
     writeList(this.storage, FAVOURITES_KEY, favourites);
     this.set({ favourites });
-  };
+  }
 
   setShowAllAoe = (on: boolean): void => { this.set({ showAllAoe: on }); };
 
@@ -294,7 +313,7 @@ export class PlannerStore {
     this.syncPlan();
   };
 
-  /** Show another stored plan: new history, the plan's own season and name. Tool, item and recents stay. */
+  /** Show another stored plan: new history, the plan's own season and name. Tool, item and pins stay. */
   openPlan = (planId: string, plan: Plan, map: FarmMap): void => {
     this.stroke = null;
     this.alias = null;
@@ -503,7 +522,7 @@ export function createStore(deps: StoreDeps): PlannerStore {
 export function browserStorage(): KeyValueStorage | null {
   try {
     const s = window.localStorage;
-    s.getItem(RECENTS_KEY);
+    s.getItem(FAVOURITES_KEY);
     return s;
   } catch {
     return null;
@@ -528,7 +547,7 @@ export function shallowEqual<T>(a: T, b: T): boolean {
 }
 
 export type StoreView = AppState & { store: PlannerStore } & Pick<PlannerStore,
-  'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleTool' | 'toggleFavourite' | 'setShowAllAoe' | 'setSeason'
+  'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleTool' | 'toggleFavourite' | 'moveFavourite' | 'setShowAllAoe' | 'setSeason'
   | 'undo' | 'redo' | 'applyStroke' | 'erase' | 'select' | 'moveSelected' | 'deleteSelected' | 'setSelection'>;
 
 /**
@@ -555,7 +574,7 @@ export function useStore<T>(sel?: (s: AppState) => T, eq: (a: T, b: T) => boolea
     return {
       ...state, store,
       selectItem: store.selectItem, setMode: store.setMode, togglePan: store.togglePan, toggleRect: store.toggleRect,
-      toggleTool: store.toggleTool, toggleFavourite: store.toggleFavourite, setShowAllAoe: store.setShowAllAoe,
+      toggleTool: store.toggleTool, toggleFavourite: store.toggleFavourite, moveFavourite: store.moveFavourite, setShowAllAoe: store.setShowAllAoe,
       setSeason: store.setSeason, undo: store.undo, redo: store.redo, applyStroke: store.applyStroke, erase: store.erase,
       select: store.select, moveSelected: store.moveSelected, deleteSelected: store.deleteSelected, setSelection: store.setSelection,
     };

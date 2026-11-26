@@ -11,7 +11,9 @@ interface Hook {
   setCamera(c: Cam): void;
 }
 
-async function openApp(page: Page) {
+/** Opens the app with the Iridium Sprinkler as the (remembered, unpinned) tool item unless `selected` says otherwise. */
+async function openApp(page: Page, selected: string | null = SPRINKLER) {
+  await page.addInitScript((id) => { if (id && !sessionStorage.getItem('seeded')) { localStorage.setItem('sfp.selected', id); sessionStorage.setItem('seeded', '1'); } }, selected);
   await page.goto('/?farm=standard&debug=1');
   const canvas = page.locator('canvas[data-scene]');
   await expect(canvas).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
@@ -201,6 +203,42 @@ test.describe('pencil', () => {
     await page.getByRole('button', { name: 'Скасувати' }).click();
     expect(await countOf(page, SPRINKLER)).toBe(1);
     expect(await countOf(page, '(FL)6')).toBe(5);
+  });
+
+  test('strip: only pinned items; the selected one shows as a temporary slot; long press → unpin', async ({ page }) => {
+    await openApp(page, null);
+    const strip = toolbar(page).locator('.item-strip');
+    await expect(strip).toHaveText('Закріпіть предмети з каталогу ★');
+    await pickFromCatalog(page, 'wood path', 'Wood Path');
+    const path = toolbar(page).getByRole('button', { name: 'Wood Path', exact: true });
+    await expect(path).toHaveAttribute('aria-pressed', 'true');
+    await expect(path).toHaveClass(/is-temp/);
+    await toolbar(page).getByRole('button', { name: 'Wood Path: закріпити' }).click();
+    await expect(path).not.toHaveClass(/is-temp/);
+    await pickFromCatalog(page, 'iridium spr', 'Iridium Sprinkler');
+    await expect(strip.getByRole('button', { pressed: true })).toHaveAccessibleName('Iridium Sprinkler');
+    await expect(strip.locator('.item-btn')).toHaveCount(2); // temporary sprinkler + pinned path
+
+    // Long press with the Pencil on the pinned path: a menu, no selection.
+    await page.evaluate(() => {
+      const el = [...document.querySelectorAll('.item-strip .item-btn')].find((b) => b.getAttribute('aria-label') === 'Wood Path')!;
+      el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'pen', isPrimary: true, button: 0, buttons: 1, bubbles: true }));
+    });
+    const menu = page.getByRole('menu', { name: 'Wood Path: дії' });
+    await expect(menu).toBeVisible();
+    await page.evaluate(() => {
+      const el = [...document.querySelectorAll('.item-strip .item-btn')].find((b) => b.getAttribute('aria-label') === 'Wood Path')! as HTMLElement;
+      el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, pointerType: 'pen', isPrimary: true, button: 0, buttons: 0, bubbles: true }));
+      el.click();
+    });
+    await expect(toolbar(page).getByRole('button', { name: 'Iridium Sprinkler', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await menu.getByRole('menuitem', { name: 'Відкріпити' }).click();
+    await expect(menu).toBeHidden();
+    await expect(strip.locator('.item-btn')).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator('canvas[data-scene]')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+    await expect(toolbar(page).getByRole('button', { name: 'Iridium Sprinkler', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(strip.locator('.item-btn')).toHaveCount(1);
   });
 
   test('a minimap tap moves the camera', async ({ page }) => {

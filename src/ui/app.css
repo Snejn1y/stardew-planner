@@ -115,9 +115,22 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .tool-btn.is-danger { color: var(--danger); }
 .tool-label { font-size: 11px; line-height: 1.1; }
 .hand { font-size: 24px; line-height: 26px; }
-.item-strip { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
+/* min-height: an item button's height, so an empty strip (hint only) does not change the toolbar or map size. */
+.item-strip { flex: 1; min-width: 0; min-height: 68px; display: flex; gap: 6px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .item-strip::-webkit-scrollbar { display: none; }
-.strip-sep { flex: none; width: 2px; margin: 6px 2px; background: var(--line); border-radius: 1px; }
+.strip-slot { flex: none; display: flex; }
+.strip-temp { position: relative; flex: none; display: flex; margin-right: 4px; }
+.item-btn.is-temp { border-style: dashed; border-color: var(--muted); background: transparent; box-shadow: none; padding-right: 20px; width: 92px; }
+.pin-btn {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: start end; padding: 4px;
+  border: 0; background: transparent; color: var(--accent);
+}
+.strip-empty { margin: 0; align-self: center; padding: 0 8px; color: var(--muted); font-size: 14px; }
+.pin-menu {
+  position: fixed; z-index: 5; display: flex; gap: 6px; padding: 6px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 10px 30px #0008;
+}
+.pin-menu .btn { min-height: var(--tap); }
 .catalog-btn { flex: none; }
 
 .item-btn {
@@ -129,7 +142,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .item-btn.is-selected { border-color: var(--accent); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--accent); }
 .item-btn.is-dimmed.is-selected { border-style: dashed; }
 .item-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
-.item-fav { position: absolute; top: 2px; right: 2px; color: var(--accent); transform: scale(0.6); transform-origin: top right; }
 .item-icon { image-rendering: pixelated; pointer-events: none; }
 
 /* --- catalog sheet --- */

@@ -34,6 +34,7 @@ const stored = (page: Page) => page.evaluate(() => new Promise<{ name: string; d
 }));
 
 test('two placed items survive a reload (autosave)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sfp.selected', '(O)645'));
   await page.goto('/?farm=standard&debug=1');
   await ready(page);
   await page.evaluate(({ x, y }) => (window as unknown as { __planner: Hook }).__planner.setCamera({ x: (x - 2) * 16, y: (y - 2) * 16, scale: 3 }), AREA);
