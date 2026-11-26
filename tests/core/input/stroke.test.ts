@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tileLine, tileRect } from '../../../src/core/input/stroke';
+import { rectOutline, tileLine, tileRect } from '../../../src/core/input/stroke';
 
 const key = (t: { tx: number; ty: number }) => `${t.tx},${t.ty}`;
 
@@ -46,5 +46,35 @@ describe('tileRect', () => {
 
   it('single tile', () => {
     expect(tileRect({ tx: 1, ty: 1 }, { tx: 1, ty: 1 })).toEqual([{ tx: 1, ty: 1 }]);
+  });
+});
+
+describe('rectOutline', () => {
+  const t = (tx: number, ty: number) => ({ tx, ty });
+  const keys = (ts: { tx: number; ty: number }[]) => ts.map((p) => `${p.tx},${p.ty}`).sort();
+
+  it('1x1 footprint: the perimeter tiles of the rectangle, each once, any corner order', () => {
+    const out = rectOutline(t(5, 3), t(2, 1), 1, 1);
+    expect(out).toHaveLength(2 * 4 + 2 * 1); // 4 wide, 3 tall: 12 - 2 inner tiles
+    expect(new Set(keys(out)).size).toBe(out.length);
+    expect(keys(out)).not.toContain('3,2');
+    expect(keys(out)).not.toContain('4,2');
+    expect(keys(out)).toEqual(keys(rectOutline(t(2, 1), t(5, 3), 1, 1)));
+  });
+
+  it('a 1-wide or 1-tall rectangle is a line; a single tile is itself', () => {
+    expect(keys(rectOutline(t(0, 0), t(0, 4), 1, 1))).toEqual(keys([0, 1, 2, 3, 4].map((y) => t(0, y))));
+    expect(keys(rectOutline(t(0, 0), t(3, 0), 1, 1))).toEqual(keys([0, 1, 2, 3].map((x) => t(x, 0))));
+    expect(rectOutline(t(7, 7), t(7, 7), 1, 1)).toEqual([t(7, 7)]);
+  });
+
+  it('a 2x2 footprint steps by its size along the perimeter, without overlaps', () => {
+    const out = rectOutline(t(0, 0), t(7, 5), 2, 2); // 4 x 3 cells of 2x2
+    expect(keys(out)).toEqual(keys([t(0, 0), t(2, 0), t(4, 0), t(6, 0), t(0, 2), t(6, 2), t(0, 4), t(2, 4), t(4, 4), t(6, 4)]));
+  });
+
+  it('a rectangle smaller than the footprint, or with a leftover, keeps whole cells inside it (at least one)', () => {
+    expect(rectOutline(t(0, 0), t(0, 0), 2, 2)).toEqual([t(0, 0)]);
+    expect(keys(rectOutline(t(0, 0), t(4, 1), 2, 2))).toEqual(keys([t(0, 0), t(2, 0)])); // 5 wide → 2 cells, 2 tall → 1 row
   });
 });

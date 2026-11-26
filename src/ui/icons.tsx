@@ -12,6 +12,8 @@ export const UndoIcon = () => <Svg><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 
 export const RedoIcon = () => <Svg><path d="m15 14 5-5-5-5" /><path d="M20 9H9a5 5 0 0 0 0 10h3" /></Svg>;
 export const SelectIcon = () => <Svg><path d="M5 3l14 8-6 2-2 6z" /></Svg>;
 export const EraseIcon = () => <Svg><path d="M20 20H9L4 15a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8" /><path d="m8 9 7 7" /></Svg>;
+export const FrameIcon = () => <Svg><rect x="4" y="5" width="16" height="14" rx="1" /><rect x="8" y="9" width="8" height="6" strokeDasharray="2 2" opacity="0.5" /></Svg>;
+export const FillIcon = () => <Svg><rect x="4" y="5" width="16" height="14" rx="1" fill="currentColor" fillOpacity="0.45" /></Svg>;
 export const RectIcon = () => <Svg><rect x="4" y="5" width="16" height="14" rx="1" strokeDasharray="3 2" /></Svg>;
 export const TrashIcon = () => <Svg><path d="M4 7h16" /><path d="M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Svg>;
 export const GridIcon = () => <Svg><rect x="4" y="4" width="6" height="6" /><rect x="14" y="4" width="6" height="6" /><rect x="4" y="14" width="6" height="6" /><rect x="14" y="14" width="6" height="6" /></Svg>;

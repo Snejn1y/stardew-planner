@@ -128,3 +128,27 @@ describe('item strip (pinned items only)', () => {
     }
   });
 });
+
+describe('rectangle variant toggle', () => {
+  it('shows only while the rectangle is on, with the item default pressed; a press switches and is remembered', () => {
+    const store = createStore({ map, catalog });
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    act(() => root.render(<StoreContext.Provider value={store}><Toolbar onOpenCatalog={() => {}} /></StoreContext.Provider>));
+    const btn = (label: string) => [...el.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === label);
+    expect(btn('Прямокутник: рамка або заливка')).toBeDefined();
+    act(() => store.selectItem('fence:322'));
+    expect(btn('Рамка')).toBeUndefined();
+    act(() => btn('Прямокутник: рамка або заливка')!.click());
+    expect(btn('Рамка')!.getAttribute('aria-pressed')).toBe('true');
+    expect(btn('Заливка')!.getAttribute('aria-pressed')).toBe('false');
+    act(() => btn('Заливка')!.click());
+    expect(store.getState().rectVariant).toBe('fill');
+    act(() => store.selectItem('(FL)6'));
+    expect(btn('Заливка')!.getAttribute('aria-pressed')).toBe('true');
+    act(() => store.selectItem('fence:322'));
+    expect(btn('Заливка')!.getAttribute('aria-pressed')).toBe('true');
+    act(() => root.unmount());
+  });
+});

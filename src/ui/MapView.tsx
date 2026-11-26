@@ -2,7 +2,7 @@
  * The farm canvas: Pixi scene + minimap + zoom controls, driven by the InputController.
  * - Pointer events go to the controller in canvas-relative px, with pointer capture; lost capture (without an up),
  *   window blur and a hidden page reset it. tick() runs every animation frame while the page is visible.
- * - Actions map to store calls: strokes place (paint/rect) or erase; taps select; pan/zoom move the camera
+ * - Actions map to store calls: strokes place (paint/rect: frame or fill, see store.rectTargets) or erase; taps select; pan/zoom move the camera
  *   synchronously (edge scroll relies on that).
  * - Select mode: a pointer that goes down on the selected placement drags it. The controller then runs that
  *   gesture as a paint stroke (for touch deferral, palm rejection and edge scroll); the target follows the pointer
@@ -92,7 +92,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       if (st.plan !== prev.plan || st.warnings !== prev.warnings) { scene.setPlan(st.plan, st.warnings); drawMinimap(); }
       if (st.selection !== prev.selection) scene.setSelection(st.selection);
       if (st.showAllAoe !== prev.showAllAoe) scene.setShowAllAoe(st.showAllAoe);
-      if (st.mode !== prev.mode || st.selectedItem !== prev.selectedItem) clearOverlays();
+      if (st.mode !== prev.mode || st.selectedItem !== prev.selectedItem || st.rectVariant !== prev.rectVariant) clearOverlays();
     });
 
     minimap.onJump((wx, wy) => {
@@ -168,7 +168,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
           if (s.mode === 'erase') store.erase(a.tiles);
           else {
             scene.setPreviewTiles([], []);
-            const r = store.applyStroke(a.tiles);
+            const r = store.applyStroke(s.mode === 'rect' ? store.rectTargets(a.tiles) : a.tiles);
             scene.flashTiles(r.refused);
             strokeFeedback.placed += r.placed;
             strokeFeedback.reason = worse(strokeFeedback.reason, r.reason);
@@ -176,8 +176,19 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
           return;
         case 'rectPreview': {
           const id = s.selectedItem;
-          if (drag || !id || !store.item(id)) return;
-          scene.setPreviewTiles(a.tiles, a.tiles.map((t) => store.check(id, t.tx, t.ty).ok));
+          const item = store.item(id);
+          if (drag || !id || !item) return;
+          if (s.rectVariant === 'fill') {
+            scene.setPreviewTiles(a.tiles, a.tiles.map((t) => store.check(id, t.tx, t.ty).ok));
+            return;
+          }
+          // Outline: exactly the footprints that will be placed, each green or red as a whole.
+          const tiles: { tx: number; ty: number }[] = [], ok: boolean[] = [];
+          for (const t of store.rectTargets(a.tiles)) {
+            const good = store.check(id, t.tx, t.ty).ok;
+            for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) { tiles.push({ tx: t.tx + dx, ty: t.ty + dy }); ok.push(good); }
+          }
+          scene.setPreviewTiles(tiles, ok);
           return;
         }
         case 'strokeEnd':

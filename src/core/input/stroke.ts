@@ -26,3 +26,22 @@ export function tileRect(a: TilePos, b: TilePos): TilePos[] {
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) out.push({ tx, ty });
   return out;
 }
+
+/**
+ * Top-left anchors of a w x h footprint along the perimeter of the rectangle spanned by a and b: the rectangle is cut
+ * into whole w x h cells from its top-left corner (leftover tiles at the right/bottom are dropped, at least one cell
+ * each way) and the border cells are kept, row by row. Anchors never overlap; a one-cell-wide or -tall rectangle is
+ * a line.
+ */
+export function rectOutline(a: TilePos, b: TilePos, w: number, h: number): TilePos[] {
+  const x0 = Math.min(a.tx, b.tx), y0 = Math.min(a.ty, b.ty);
+  const cols = Math.max(1, Math.floor((Math.abs(b.tx - a.tx) + 1) / w));
+  const rows = Math.max(1, Math.floor((Math.abs(b.ty - a.ty) + 1) / h));
+  const out: TilePos[] = [];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      if (j === 0 || j === rows - 1 || i === 0 || i === cols - 1) out.push({ tx: x0 + i * w, ty: y0 + j * h });
+    }
+  }
+  return out;
+}

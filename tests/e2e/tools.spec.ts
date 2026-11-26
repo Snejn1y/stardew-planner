@@ -241,6 +241,25 @@ test.describe('pencil', () => {
     await expect(strip.locator('.item-btn')).toHaveCount(1);
   });
 
+  test('rectangle with a fence draws a frame by default; Заливка fills', async ({ page }) => {
+    await openApp(page);
+    await pickFromCatalog(page, 'wood fence', 'Wood Fence');
+    await page.getByRole('button', { name: 'Прямокутник: рамка або заливка' }).click();
+    const group = page.getByRole('group', { name: 'Варіант прямокутника' });
+    await expect(group.getByRole('button', { name: 'Рамка' })).toHaveAttribute('aria-pressed', 'true');
+    await zoomToArea(page);
+    const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
+    await pen(page, 'canvas[data-scene]', [await at(0, 0), await at(2, 1), await at(3, 2)]);
+    const fences = () => page.evaluate(({ x, y }) => (window as unknown as { __planner: Hook }).__planner.plan().placements
+      .filter((p) => p.itemId === 'fence:322').map((p) => `${p.x - x},${p.y - y}`).sort(), AREA);
+    expect(await fences()).toEqual(['0,0', '0,1', '0,2', '1,0', '1,2', '2,0', '2,2', '3,0', '3,1', '3,2']);
+    await page.getByRole('button', { name: 'Скасувати' }).click();
+    expect(await fences()).toEqual([]);
+    await group.getByRole('button', { name: 'Заливка' }).click();
+    await pen(page, 'canvas[data-scene]', [await at(0, 0), await at(3, 2)]);
+    expect(await fences()).toHaveLength(12);
+  });
+
   test('a minimap tap moves the camera', async ({ page }) => {
     await openApp(page);
     await zoomToArea(page);

@@ -113,6 +113,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 .tool-btn.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .tool-btn.is-danger { color: var(--danger); }
+.rect-variants { display: flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--bar); border: 1px dashed var(--accent); }
+.tool-btn.is-compact { min-width: 52px; }
 .tool-label { font-size: 11px; line-height: 1.1; }
 .hand { font-size: 24px; line-height: 26px; }
 /* min-height: an item button's height, so an empty strip (hint only) does not change the toolbar or map size. */

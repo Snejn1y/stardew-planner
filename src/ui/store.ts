@@ -12,7 +12,7 @@ import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from
 import { History, type Command } from '../core/history';
 import { randomUid } from '../core/uid';
 import type { ToolMode } from '../core/input/controller';
-import type { TilePos } from '../core/input/stroke';
+import { rectOutline, type TilePos } from '../core/input/stroke';
 import type { Catalog, CatalogItem, FarmMap, Season } from '../stardew/data/types';
 import {
   addCmd, indexPlan, liveIndex, moveCmd, newPlan, removeCmd, type LiveIndex, type Placement, type Plan,
@@ -27,6 +27,12 @@ import { isMovableOnly, stacksAdded, stacksRemoved } from '../stardew/rules/worl
 export const FAVOURITES_KEY = 'sfp.favourites';
 /** The tool item, so it survives a reload. */
 export const SELECTED_KEY = 'sfp.selected';
+/** Rectangle variant chosen per item id (only items whose variant the user changed). */
+export const RECT_VARIANT_KEY = 'sfp.rectVariant';
+
+/** Rectangle tool: `outline` places only the frame (Рамка), `fill` every tile (Заливка). */
+export type RectVariant = 'outline' | 'fill';
+const isVariant = (v: unknown): v is RectVariant => v === 'outline' || v === 'fill';
 
 export interface KeyValueStorage { getItem(key: string): string | null; setItem(key: string, value: string): void }
 
@@ -50,6 +56,8 @@ export interface AppState {
   selectedItem: string | null;
   /** Pinned items, in the order they were pinned (or moved). */
   favourites: string[];
+  /** The rectangle variant for the selected item. */
+  rectVariant: RectVariant;
   /** uid of the selected (outlined) placement. */
   selection: string | null;
   canUndo: boolean;
@@ -100,6 +108,15 @@ function writeValue(storage: KeyValueStorage | null, key: string, value: string)
   try { storage?.setItem(key, value); } catch { /* storage full or blocked: keep in memory only */ }
 }
 
+function readVariants(storage: KeyValueStorage | null): Map<string, RectVariant> {
+  const out = new Map<string, RectVariant>();
+  try {
+    const v: unknown = JSON.parse(readValue(storage, RECT_VARIANT_KEY) ?? '{}');
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, x] of Object.entries(v)) if (isVariant(x)) out.set(k, x);
+  } catch { /* broken: defaults */ }
+  return out;
+}
+
 function writeList(storage: KeyValueStorage | null, key: string, list: string[]): void {
   try { storage?.setItem(key, JSON.stringify(list)); } catch { /* storage full or blocked: keep in memory only */ }
 }
@@ -124,6 +141,7 @@ export class PlannerStore {
   private readonly listeners = new Set<() => void>();
   private prevMode: ToolMode = 'paint';
   private placeMode: PlaceMode = 'paint';
+  private readonly variants: Map<string, RectVariant>;
 
   constructor(deps: StoreDeps) {
     this.catalog = deps.catalog;
@@ -138,9 +156,11 @@ export class PlannerStore {
     const known = (id: string) => this.pickable(id);
     const favourites = readList(this.storage, FAVOURITES_KEY, known) ?? [];
     const stored = readValue(this.storage, SELECTED_KEY);
+    const selectedItem = stored !== null && known(stored) ? stored : favourites[0] ?? null;
+    this.variants = readVariants(this.storage);
     this.state = {
       map: this.map, catalog: this.catalog, plan, committed: plan, warnings: [], mode: 'paint',
-      selectedItem: stored !== null && known(stored) ? stored : favourites[0] ?? null, favourites, selection: null,
+      selectedItem, favourites, rectVariant: this.rectVariantFor(selectedItem), selection: null,
       canUndo: false, canRedo: false, showAllAoe: false, stroking: false, planId: deps.planId ?? this.uid(),
     };
     this.state.warnings = planWarnings(this.context());
@@ -252,8 +272,35 @@ export class PlannerStore {
     if (!this.pickable(id)) return;
     writeValue(this.storage, SELECTED_KEY, id);
     const mode = isPlacing(this.state.mode) ? this.state.mode : this.placeMode;
-    this.set({ selectedItem: id, mode, selection: null });
+    this.set({ selectedItem: id, mode, rectVariant: this.rectVariantFor(id), selection: null });
   };
+
+  /** The user's choice for the item, else outline for fences and gates (frames), fill for everything else. */
+  rectVariantFor(id: string | null): RectVariant {
+    if (id === null) return 'fill';
+    return this.variants.get(id) ?? (this.items.get(id)?.kind === 'fence' ? 'outline' : 'fill');
+  }
+
+  /** Set the rectangle variant for the selected item and remember it for that item. */
+  setRectVariant = (v: RectVariant): void => {
+    const id = this.state.selectedItem;
+    if (id === null) return;
+    this.variants.set(id, v);
+    writeValue(this.storage, RECT_VARIANT_KEY, JSON.stringify(Object.fromEntries(this.variants)));
+    this.set({ rectVariant: v });
+  };
+
+  /**
+   * What a rectangle over `tiles` (a full tileRect) places for the selected item: fill → the tiles themselves
+   * (applyStroke skips tiles a multi-tile item already covers); outline → the frame anchors (rectOutline).
+   */
+  rectTargets(tiles: TilePos[]): TilePos[] {
+    const item = this.item(this.state.selectedItem);
+    if (!item || !tiles.length || this.state.rectVariant === 'fill') return tiles;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const t of tiles) { x0 = Math.min(x0, t.tx); y0 = Math.min(y0, t.ty); x1 = Math.max(x1, t.tx); y1 = Math.max(y1, t.ty); }
+    return rectOutline({ tx: x0, ty: y0 }, { tx: x1, ty: y1 }, item.footprint.w, item.footprint.h);
+  }
 
   /** Pan and select keep the selection; placing and erasing clear it. */
   setMode = (mode: ToolMode): void => {
@@ -547,7 +594,7 @@ export function shallowEqual<T>(a: T, b: T): boolean {
 }
 
 export type StoreView = AppState & { store: PlannerStore } & Pick<PlannerStore,
-  'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleTool' | 'toggleFavourite' | 'moveFavourite' | 'setShowAllAoe' | 'setSeason'
+  'selectItem' | 'setMode' | 'togglePan' | 'toggleRect' | 'toggleTool' | 'toggleFavourite' | 'moveFavourite' | 'setRectVariant' | 'setShowAllAoe' | 'setSeason'
   | 'undo' | 'redo' | 'applyStroke' | 'erase' | 'select' | 'moveSelected' | 'deleteSelected' | 'setSelection'>;
 
 /**
@@ -574,7 +621,7 @@ export function useStore<T>(sel?: (s: AppState) => T, eq: (a: T, b: T) => boolea
     return {
       ...state, store,
       selectItem: store.selectItem, setMode: store.setMode, togglePan: store.togglePan, toggleRect: store.toggleRect,
-      toggleTool: store.toggleTool, toggleFavourite: store.toggleFavourite, moveFavourite: store.moveFavourite, setShowAllAoe: store.setShowAllAoe,
+      toggleTool: store.toggleTool, toggleFavourite: store.toggleFavourite, moveFavourite: store.moveFavourite, setRectVariant: store.setRectVariant, setShowAllAoe: store.setShowAllAoe,
       setSeason: store.setSeason, undo: store.undo, redo: store.redo, applyStroke: store.applyStroke, erase: store.erase,
       select: store.select, moveSelected: store.moveSelected, deleteSelected: store.deleteSelected, setSelection: store.setSelection,
     };
