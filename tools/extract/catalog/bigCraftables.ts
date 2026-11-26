@@ -25,8 +25,11 @@ const FAILS_ON_FARM = new Set(['(BC)71', '(BC)216', '(BC)254']);
  * Working equipment that is not in Data/Machines (statues, the Mini-Obelisk, farm helpers): listed with the machines,
  * where players look for it, instead of under Decor.
  */
-/** Same craftable facing another way, as separate game items (Wood Chair: 26 facing down, 27 facing sideways). */
-const FACINGS: string[][] = [['(BC)26', '(BC)27']];
+/**
+ * Same craftable facing another way, as separate game items: Wood Chair (26 down, 27 sideways), Door (79 front,
+ * 80 side) and Locked Door (81, 82). Other same-named craftables differ in look (Rarecrows, Barrels, Stone Owls…).
+ */
+const FACINGS: string[][] = [['(BC)26', '(BC)27'], ['(BC)79', '(BC)80'], ['(BC)81', '(BC)82']];
 
 const EQUIPMENT = new Set([
   '(BC)StatueOfBlessings', '(BC)StatueOfTheDwarfKing', '(BC)238', '(BC)239', '(BC)165', '(BC)272', '(BC)104', '(BC)99',

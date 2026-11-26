@@ -2724,7 +2724,11 @@
     "h": 32,
     "offsetX": 0,
     "offsetY": -16
-   }
+   },
+   "rotations": [
+    "(BC)79",
+    "(BC)80"
+   ]
   },
   {
    "id": "(BC)80",
@@ -2745,7 +2749,12 @@
     "h": 32,
     "offsetX": 0,
     "offsetY": -16
-   }
+   },
+   "rotations": [
+    "(BC)79",
+    "(BC)80"
+   ],
+   "rotationOf": "(BC)79"
   },
   {
    "id": "(BC)81",
@@ -2766,7 +2775,11 @@
     "h": 32,
     "offsetX": 0,
     "offsetY": -16
-   }
+   },
+   "rotations": [
+    "(BC)81",
+    "(BC)82"
+   ]
   },
   {
    "id": "(BC)82",
@@ -2787,7 +2800,12 @@
     "h": 32,
     "offsetX": 0,
     "offsetY": -16
-   }
+   },
+   "rotations": [
+    "(BC)81",
+    "(BC)82"
+   ],
+   "rotationOf": "(BC)81"
   },
   {
    "id": "(BC)83",
