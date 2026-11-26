@@ -10,7 +10,9 @@ const ALL = '\u0000all';
 
 export function CatalogPanel({ onClose }: { onClose(): void }) {
   const s = useStore();
-  const items = s.catalog.items;
+  const all = s.catalog.items;
+  // Farmhouse / Greenhouse can only be moved, never built: not offered.
+  const items = useMemo(() => all.filter((i) => s.store.pickable(i.id)), [all, s.store]);
   const categories = useMemo(() => [...new Set(items.map((i) => i.category))], [items]);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState(() => s.store.item(s.selectedItem)?.category ?? categories[0] ?? ALL);
@@ -29,7 +31,7 @@ export function CatalogPanel({ onClose }: { onClose(): void }) {
   const q = query.trim().toLowerCase();
   const shown = q
     ? items.filter((i) => i.name.toLowerCase().includes(q))
-    : tab === FAV ? s.favourites.map((id) => s.store.item(id)).filter((i) => !!i)
+    : tab === FAV ? s.favourites.filter((id) => s.store.pickable(id)).map((id) => s.store.item(id)).filter((i) => !!i)
       : tab === ALL ? items : items.filter((i) => i.category === tab);
 
   const tabBtn = (id: string, label: string) => (

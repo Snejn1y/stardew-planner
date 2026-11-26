@@ -28,6 +28,11 @@ export function catalogItem(catalog: Catalog, id: string): CatalogItem | undefin
   return m.get(id);
 }
 
+/** Farmhouse, Greenhouse (catalog meta.movableOnly): the game never builds another; the farm's own one can only be moved. */
+export function isMovableOnly(item: CatalogItem | undefined): boolean {
+  return item?.meta?.movableOnly === true;
+}
+
 export function makeWorld(ctx: RuleContext, ignoreUid?: string): World {
   const buildings: PlacedBuilding[] = [];
   for (const p of ctx.plan.placements) {

@@ -182,8 +182,8 @@ describe('Farmhouse move: path from the door to a warp (CarpenterMenu.ConfirmBui
   it('walling the door off with buildings → noPathToExit at the door tile', () => {
     const ctx = ctxOf(map, [...base, ...walls()]);
     expect(canPlace(ctx, FH, fh.x, fh.y, { ignoreUid: fh.uid })).toEqual({ ok: false, reason: 'noPathToExit', badTiles: [[fh.x + 5, fh.y + 3]] });
-    // New construction never runs the check.
-    expect(canPlace(ctxOf(map, [...base.filter((p) => p !== fh), ...walls()]), FH, fh.x, fh.y)).toEqual({ ok: true, badTiles: [] });
+    // A Farmhouse is never newly built (movableOnly), so the check only ever applies to moves.
+    expect(canPlace(ctxOf(map, [...base.filter((p) => p !== fh), ...walls()]), FH, fh.x, fh.y).reason).toBe('moveOnly');
   });
 
   it('fences and objects do not count (VerifyTileAccessibility ignores them)', () => {
@@ -212,13 +212,13 @@ describe('Farmhouse move: path from the door to a warp (CarpenterMenu.ConfirmBui
 });
 
 describe('move vs construction on real data', () => {
-  it('Beach: the Farmhouse moved onto itself is ok, but building it fresh there fails on its non-buildable porch tile (64,16)', () => {
+  it('Beach: the Farmhouse moved onto itself is ok (its porch tile (64,16) is not buildable); building it fresh is refused (moveOnly)', () => {
     const map = loadFarm('beach');
     const base = defaults(map);
     const fh = base.find((p) => p.itemId === '(BLD)Farmhouse')!;
     expect(canPlace(ctxOf(map, base), fh.itemId, fh.x, fh.y, { ignoreUid: fh.uid })).toEqual({ ok: true, badTiles: [] });
     const without = base.filter((p) => p !== fh);
-    expect(canPlace(ctxOf(map, without), fh.itemId, fh.x, fh.y)).toEqual({ ok: false, reason: 'notBuildable', badTiles: [[64, 16]] });
+    expect(canPlace(ctxOf(map, without), fh.itemId, fh.x, fh.y).reason).toBe('moveOnly');
   });
 });
 
@@ -380,5 +380,27 @@ describe.each(FARMS)('building placement on %s', (farm) => {
     expect(tileProp(world, 'Back', spot.x, spot.y + 2, 'Diggable')).toBeUndefined();
     expect(tileProp(world, 'Back', spot.x + 1, spot.y, 'NoSpawn')).toBe('All');
     expect(tileProp(world, 'Back', spot.x + 1, spot.y, 'Buildable')).toBeUndefined(); // footprint hides the map
+  });
+});
+
+describe('movableOnly buildings (Farmhouse, Greenhouse: no Builder, only moved via Robin)', () => {
+  const map = loadFarm('standard');
+  const base = defaults(map);
+  const fh = base.find((p) => p.itemId === '(BLD)Farmhouse')!;
+  const gh = base.find((p) => p.itemId === '(BLD)Greenhouse')!;
+  const spot = findBarnSpot(map);
+
+  it('building a new Farmhouse or Greenhouse is refused (moveOnly) even on a clear spot', () => {
+    for (const id of ['(BLD)Farmhouse', '(BLD)Greenhouse']) {
+      const r = canPlace(ctxOf(map, base.filter((p) => p.itemId !== id)), id, spot.x, spot.y);
+      expect([id, r.ok, r.reason]).toEqual([id, false, 'moveOnly']);
+      expect(r.badTiles.length).toBe(item(id).footprint.w * item(id).footprint.h);
+    }
+  });
+
+  it('moving the same placement is allowed; ignoreUid of another placement does not count as a move', () => {
+    expect(canPlace(ctxOf(map, base), '(BLD)Farmhouse', fh.x - 1, fh.y, { ignoreUid: fh.uid }).ok).toBe(true);
+    expect(canPlace(ctxOf(map, base), '(BLD)Greenhouse', gh.x, gh.y, { ignoreUid: gh.uid }).ok).toBe(true);
+    expect(canPlace(ctxOf(map, base), '(BLD)Greenhouse', spot.x, spot.y, { ignoreUid: fh.uid }).reason).toBe('moveOnly');
   });
 });

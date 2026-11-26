@@ -19,7 +19,7 @@ import {
 import { canPlace, type PlacementCheck, type RuleContext } from '../stardew/rules/place';
 import { replacedBy } from '../stardew/rules/replace';
 import { planWarnings, type Warning } from '../stardew/rules/warnings';
-import { stacksAdded, stacksRemoved } from '../stardew/rules/world';
+import { isMovableOnly, stacksAdded, stacksRemoved } from '../stardew/rules/world';
 
 /** First-launch recents: Iridium Sprinkler, Quality Sprinkler, Scarecrow, Hoe Dirt (game: Tilled Soil), Wood Path, Wood Fence, Bee House, Keg. */
 export const DEFAULT_RECENTS: readonly string[] = ['(O)645', '(O)621', '(BC)8', 'hoedirt', '(FL)6', 'fence:322', '(BC)10', '(BC)12'];
@@ -126,7 +126,7 @@ export class PlannerStore {
     this.season = plan.season;
     this.name = plan.name;
     this.history = new History(plan);
-    const known = (id: string) => this.items.has(id);
+    const known = (id: string) => this.pickable(id);
     const stored = readList(this.storage, RECENTS_KEY, known);
     const recents = (stored && stored.length ? stored : DEFAULT_RECENTS.filter(known)).slice(0, MAX_RECENTS);
     const favourites = readList(this.storage, FAVOURITES_KEY, known) ?? [];
@@ -211,6 +211,12 @@ export class PlannerStore {
     return id === null ? undefined : this.items.get(id);
   }
 
+  /** Whether the item can be the tool item: known and not movableOnly (Farmhouse, Greenhouse are only moved). */
+  pickable(id: string): boolean {
+    const item = this.items.get(id);
+    return !!item && !isMovableOnly(item);
+  }
+
   /** canPlace on the shown plan; an unknown item is simply not placeable. */
   check(itemId: string, x: number, y: number, ignoreUid?: string): PlacementCheck {
     if (!this.items.has(itemId)) return { ok: false, reason: 'outOfBounds', badTiles: [[x, y]] };
@@ -223,9 +229,19 @@ export class PlannerStore {
     return index.at('main', x, y) ?? index.at('ground', x, y);
   }
 
+  /** What the eraser removes on a tile: the topmost placement, skipping movableOnly ones (the ground under them stays erasable). */
+  erasableAt(x: number, y: number): Placement | undefined {
+    const index = this.context().index;
+    const main = index.at('main', x, y);
+    if (main && !isMovableOnly(this.items.get(main.itemId))) return main;
+    const ground = index.at('ground', x, y);
+    return ground && !isMovableOnly(this.items.get(ground.itemId)) ? ground : undefined;
+  }
+
   // --- tools -------------------------------------------------------------
 
   selectItem = (id: string): void => {
+    if (!this.pickable(id)) return;
     const recents = [id, ...this.state.recents.filter((r) => r !== id)].slice(0, MAX_RECENTS);
     writeList(this.storage, RECENTS_KEY, recents);
     const mode = isPlacing(this.state.mode) ? this.state.mode : this.placeMode;
@@ -390,12 +406,12 @@ export class PlannerStore {
     });
   };
 
-  /** Remove the topmost placement on each tile; tiles under something already erased in this stroke are skipped. */
+  /** Remove the topmost erasable placement on each tile (see erasableAt); tiles under something already erased in this stroke are skipped. */
   erase = (tiles: TilePos[]): void => {
     this.inStroke((s) => {
       for (const { tx, ty } of tiles) {
         if (s.covered.has(tileKey(tx, ty))) continue;
-        const p = s.ctx.index.at('main', tx, ty) ?? s.ctx.index.at('ground', tx, ty);
+        const p = this.erasableAt(tx, ty);
         if (!p) continue;
         const item = this.item(p.itemId);
         this.removeP(s, p.uid);
@@ -436,7 +452,7 @@ export class PlannerStore {
 
   deleteSelected = (): void => {
     const p = this.selectedPlacement();
-    if (!p) return;
+    if (!p || isMovableOnly(this.items.get(p.itemId))) return;
     this.inStroke((s) => this.removeP(s, p.uid));
   };
 }

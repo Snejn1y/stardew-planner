@@ -93,11 +93,12 @@ describe('store', () => {
     expect(count(s, WELL)).toBe(0);
   });
 
-  it('an unknown selected item places nothing and does not throw', () => {
+  it('selecting an unknown item is ignored (the tool item stays)', () => {
     const s = make();
+    const before = s.getState().selectedItem;
     s.selectItem('(O)does-not-exist');
-    expect(() => s.applyStroke([{ tx: area.x, ty: area.y }])).not.toThrow();
-    expect(s.getState().plan.placements).toHaveLength(map.defaultBuildings.length);
+    expect(s.getState().selectedItem).toBe(before);
+    expect(s.getState().recents).not.toContain('(O)does-not-exist');
   });
 
   it('togglePan twice restores previous mode and selected item', () => {
@@ -394,5 +395,44 @@ describe('store', () => {
     const ms = performance.now() - t0;
     expect(count(s, 'hoedirt')).toBeGreaterThan(500);
     expect(ms).toBeLessThan(1500);
+  });
+});
+
+describe('movableOnly items in the store', () => {
+  const FH = '(BLD)Farmhouse';
+  const fhOf = (s: ReturnType<typeof make>) => s.getState().plan.placements.find((p) => p.itemId === FH)!;
+
+  it('cannot be selected as the tool item and are dropped from stored recents/favourites', () => {
+    const storage = memStorage({ 'sfp.recents': JSON.stringify([FH, SPRINKLER]), 'sfp.favourites': JSON.stringify(['(BLD)Greenhouse', PATH]) });
+    const s = make(storage);
+    expect(s.getState().recents).toEqual([SPRINKLER]);
+    expect(s.getState().favourites).toEqual([PATH]);
+    s.selectItem(FH);
+    expect(s.getState().selectedItem).toBe(SPRINKLER);
+    expect(s.getState().recents).not.toContain(FH);
+  });
+
+  it('erase skips them (the ground under them can still be erased); deleteSelected leaves them', () => {
+    const s = make();
+    const fh = fhOf(s);
+    s.setMode('erase');
+    s.erase([{ tx: fh.x + 1, ty: fh.y + 1 }]);
+    expect(fhOf(s)).toBeDefined();
+    expect(s.erasableAt(fh.x + 1, fh.y + 1)).toBeUndefined();
+    s.setMode('select');
+    s.select(fh.x + 1, fh.y + 1);
+    expect(s.getState().selection).toBe(fh.uid);
+    s.deleteSelected();
+    expect(fhOf(s)).toBeDefined();
+    expect(s.getState().canUndo).toBe(false);
+  });
+
+  it('can still be moved', () => {
+    const s = make();
+    const fh = fhOf(s);
+    s.setMode('select');
+    s.select(fh.x + 1, fh.y + 1);
+    expect(s.moveSelected(fh.x - 1, fh.y)).toBe(true);
+    expect(fhOf(s).x).toBe(fh.x - 1);
   });
 });

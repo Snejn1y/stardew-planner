@@ -100,7 +100,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       if ((mode === 'paint' || mode === 'rect') && selectedItem && store.item(selectedItem)) {
         scene.setGhost({ itemId: selectedItem, tx: hover.tx, ty: hover.ty, check: store.check(selectedItem, hover.tx, hover.ty) });
       } else if (mode === 'erase') {
-        const p = store.topmostAt(hover.tx, hover.ty);
+        const p = store.erasableAt(hover.tx, hover.ty);
         const item = p && store.item(p.itemId);
         const tiles = [];
         if (p && item) for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) tiles.push({ tx: p.x + dx, ty: p.y + dy });

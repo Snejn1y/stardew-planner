@@ -11,7 +11,7 @@ import {
 } from './tiles';
 import { confirmBuildingAccessibility } from './access';
 import {
-  buildingBlocksTile, catalogItem, getBuildingAt, makeWorld, occupantsAt, occupiesTile, terrainAt, type RuleContext, type World,
+  buildingBlocksTile, catalogItem, getBuildingAt, isMovableOnly, makeWorld, occupantsAt, occupiesTile, terrainAt, type RuleContext, type World,
 } from './world';
 
 export type { RuleContext } from './world';
@@ -71,6 +71,8 @@ function isPath(w: World, x: number, y: number): boolean {
  * passable, and buildStructure then removes terrain features under the footprint (flooring stays when
  * AllowsFlooringUnderneath).
  *
+ * A movableOnly building (Farmhouse, Greenhouse) is refused with moveOnly unless ignoreUid is that same item.
+ *
  * Moving the Farmhouse also runs CarpenterMenu.ConfirmBuildingAccessibility first (see access.ts); when it
  * fails the reason is noPathToExit and the tile below the door is reported.
  */
@@ -82,6 +84,12 @@ function canPlaceBuilding(ctx: RuleContext, item: CatalogItem, x: number, y: num
 
   const failures = new Failures();
   const fail = (tx: number, ty: number, reason: RejectReason | null) => failures.add(tx, ty, reason);
+
+  // Farmhouse / Greenhouse: never in a construction menu; only the placement itself may be moved.
+  if (isMovableOnly(item) && moving?.p.itemId !== item.id) {
+    for (let dy = 0; dy < item.footprint.h; dy++) for (let dx = 0; dx < item.footprint.w; dx++) fail(x + dx, y + dy, 'moveOnly');
+    return failures.result();
+  }
 
   for (let dy = 0; dy < item.footprint.h; dy++) {
     for (let dx = 0; dx < item.footprint.w; dx++) {

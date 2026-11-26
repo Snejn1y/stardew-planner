@@ -2,12 +2,12 @@
 export type RejectReason =
   | 'outOfBounds' | 'notBuildable' | 'water' | 'mapObstacle' | 'occupied' | 'notDiggable' | 'needsHoeDirt'
   | 'tooCloseToTree' | 'growthBlocked' | 'cannotPlantHere' | 'needsTree' | 'needsWater' | 'noSprinklersHere'
-  | 'noFurnitureHere' | 'noPathToExit';
+  | 'noFurnitureHere' | 'noPathToExit' | 'moveOnly';
 export interface PlacementCheck { ok: boolean; reason?: RejectReason; badTiles: [number, number][] }
 
 /** When tiles fail for different reasons, the reported reason is the first of these present (every reason is listed). */
 export const PRIORITY = [
-  'outOfBounds', 'water', 'needsWater', 'mapObstacle', 'noFurnitureHere', 'noSprinklersHere', 'notBuildable',
+  'moveOnly', 'outOfBounds', 'water', 'needsWater', 'mapObstacle', 'noFurnitureHere', 'noSprinklersHere', 'notBuildable',
   'notDiggable', 'needsHoeDirt', 'needsTree', 'cannotPlantHere', 'tooCloseToTree', 'growthBlocked', 'occupied',
   'noPathToExit',
 ] as const satisfies readonly RejectReason[];
