@@ -174,28 +174,32 @@ describe('store', () => {
     expect(s.getState().favourites).toEqual([WELL]);
   });
 
-  it('erase removes the topmost placement per tile, one group per stroke', () => {
+  it('erase: a tap removes the topmost placement, a drag everything on its tiles; one group per stroke', () => {
     const s = make();
     s.selectItem(PATH);
     s.applyStroke([{ tx: area.x, ty: area.y }, { tx: area.x + 1, ty: area.y }]);
     s.selectItem(SPRINKLER);
     s.applyStroke([{ tx: area.x, ty: area.y }]);
+    s.erase([{ tx: area.x, ty: area.y }]);
+    expect(count(s, SPRINKLER)).toBe(0);
+    expect(count(s, PATH)).toBe(2); // a tap leaves the path under the sprinkler
+    s.undo();
     s.erase([{ tx: area.x, ty: area.y }, { tx: area.x + 1, ty: area.y }]);
     expect(count(s, SPRINKLER)).toBe(0);
-    expect(count(s, PATH)).toBe(1); // the path under the sprinkler stays
+    expect(count(s, PATH)).toBe(0);
     s.undo();
     expect(count(s, SPRINKLER)).toBe(1);
     expect(count(s, PATH)).toBe(2);
   });
 
-  it('erasing across a building removes only the building, not the ground under it', () => {
+  it('tapping a building with the eraser removes only the building, not the ground under it', () => {
     const s = make();
     s.selectItem(PATH);
     s.applyStroke([{ tx: area.x + 1, ty: area.y + 1 }]);
     s.selectItem(SILO);
     s.applyStroke([{ tx: area.x, ty: area.y }]); // the Silo allows flooring underneath
     expect(count(s, PATH)).toBe(1);
-    s.erase([{ tx: area.x, ty: area.y }, { tx: area.x + 1, ty: area.y + 1 }]);
+    s.erase([{ tx: area.x + 1, ty: area.y + 1 }]);
     expect(count(s, SILO)).toBe(0);
     expect(count(s, PATH)).toBe(1);
   });

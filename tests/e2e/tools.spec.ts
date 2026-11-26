@@ -55,6 +55,13 @@ async function pen(page: Page, selector: string, points: { x: number; y: number 
 
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Інструменти' });
 
+async function pickFromCatalog(page: Page, query: string, name: string) {
+  await page.getByRole('button', { name: 'Каталог' }).click();
+  await page.getByRole('searchbox', { name: 'Пошук' }).fill(query);
+  await page.getByRole('dialog', { name: 'Каталог' }).getByRole('button', { name, exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Каталог' })).toBeHidden();
+}
+
 test.describe('pencil', () => {
   test.skip(({ browserName }) => browserName !== 'webkit', 'pen events run on ipad-webkit');
 
@@ -173,6 +180,27 @@ test.describe('pencil', () => {
     await page.getByRole('button', { name: 'Гумка' }).click();
     await pen(page, 'canvas[data-scene]', [await at(2)]);
     await expect.poll(pieces).toEqual(['16,96', '0,96']);
+  });
+
+  test('eraser: a drag clears wood paths under objects; a tap removes only the top one', async ({ page }) => {
+    await openApp(page);
+    await zoomToArea(page);
+    const at = (tx: number) => tileCenter(page, AREA.x + tx, AREA.y);
+    await pickFromCatalog(page, 'wood path', 'Wood Path');
+    await pen(page, 'canvas[data-scene]', [await at(0), await at(4)]);
+    await pickFromCatalog(page, 'iridium spr', 'Iridium Sprinkler');
+    for (const tx of [1, 3]) await pen(page, 'canvas[data-scene]', [await at(tx)]);
+    expect(await countOf(page, '(FL)6')).toBe(5);
+    await page.getByRole('button', { name: 'Гумка' }).click();
+    await pen(page, 'canvas[data-scene]', [await at(3)]); // tap: only the sprinkler
+    expect(await countOf(page, SPRINKLER)).toBe(1);
+    expect(await countOf(page, '(FL)6')).toBe(5);
+    await pen(page, 'canvas[data-scene]', [await at(0), await at(4)]); // one fast sample across the row
+    expect(await countOf(page, SPRINKLER)).toBe(0);
+    expect(await countOf(page, '(FL)6')).toBe(0);
+    await page.getByRole('button', { name: 'Скасувати' }).click();
+    expect(await countOf(page, SPRINKLER)).toBe(1);
+    expect(await countOf(page, '(FL)6')).toBe(5);
   });
 
   test('a minimap tap moves the camera', async ({ page }) => {

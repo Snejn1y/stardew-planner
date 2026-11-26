@@ -72,7 +72,11 @@ export interface StoreDeps {
 }
 
 type LiveCtx = RuleContext & { index: LiveIndex };
-interface Stroke { dead: boolean; cmds: Command<Plan>[]; plan: Plan; ctx: LiveCtx; covered: Set<string> }
+/**
+ * `covered`: tiles under something placed in this stroke (placing skips them).
+ * `erased`: tiles the eraser visited in this stroke; `tap` is the first one while it is still the only one.
+ */
+interface Stroke { dead: boolean; cmds: Command<Plan>[]; plan: Plan; ctx: LiveCtx; covered: Set<string>; erased: Set<string>; tap: TilePos | null }
 
 const tileKey = (x: number, y: number) => `${x},${y}`;
 
@@ -327,7 +331,7 @@ export class PlannerStore {
 
   private openStroke(): Stroke {
     const plan = this.committedBase();
-    return { dead: false, cmds: [], plan, ctx: { map: this.map, catalog: this.catalog, plan, index: liveIndex(plan, this.catalog) }, covered: new Set() };
+    return { dead: false, cmds: [], plan, ctx: { map: this.map, catalog: this.catalog, plan, index: liveIndex(plan, this.catalog) }, covered: new Set(), erased: new Set(), tap: null };
   }
 
   /** Starts a stroke. Placing or erasing clears the selection. */
@@ -380,12 +384,13 @@ export class PlannerStore {
     stacksAdded(s.ctx, p);
   }
 
-  private removeP(s: Stroke, uid: string): void {
+  private removeP(s: Stroke, uid: string): boolean {
     const p = s.plan.placements.find((q) => q.uid === uid);
-    if (!p) return;
+    if (!p) return false;
     this.run(s, removeCmd(uid));
     s.ctx.index.remove(p);
     stacksRemoved(s.ctx, p);
+    return true;
   }
 
   /**
@@ -422,20 +427,37 @@ export class PlannerStore {
     return result;
   };
 
-  /** Remove the topmost erasable placement on each tile (see erasableAt); tiles under something already erased in this stroke are skipped. */
+  /**
+   * Eraser. A stroke that visits one tile is a tap: it removes the topmost erasable placement there (see erasableAt).
+   * Once a stroke visits a second tile it is a drag: every tile it visits, the first one included, loses everything
+   * erasable on both layers. Farmhouse/Greenhouse are never erased. Several tiles in one call outside a stroke are a drag.
+   */
   erase = (tiles: TilePos[]): void => {
     this.inStroke((s) => {
-      for (const { tx, ty } of tiles) {
-        if (s.covered.has(tileKey(tx, ty))) continue;
-        const p = this.erasableAt(tx, ty);
-        if (!p) continue;
-        const item = this.item(p.itemId);
-        this.removeP(s, p.uid);
-        const w = item?.footprint.w ?? 1, h = item?.footprint.h ?? 1;
-        for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) s.covered.add(tileKey(p.x + dx, p.y + dy));
+      for (const t of tiles) {
+        const k = tileKey(t.tx, t.ty);
+        if (s.erased.has(k)) continue;
+        s.erased.add(k);
+        if (s.erased.size === 1) {
+          s.tap = t;
+          const p = this.erasableAt(t.tx, t.ty);
+          if (p) this.removeP(s, p.uid);
+          continue;
+        }
+        if (s.tap) { this.clearTile(s, s.tap); s.tap = null; }
+        this.clearTile(s, t);
       }
     });
   };
+
+  /** Remove every erasable placement covering the tile, on both layers. */
+  private clearTile(s: Stroke, { tx, ty }: TilePos): void {
+    for (const layer of ['main', 'ground'] as const) {
+      for (let p = s.ctx.index.at(layer, tx, ty); p && !isMovableOnly(this.items.get(p.itemId)); p = s.ctx.index.at(layer, tx, ty)) {
+        if (!this.removeP(s, p.uid)) break;
+      }
+    }
+  }
 
   // --- selection ---------------------------------------------------------
 
