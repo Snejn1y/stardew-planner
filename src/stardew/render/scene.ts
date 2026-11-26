@@ -25,6 +25,14 @@ export interface Ghost { itemId: string; tx: number; ty: number; check: Placemen
 const SEASON_INDEX: Record<Season, number> = { spring: 0, summer: 1, fall: 2, winter: 3 };
 const BUSH_TEXTURE = 'game-data/stardew/textures/TileSheets/bushes.png';
 /** Grid line opacity: stronger when zoomed out, where lines are only a screen pixel apart from the tiles' detail. */
+/** Grid opacity in an exported picture (1 image px lines). */
+const EXPORT_GRID_ALPHA = 0.3;
+
+function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png'));
+}
+
 const gridAlpha = (scale: number) => (scale >= 2 ? 0.18 : scale >= 1 ? 0.28 : 0.4);
 
 const AOE_COLOR = 0x3fa9f5;
@@ -312,19 +320,39 @@ export class Scene {
     await this.ready;
     const map = this.map;
     if (!map) throw new Error('thumbnail: no farm set');
+    return toPng(this.snapshot(maxW / (map.width * TILE), false));
+  }
+
+  /** The whole farm as a PNG, `scale` image px per game px, with or without the tile grid (never the overlays). */
+  async exportPng(scale: number, grid: boolean): Promise<Blob> {
+    await this.ready;
+    if (!this.map) throw new Error('exportPng: no farm set');
+    return toPng(this.snapshot(scale, grid));
+  }
+
+  /** The farm and its placements for the minimap, about maxPx on its longer side; null until the farm is shown. */
+  minimapPicture(maxPx: number): HTMLCanvasElement | null {
+    const map = this.map;
+    if (!this.live || !map) return null;
+    return this.snapshot(maxPx / (Math.max(map.width, map.height) * TILE), false);
+  }
+
+  /** Renders the farm (backgrounds + placements, optionally the grid; no overlays) off screen. */
+  private snapshot(resolution: number, withGrid: boolean): HTMLCanvasElement {
+    const map = this.map!;
     const w = map.width * TILE, h = map.height * TILE;
-    const overlay = this.overlay.visible, grid = this.grid.visible;
+    const overlay = this.overlay.visible, grid = this.grid.visible, gridA = this.grid.alpha;
     this.overlay.visible = false;
-    this.grid.visible = false;
+    this.grid.visible = withGrid;
+    this.grid.alpha = EXPORT_GRID_ALPHA;
     try {
-      const canvas = this.app.renderer.extract.canvas({
-        target: this.content, frame: new Rectangle(0, 0, w, h), resolution: maxW / w, antialias: false,
+      return this.app.renderer.extract.canvas({
+        target: this.content, frame: new Rectangle(0, 0, w, h), resolution, antialias: false,
       }) as HTMLCanvasElement;
-      return await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('thumbnail: toBlob failed'))), 'image/png'));
     } finally {
       this.overlay.visible = overlay;
       this.grid.visible = grid;
+      this.grid.alpha = gridA;
       this.requestRender();
     }
   }

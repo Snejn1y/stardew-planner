@@ -1,6 +1,7 @@
 /**
- * Minimap on a 2D canvas: the farm background (below + above, nearest-neighbour), one dot per placement at its
- * footprint top-left tile, and the camera's view rectangle. Pointer down/drag reports the world px under it.
+ * Minimap on a 2D canvas: a small render of the farm with its placements (setPicture, from the scene), and until
+ * one arrives the bare farm background with a dot per placement; then the camera's view rectangle.
+ * Pointer down/drag reports the world px under it.
  */
 import { TILE, type Camera } from '../../core/grid/camera';
 import { assetUrl } from '../data/load';
@@ -18,6 +19,8 @@ export class Minimap {
   private state: State | null = null;
   private jump: ((worldX: number, worldY: number) => void) | null = null;
   private dragging = false;
+  /** The scene's render of the farm, for the farm + season it was made for. */
+  private picture: { key: string; canvas: HTMLCanvasElement } | null = null;
 
   constructor(el: HTMLCanvasElement) {
     this.el = el;
@@ -54,6 +57,13 @@ export class Minimap {
     this.images.clear();
     this.state = null;
     this.jump = null;
+    this.picture = null;
+  }
+
+  /** A render of the whole farm (null: none). Ignored while it is for another farm or season. */
+  setPicture(canvas: HTMLCanvasElement | null, map: FarmMap, season: Season): void {
+    this.picture = canvas ? { key: `${map.id}/${season}`, canvas } : null;
+    this.draw();
   }
 
   onJump(cb: (worldX: number, worldY: number) => void): void {
@@ -98,14 +108,22 @@ export class Minimap {
     const { scale, ox, oy, w, h } = this.layout(s.map);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, this.el.width, this.el.height);
-    const bg = s.map.backgrounds[s.season];
-    for (const rel of [bg.below, bg.front, bg.above]) {
-      const img = this.image(rel);
-      if (img) ctx.drawImage(img, ox, oy, w * scale, h * scale);
+    const pic = this.picture?.key === `${s.map.id}/${s.season}` ? this.picture.canvas : null;
+    if (pic) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(pic, ox, oy, w * scale, h * scale);
+      ctx.imageSmoothingEnabled = false;
+    } else {
+      const bg = s.map.backgrounds[s.season];
+      for (const rel of [bg.below, bg.front, bg.above]) {
+        const img = this.image(rel);
+        if (img) ctx.drawImage(img, ox, oy, w * scale, h * scale);
+      }
+      const dot = Math.max(1, TILE * scale);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      for (const p of s.plan.placements) ctx.fillRect(ox + p.x * TILE * scale, oy + p.y * TILE * scale, dot, dot);
     }
-    const dot = Math.max(1, TILE * scale);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    for (const p of s.plan.placements) ctx.fillRect(ox + p.x * TILE * scale, oy + p.y * TILE * scale, dot, dot);
     const { x, y, scale: cs } = s.cam;
     ctx.strokeStyle = '#fff27a';
     ctx.lineWidth = Math.max(1, this.el.width / 160);

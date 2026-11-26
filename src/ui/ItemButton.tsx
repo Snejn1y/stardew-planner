@@ -2,6 +2,7 @@
 import { useRef } from 'react';
 import type { CatalogItem } from '../stardew/data/types';
 import { ItemIcon } from './ItemIcon';
+import { T } from './text';
 
 export const LONG_PRESS_MS = 500;
 const MOVE_CANCEL_PX = 10;
@@ -54,6 +55,7 @@ export function ItemButton({ item, selected, onSelect, onLongPress, className, l
       }}
     >
       <ItemIcon item={item} />
+      {(item.rotations?.length ?? 0) > 1 && <span className="rot-badge" title={T.rotatable} aria-hidden="true">⟳</span>}
       <span className="item-name">{item.name}</span>
     </button>
   );

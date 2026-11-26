@@ -22,6 +22,7 @@ export const RotateIcon = () => <Svg><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path 
 export const AoeIcon = () => <Svg><circle cx="12" cy="12" r="8" strokeDasharray="3 2" /><circle cx="12" cy="12" r="2" /></Svg>;
 export const ListIcon = () => <Svg><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h1M4 12h1M4 18h1" /></Svg>;
 export const WarnIcon = () => <Svg><path d="M12 3 2 20h20z" /><path d="M12 10v4M12 17v.5" /></Svg>;
+export const ShareIcon = () => <Svg><path d="M12 15V3" /><path d="m7 8 5-5 5 5" /><path d="M5 12v8h14v-8" /></Svg>;
 export const MenuIcon = () => <Svg><path d="M4 7h16M4 12h16M4 17h16" /></Svg>;
 export const PlusIcon = () => <Svg><path d="M12 5v14M5 12h14" /></Svg>;
 export const MinusIcon = () => <Svg><path d="M5 12h14" /></Svg>;

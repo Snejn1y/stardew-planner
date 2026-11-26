@@ -1,19 +1,22 @@
 /** Top bar: farm and season, undo/redo, plans menu, zones menu (which zone kinds to show), item counter, warnings. */
 import { useMemo, useState, type ReactNode } from 'react';
 import type { FarmTypeId, Season } from '../stardew/data/types';
-import { AoeIcon, ListIcon, MenuIcon, RedoIcon, UndoIcon, WarnIcon } from './icons';
+import { AoeIcon, ListIcon, MenuIcon, RedoIcon, ShareIcon, UndoIcon, WarnIcon } from './icons';
+import { SharePanel } from './SharePanel';
 import { usePlanner, useStore, type AppState } from './store';
 import { FARM_NAMES, FARMS, SEASON_NAMES, SEASONS, T, ZONE_NAMES } from './text';
 import { AOE_COLORS, AOE_KINDS } from '../stardew/render/aoeStyle';
 import { hex } from './AoeLegend';
 import { WarningsList } from './WarningsList';
 
-type Pop = 'plans' | 'count' | 'warnings' | 'zones' | null;
+type Pop = 'plans' | 'count' | 'warnings' | 'zones' | 'share' | null;
 
 interface Props {
   onRequestFarm(farm: FarmTypeId): void;
   onOpenPlans(): void;
   onPickWarning(uid: string): void;
+  shareLink(): string;
+  exportPng(grid: boolean): Promise<Blob | undefined>;
 }
 
 /** Only committed state: stroke batches never re-render the top bar. */
@@ -21,7 +24,7 @@ export const topBarSlice = (st: AppState) => ({
   committed: st.committed, warnings: st.warnings, canUndo: st.canUndo, canRedo: st.canRedo, aoeKinds: st.aoeKinds,
 });
 
-export function TopBar({ onRequestFarm, onOpenPlans, onPickWarning }: Props) {
+export function TopBar({ onRequestFarm, onOpenPlans, onPickWarning, shareLink, exportPng }: Props) {
   const store = usePlanner();
   const { committed, warnings, canUndo, canRedo, aoeKinds } = useStore(topBarSlice);
   const [pop, setPop] = useState<Pop>(null);
@@ -61,6 +64,7 @@ export function TopBar({ onRequestFarm, onOpenPlans, onPickWarning }: Props) {
       {popBtn('zones', T.allAoe, <AoeIcon />, undefined, aoeKinds.length ? ' is-on' : '')}
       {popBtn('count', T.counter, <ListIcon />)}
       {popBtn('warnings', T.warnings, <WarnIcon />, warnings.length, warnings.length ? ' has-warnings' : '')}
+      {popBtn('share', T.share, <ShareIcon />)}
       {popBtn('plans', T.plans, <MenuIcon />)}
 
       {pop && <div className="pop-catcher" onClick={() => setPop(null)} />}
@@ -86,6 +90,7 @@ export function TopBar({ onRequestFarm, onOpenPlans, onPickWarning }: Props) {
           </div>
         </div>
       )}
+      {pop === 'share' && <SharePanel link={shareLink} png={exportPng} />}
       {pop === 'warnings' && (
         <div className="popover" role="region" aria-label={T.warnings}>
           <WarningsList onPick={(uid) => { setPop(null); onPickWarning(uid); }} />

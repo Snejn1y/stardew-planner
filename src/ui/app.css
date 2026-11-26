@@ -250,3 +250,15 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .zone-actions { display: flex; gap: 8px; padding-top: 4px; }
 .zone-actions .btn { flex: 1; }
 .icon-btn.is-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* --- share --- */
+.share-pop { display: flex; flex-direction: column; gap: 4px; }
+.share-png { display: flex; flex-direction: column; border-top: 1px solid var(--line); padding-top: 4px; }
+.share-status { margin: 4px 6px; font-size: 15px; color: var(--muted); }
+
+/* --- rotation --- */
+.tool-btn.is-rotate { border-color: var(--accent); color: var(--accent); }
+.rot-badge {
+  position: absolute; top: 3px; left: 5px; font-size: 13px; line-height: 1; color: var(--accent);
+  text-shadow: 0 0 2px #000;
+}

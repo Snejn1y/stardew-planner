@@ -97,6 +97,8 @@ function Shell({ store, catalog, initial }: { store: PlannerStore; catalog: Cata
         onRequestFarm={setPendingFarm}
         onOpenPlans={() => setPlansOpen(true)}
         onPickWarning={(uid) => { store.setSelection(uid); mapApi.current?.centreOn(uid); }}
+        shareLink={() => manager.currentLink()}
+        exportPng={async (grid) => mapApi.current?.exportPng(grid)}
       />
       <MapView store={store} catalog={catalog} apiRef={mapApi} />
       <Toolbar onOpenCatalog={() => setCatalogOpen(true)} />

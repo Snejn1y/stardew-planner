@@ -27,7 +27,7 @@ describe('re-render granularity', () => {
     act(() => root.render(
       <StoreContext.Provider value={store}>
         <Profiler id="toolbar" onRender={() => { renders.toolbar++; }}><Toolbar onOpenCatalog={() => {}} /></Profiler>
-        <Profiler id="topbar" onRender={() => { renders.topbar++; }}><TopBar onRequestFarm={() => {}} onOpenPlans={() => {}} onPickWarning={() => {}} /></Profiler>
+        <Profiler id="topbar" onRender={() => { renders.topbar++; }}><TopBar onRequestFarm={() => {}} onOpenPlans={() => {}} onPickWarning={() => {}} shareLink={() => ''} exportPng={async () => undefined} /></Profiler>
       </StoreContext.Provider>,
     ));
     const start = { ...renders };

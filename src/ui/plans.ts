@@ -372,6 +372,11 @@ export class PlanManager {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
+  /** Link that opens a copy of the plan on screen (as it is now, saved or not). */
+  currentLink(): string {
+    return `${location.origin}${location.pathname}${encodeHash(linkPayload(serialize(this.d.store.getState().committed)))}`;
+  }
+
   async shareLink(id: string): Promise<string | null> {
     const rec = await this.record(id);
     if (!rec) return null;

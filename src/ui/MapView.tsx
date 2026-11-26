@@ -29,11 +29,18 @@ import { mayStartMoveDrag } from './moveDrag';
 import { ZoomControls } from './ZoomControls';
 import { AoeLegend } from './AoeLegend';
 
-export interface MapApi { centreOn(uid: string): void; thumbnail(maxW: number): Promise<Blob | undefined> }
+export interface MapApi {
+  centreOn(uid: string): void;
+  thumbnail(maxW: number): Promise<Blob | undefined>;
+  /** The whole farm as a PNG (2 image px per game px), with or without the grid. */
+  exportPng(grid: boolean): Promise<Blob | undefined>;
+}
 
 const MAX_SCALE = 8;
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const MINIMAP_CSS = 150;
+/** Quiet time after a change before the minimap picture is re-rendered. */
+const MINIMAP_PICTURE_MS = 350;
 const HINT_MS = 2000;
 
 /** The higher-priority of two reasons (PRIORITY order). */
@@ -51,11 +58,12 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
   const [hint, setHint] = useState<string | null>(null);
-  const zoomRef = useRef<{ zoom(f: number): void; fit(): void; centreOn(uid: string): void; thumbnail(maxW: number): Promise<Blob | undefined> } | null>(null);
+  const zoomRef = useRef<({ zoom(f: number): void; fit(): void } & MapApi) | null>(null);
 
   useImperativeHandle(apiRef, () => ({
     centreOn: (uid) => zoomRef.current?.centreOn(uid),
     thumbnail: async (maxW) => zoomRef.current?.thumbnail(maxW),
+    exportPng: async (grid) => zoomRef.current?.exportPng(grid),
   }), []);
 
   useEffect(() => {
@@ -76,6 +84,18 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       if (miniRaf) return;
       miniRaf = requestAnimationFrame(() => { miniRaf = 0; minimap.update(st.map, st.plan.season, st.plan, cam, view()); });
     };
+    // The minimap shows a small render of the scene, redrawn a moment after the plan or the farm changes.
+    let pictureTimer: ReturnType<typeof setTimeout> | undefined;
+    const refreshPicture = () => {
+      clearTimeout(pictureTimer);
+      pictureTimer = setTimeout(() => {
+        try {
+          minimap.setPicture(scene.minimapPicture(MINIMAP_CSS * dpr * 1.5), st.map, st.plan.season);
+        } catch (e) {
+          console.warn('minimap picture failed', e);
+        }
+      }, MINIMAP_PICTURE_MS);
+    };
     const setCam = (c: Camera) => {
       const v = view(), w = world();
       cam = clampCamera(c, w.w, w.h, v.w, v.h);
@@ -90,7 +110,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     };
 
     // --- store → scene ----------------------------------------------------
-    const loadFarm = () => { void scene.setFarm(st.map, st.plan.season); };
+    const loadFarm = () => { void scene.setFarm(st.map, st.plan.season).then(refreshPicture); };
     scene.setPlan(st.plan, st.warnings);
     scene.setShowGrid(st.showGrid);
     scene.setAoeKinds(st.aoeKinds);
@@ -102,7 +122,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       const prev = st;
       st = store.getState();
       if (st.map !== prev.map) { loadFarm(); setCam(fit()); installDebug(); } else if (st.plan.season !== prev.plan.season) loadFarm();
-      if (st.plan !== prev.plan || st.warnings !== prev.warnings) { scene.setPlan(st.plan, st.warnings); drawMinimap(); }
+      if (st.plan !== prev.plan || st.warnings !== prev.warnings) { scene.setPlan(st.plan, st.warnings); drawMinimap(); refreshPicture(); }
       if (st.selection !== prev.selection) scene.setSelection(st.selection);
       if (st.aoeKinds !== prev.aoeKinds) scene.setAoeKinds(st.aoeKinds);
       if (st.showGrid !== prev.showGrid) scene.setShowGrid(st.showGrid);
@@ -346,6 +366,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
       zoom: (f) => { const v = view(); zoomBy(f, v.w / 2, v.h / 2); },
       fit: () => setCam(fit()),
       thumbnail: (maxW) => scene.thumbnail(maxW),
+      exportPng: (grid) => scene.exportPng(2, grid),
       centreOn: (uid) => {
         const p = store.getState().plan.placements.find((q) => q.uid === uid);
         const item = p && store.item(p.itemId);
@@ -358,6 +379,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
 
     return () => {
       clearTimeout(hintTimer);
+      clearTimeout(pictureTimer);
       zoomRef.current = null;
       ac.abort();
       cancelAnimationFrame(raf);

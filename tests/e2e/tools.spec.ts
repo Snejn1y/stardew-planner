@@ -151,7 +151,9 @@ test.describe('pencil', () => {
     await zoomToArea(page);
     const at = (tx: number, ty: number) => tileCenter(page, AREA.x + tx, AREA.y + ty);
     const rotate = toolbar(page).getByRole('button', { name: 'Повернути (R)' });
+    await expect(rotate).toContainText('1/4');
     await rotate.click();
+    await expect(rotate).toContainText('2/4');
     await pen(page, 'canvas[data-scene]', [await at(0, 0)]);
     const ids = () => page.evaluate(() => (window as unknown as { __planner: Hook }).__planner.plan().placements
       .filter((p) => p.itemId.startsWith('(F)192')).map((p) => p.itemId));
@@ -160,6 +162,7 @@ test.describe('pencil', () => {
     await pen(page, 'canvas[data-scene]', [await at(0, 1)]);
     await rotate.click();
     expect(await ids()).toEqual(['(F)192@2']);
+    await expect(rotate).toContainText('3/4');
   });
 
   test('select mode: the Pencil drags the selection while a palm rests on the screen', async ({ page }) => {
@@ -319,6 +322,23 @@ test('the grid button turns the grid off and on, and it stays as set after a rel
   await expect(grid).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Сітка' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('share: the farm saves as a PNG, the link opens the plan', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'downloads are checked on desktop');
+  await openApp(page);
+  await page.getByRole('button', { name: 'Поділитися' }).click();
+  const panel = page.getByRole('region', { name: 'Поділитися' });
+  await expect(panel.getByRole('checkbox', { name: 'Із сіткою' })).toBeChecked();
+  const download = page.waitForEvent('download');
+  await panel.getByRole('button', { name: 'Зберегти картинку ферми (PNG)' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.png$/);
+  await expect(panel.getByRole('status')).toHaveText('Картинку збережено');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await panel.getByRole('button', { name: 'Копіювати посилання' }).click();
+  await expect(panel.getByRole('status')).toHaveText('Посилання скопійовано');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('#p=');
 });
 
 test('the zones menu shows only the chosen kinds, with their legend', async ({ page }) => {
