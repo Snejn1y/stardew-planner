@@ -1,0 +1,5373 @@
+{
+ "items": [
+  {
+   "id": "(BLD)Junimo Hut",
+   "name": "Junimo Hut",
+   "category": "Magical Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Junimo Hut.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 64,
+    "offsetX": 0,
+    "offsetY": -32
+   },
+   "aoe": {
+    "kind": "square",
+    "minX": -7,
+    "minY": -7,
+    "maxX": 9,
+    "maxY": 9
+   },
+   "meta": {
+    "builder": "Wizard",
+    "buildingType": "StardewValley.Buildings.JunimoHut",
+    "magical": true
+   }
+  },
+  {
+   "id": "(BLD)Earth Obelisk",
+   "name": "Earth Obelisk",
+   "category": "Magical Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Earth Obelisk.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -96
+   },
+   "onePerFarm": true,
+   "meta": {
+    "builder": "Wizard",
+    "magical": true
+   }
+  },
+  {
+   "id": "(BLD)Water Obelisk",
+   "name": "Water Obelisk",
+   "category": "Magical Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Water Obelisk.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -96
+   },
+   "onePerFarm": true,
+   "meta": {
+    "builder": "Wizard",
+    "magical": true
+   }
+  },
+  {
+   "id": "(BLD)Desert Obelisk",
+   "name": "Desert Obelisk",
+   "category": "Magical Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Desert Obelisk.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -96
+   },
+   "onePerFarm": true,
+   "meta": {
+    "builder": "Wizard",
+    "magical": true
+   }
+  },
+  {
+   "id": "(BLD)Island Obelisk",
+   "name": "Island Obelisk",
+   "category": "Magical Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Island Obelisk.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -96
+   },
+   "onePerFarm": true,
+   "meta": {
+    "builder": "Wizard",
+    "magical": true,
+    "buildCondition": "PLAYER_HAS_MAIL Any Visited_Island"
+   }
+  },
+  {
+   "id": "(BLD)Gold Clock",
+   "name": "Gold Clock",
+   "category": "Magical Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Gold Clock.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -48
+   },
+   "onePerFarm": true,
+   "meta": {
+    "builder": "Wizard",
+    "magical": true
+   }
+  },
+  {
+   "id": "(BLD)Coop",
+   "name": "Coop",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 6,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Coop.png",
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -64
+   },
+   "doors": {
+    "human": [
+     1,
+     2
+    ],
+    "animal": [
+     2,
+     2
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "animalDoorW": 1,
+    "animalDoorH": 1
+   }
+  },
+  {
+   "id": "(BLD)Barn",
+   "name": "Barn",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Barn.png",
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -48
+   },
+   "doors": {
+    "human": [
+     1,
+     3
+    ],
+    "animal": [
+     3,
+     3
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "animalDoorW": 2,
+    "animalDoorH": 1
+   }
+  },
+  {
+   "id": "(BLD)Well",
+   "name": "Well",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Well.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": -32
+   },
+   "meta": {
+    "builder": "Robin"
+   }
+  },
+  {
+   "id": "(BLD)Silo",
+   "name": "Silo",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 3,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Silo.png",
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -80
+   },
+   "meta": {
+    "builder": "Robin"
+   }
+  },
+  {
+   "id": "(BLD)Mill",
+   "name": "Mill",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 4,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Mill.png",
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -96
+   },
+   "meta": {
+    "builder": "Robin"
+   }
+  },
+  {
+   "id": "(BLD)Shed",
+   "name": "Shed",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Shed.png",
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -80
+   },
+   "doors": {
+    "human": [
+     3,
+     2
+    ]
+   },
+   "meta": {
+    "builder": "Robin"
+   }
+  },
+  {
+   "id": "(BLD)Fish Pond",
+   "name": "Fish Pond",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 5,
+    "h": 5
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Fish Pond.png",
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 80,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "builder": "Robin",
+    "buildingType": "StardewValley.Buildings.FishPond"
+   }
+  },
+  {
+   "id": "(BLD)Cabin",
+   "name": "Cabin",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 5,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Stone Cabin.png",
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -64
+   },
+   "blocked": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "doors": {
+    "human": [
+     2,
+     1
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "buildCondition": "CAN_BUILD_CABIN"
+   }
+  },
+  {
+   "id": "(BLD)Pet Bowl",
+   "name": "Pet Bowl",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Pet Bowl.png",
+    "x": 32,
+    "y": 0,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "blocked": [
+    [
+     1,
+     0
+    ]
+   ],
+   "meta": {
+    "builder": "Robin",
+    "buildingType": "StardewValley.Buildings.PetBowl"
+   }
+  },
+  {
+   "id": "(BLD)Stable",
+   "name": "Stable",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 4,
+    "h": 2
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Stable.png",
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 96,
+    "offsetX": 0,
+    "offsetY": -64
+   },
+   "blocked": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "meta": {
+    "builder": "Robin",
+    "buildingType": "StardewValley.Buildings.Stable",
+    "buildCondition": "CAN_BUILD_FOR_CABINS Stable"
+   }
+  },
+  {
+   "id": "(BLD)Slime Hutch",
+   "name": "Slime Hutch",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Slime Hutch.png",
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -48
+   },
+   "doors": {
+    "human": [
+     3,
+     3
+    ]
+   },
+   "meta": {
+    "builder": "Robin"
+   }
+  },
+  {
+   "id": "(BLD)Big Coop",
+   "name": "Big Coop",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 6,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Big Coop.png",
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -64
+   },
+   "doors": {
+    "human": [
+     1,
+     2
+    ],
+    "animal": [
+     2,
+     2
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "upgradeFrom": "Coop",
+    "animalDoorW": 1,
+    "animalDoorH": 1
+   }
+  },
+  {
+   "id": "(BLD)Deluxe Coop",
+   "name": "Deluxe Coop",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 6,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Deluxe Coop.png",
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -64
+   },
+   "doors": {
+    "human": [
+     1,
+     2
+    ],
+    "animal": [
+     2,
+     2
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "upgradeFrom": "Big Coop",
+    "animalDoorW": 1,
+    "animalDoorH": 1
+   }
+  },
+  {
+   "id": "(BLD)Big Barn",
+   "name": "Big Barn",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Big Barn.png",
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -48
+   },
+   "doors": {
+    "human": [
+     1,
+     3
+    ],
+    "animal": [
+     4,
+     3
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "upgradeFrom": "Barn",
+    "animalDoorW": 2,
+    "animalDoorH": 1
+   }
+  },
+  {
+   "id": "(BLD)Deluxe Barn",
+   "name": "Deluxe Barn",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 4
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Deluxe Barn.png",
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 112,
+    "offsetX": 0,
+    "offsetY": -48
+   },
+   "doors": {
+    "human": [
+     1,
+     3
+    ],
+    "animal": [
+     4,
+     3
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "upgradeFrom": "Big Barn",
+    "animalDoorW": 2,
+    "animalDoorH": 1
+   }
+  },
+  {
+   "id": "(BLD)Big Shed",
+   "name": "Big Shed",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 3
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Big Shed.png",
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 128,
+    "offsetX": 0,
+    "offsetY": -80
+   },
+   "doors": {
+    "human": [
+     3,
+     2
+    ]
+   },
+   "meta": {
+    "builder": "Robin",
+    "upgradeFrom": "Shed"
+   }
+  },
+  {
+   "id": "(BLD)Shipping Bin",
+   "name": "Shipping Bin",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 2,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Shipping Bin.png",
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "builder": "Robin",
+    "buildingType": "StardewValley.Buildings.ShippingBin"
+   }
+  },
+  {
+   "id": "(BLD)Farmhouse",
+   "name": "Farmhouse",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 9,
+    "h": 5
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/houses.png",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 144,
+    "offsetX": -16,
+    "offsetY": -62
+   },
+   "blocked": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ]
+   ],
+   "doors": {
+    "human": [
+     5,
+     2
+    ]
+   },
+   "meta": {
+    "builder": "None",
+    "drawOffsetX": -16,
+    "drawOffsetY": 2,
+    "movableOnly": true
+   }
+  },
+  {
+   "id": "(BLD)Greenhouse",
+   "name": "Greenhouse",
+   "category": "Buildings",
+   "kind": "building",
+   "layer": "main",
+   "footprint": {
+    "w": 7,
+    "h": 6
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Buildings/Greenhouse.png",
+    "x": 0,
+    "y": 160,
+    "w": 112,
+    "h": 160,
+    "offsetX": 0,
+    "offsetY": -64
+   },
+   "doors": {
+    "human": [
+     3,
+     5
+    ]
+   },
+   "meta": {
+    "builder": "None",
+    "buildingType": "StardewValley.Buildings.GreenhouseBuilding",
+    "movableOnly": true
+   }
+  },
+  {
+   "id": "(BC)0",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)1",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)2",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)3",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)4",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)5",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)6",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)7",
+   "name": "House Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 0,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)8",
+   "name": "Scarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)9",
+   "name": "Lightning Rod",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)10",
+   "name": "Bee House",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 5,
+    "metric": "manhattan"
+   }
+  },
+  {
+   "id": "(BC)12",
+   "name": "Keg",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)13",
+   "name": "Furnace",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)15",
+   "name": "Preserves Jar",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 32,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)16",
+   "name": "Cheese Press",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)17",
+   "name": "Loom",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)19",
+   "name": "Oil Maker",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)20",
+   "name": "Recycling Machine",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)21",
+   "name": "Crystalarium",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)22",
+   "name": "Table Piece L",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)23",
+   "name": "Table Piece R",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 64,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)24",
+   "name": "Mayonnaise Machine",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)25",
+   "name": "Seed Maker",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)26",
+   "name": "Wood Chair",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)27",
+   "name": "Wood Chair",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)28",
+   "name": "Skeleton Model",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)29",
+   "name": "Obelisk",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "canBePlacedOutdoors": false,
+    "ambiguous": "CanBePlacedOutdoors=false, but player placement ignores it"
+   }
+  },
+  {
+   "id": "(BC)31",
+   "name": "Chicken Statue",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 96,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)32",
+   "name": "Stone Cairn",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)33",
+   "name": "Suit Of Armor",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)34",
+   "name": "Sign Of The Vessel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)35",
+   "name": "Basic Log",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)36",
+   "name": "Lawn Flamingo",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)37",
+   "name": "Wood Sign",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)38",
+   "name": "Stone Sign",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)39",
+   "name": "Dark Sign",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 128,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)40",
+   "name": "Big Green Cane",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)41",
+   "name": "Green Canes",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)42",
+   "name": "Mixed Cane",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)43",
+   "name": "Red Canes",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)44",
+   "name": "Big Red Cane",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)45",
+   "name": "Ornamental Hay Bale",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)46",
+   "name": "Log Section",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)47",
+   "name": "Grave Stone",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 160,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)48",
+   "name": "Seasonal Decor",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 192,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)52",
+   "name": "Stone Frog",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 192,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)53",
+   "name": "Stone Parrot",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 192,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)54",
+   "name": "Stone Owl",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 192,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)55",
+   "name": "Stone Junimo",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 192,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)56",
+   "name": "Slime Ball",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 224,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)62",
+   "name": "Garden Pot",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 224,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)64",
+   "name": "Bookcase",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)65",
+   "name": "Fancy Table",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)66",
+   "name": "Ancient Table",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)67",
+   "name": "Ancient Stool",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)68",
+   "name": "Grandfather Clock",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)69",
+   "name": "Teddy Timer",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)70",
+   "name": "Dead Tree",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 256,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)72",
+   "name": "Tall Torch",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)73",
+   "name": "Ritual Mask",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)74",
+   "name": "Bonfire",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)75",
+   "name": "Bongo",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)76",
+   "name": "Decorative Spears",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)78",
+   "name": "Boulder",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)79",
+   "name": "Door",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 288,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)80",
+   "name": "Door",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)81",
+   "name": "Locked Door",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)82",
+   "name": "Locked Door",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)83",
+   "name": "Wicked Statue",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)84",
+   "name": "Wicked Statue",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)85",
+   "name": "Sloth Skeleton L",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)86",
+   "name": "Sloth Skeleton M",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)87",
+   "name": "Sloth Skeleton R",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 320,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)88",
+   "name": "Standing Geode",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 352,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)89",
+   "name": "Obsidian Vase",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 352,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)90",
+   "name": "Bone Mill",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 352,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)94",
+   "name": "Singing Stone",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 352,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)95",
+   "name": "Stone Owl",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 352,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)96",
+   "name": "Strange Capsule",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 384,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)98",
+   "name": "Empty Capsule",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 384,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)99",
+   "name": "Feed Hopper",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 384,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)101",
+   "name": "Incubator",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 384,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)104",
+   "name": "Heater",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)105",
+   "name": "Tapper",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "requires": "tree"
+   }
+  },
+  {
+   "id": "(BC)106",
+   "name": "Camera",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)107",
+   "name": "Plush Bunny",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "canBePlacedOutdoors": false,
+    "ambiguous": "CanBePlacedOutdoors=false, but player placement ignores it"
+   }
+  },
+  {
+   "id": "(BC)108",
+   "name": "Tub o' Flowers",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)110",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)111",
+   "name": "Decorative Pitcher",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 416,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)112",
+   "name": "Dried Sunflowers",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)113",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)114",
+   "name": "Charcoal Kiln",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)116",
+   "name": "Stardew Hero Trophy",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)117",
+   "name": "Soda Machine",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)118",
+   "name": "Barrel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)119",
+   "name": "Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 448,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)120",
+   "name": "Barrel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)121",
+   "name": "Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)122",
+   "name": "Barrel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)123",
+   "name": "Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)124",
+   "name": "Barrel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)125",
+   "name": "Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)126",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)127",
+   "name": "Statue Of Endless Fortune",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 480,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)128",
+   "name": "Mushroom Box",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 512,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)130",
+   "name": "Chest",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 512,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)136",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)137",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)138",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)139",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)140",
+   "name": "Rarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 9,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)141",
+   "name": "Prairie King Arcade System",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)143",
+   "name": "Wooden Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 544,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)144",
+   "name": "Stone Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)145",
+   "name": "Gold Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)146",
+   "name": "Campfire",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)147",
+   "name": "Stump Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)148",
+   "name": "Carved Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)149",
+   "name": "Skull Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)150",
+   "name": "Barrel Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)151",
+   "name": "Marble Brazier",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 576,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)152",
+   "name": "Wood Lamp-post",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)153",
+   "name": "Iron Lamp-post",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)154",
+   "name": "Worm Bin",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)155",
+   "name": "??HMTGF??",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)156",
+   "name": "Slime Incubator",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)158",
+   "name": "Slime Egg-Press",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)159",
+   "name": "Junimo Kart Arcade System",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 608,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)160",
+   "name": "Statue Of Perfection",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)161",
+   "name": "??Pinky Lemon??",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)162",
+   "name": "??Foroguemon??",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)163",
+   "name": "Cask",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)164",
+   "name": "Solid Gold Lewis",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)165",
+   "name": "Auto-Grabber",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)167",
+   "name": "Deluxe Scarecrow",
+   "category": "Scarecrows",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 640,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "aoe": {
+    "kind": "radius",
+    "r": 17,
+    "metric": "euclid"
+   },
+   "meta": {
+    "aoeStrict": true
+   }
+  },
+  {
+   "id": "(BC)174",
+   "name": "Barrel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 672,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)175",
+   "name": "Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 672,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)182",
+   "name": "Geode Crusher",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 704,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)184",
+   "name": "Seasonal Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 736,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)188",
+   "name": "Seasonal Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 736,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)192",
+   "name": "Seasonal Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 768,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)196",
+   "name": "Seasonal Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 768,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)200",
+   "name": "Seasonal Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 800,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)204",
+   "name": "Seasonal Plant",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 800,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)208",
+   "name": "Workbench",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 832,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)209",
+   "name": "Mini-Jukebox",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 832,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)211",
+   "name": "Wood Chipper",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 832,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)214",
+   "name": "Telephone",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 832,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)219",
+   "name": "Cursed P.K. Arcade System",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 864,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)221",
+   "name": "Item Pedestal",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 864,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)231",
+   "name": "Solar Panel",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 896,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)232",
+   "name": "Stone Chest",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 928,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)238",
+   "name": "Mini-Obelisk",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 928,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "maxPerFarm": 2,
+    "farmOnly": true
+   }
+  },
+  {
+   "id": "(BC)239",
+   "name": "Farm Computer",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 928,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)246",
+   "name": "Coffee Maker",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 960,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)247",
+   "name": "Sewing Machine",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 960,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)248",
+   "name": "Mini-Shipping Bin",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 992,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)256",
+   "name": "Junimo Chest",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1024,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)262",
+   "name": "Barrel",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 1024,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)263",
+   "name": "Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 112,
+    "y": 1024,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)264",
+   "name": "Heavy Tapper",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1056,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   },
+   "meta": {
+    "requires": "tree"
+   }
+  },
+  {
+   "id": "(BC)265",
+   "name": "Deconstructor",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 1056,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)272",
+   "name": "Auto-Petter",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1088,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)275",
+   "name": "Hopper",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 1088,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)278",
+   "name": "Campfire",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 1088,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)280",
+   "name": "Statue Of True Perfection",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1120,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)TextSign",
+   "name": "Text Sign",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 16,
+    "y": 1120,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)MushroomLog",
+   "name": "Mushroom Log",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 48,
+    "y": 1120,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)BaitMaker",
+   "name": "Bait Maker",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 1120,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)Dehydrator",
+   "name": "Dehydrator",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 1120,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)HeavyFurnace",
+   "name": "Heavy Furnace",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1152,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)StatueOfBlessings",
+   "name": "Statue Of Blessings",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 1152,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)StatueOfTheDwarfKing",
+   "name": "Statue Of The Dwarf King",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 64,
+    "y": 1152,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)Anvil",
+   "name": "Anvil",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 80,
+    "y": 1152,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)MiniForge",
+   "name": "Mini-Forge",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 96,
+    "y": 1152,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)FishSmoker",
+   "name": "Fish Smoker",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1184,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)DeluxeWormBin",
+   "name": "Deluxe Worm Bin",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 32,
+    "y": 1184,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)BigChest",
+   "name": "Big Chest",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1216,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(BC)BigStoneChest",
+   "name": "Big Stone Chest",
+   "category": "Storage",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/TileSheets/Craftables.png",
+    "x": 0,
+    "y": 1312,
+    "w": 16,
+    "h": 32,
+    "offsetX": 0,
+    "offsetY": -16
+   }
+  },
+  {
+   "id": "(O)93",
+   "name": "Torch",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": true,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 336,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)94",
+   "name": "Spirit Torch",
+   "category": "Lighting",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": true,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 352,
+    "y": 48,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)326",
+   "name": "Dwarvish Translation Guide",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 224,
+    "y": 208,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "ambiguous": "placeable, but consumed when picked up (ItemGrabMenu)"
+   }
+  },
+  {
+   "id": "(O)461",
+   "name": "Decorative Pot",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 80,
+    "y": 304,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)463",
+   "name": "Drum Block",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 112,
+    "y": 304,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)464",
+   "name": "Flute Block",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 128,
+    "y": 304,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)599",
+   "name": "Sprinkler",
+   "category": "Sprinklers",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 368,
+    "y": 384,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "aoe": {
+    "kind": "tiles",
+    "tiles": [
+     [
+      -1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      -1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "(O)621",
+   "name": "Quality Sprinkler",
+   "category": "Sprinklers",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 336,
+    "y": 400,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "aoe": {
+    "kind": "tiles",
+    "tiles": [
+     [
+      -1,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      -1,
+      1
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "(O)645",
+   "name": "Iridium Sprinkler",
+   "category": "Sprinklers",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 336,
+    "y": 416,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "aoe": {
+    "kind": "tiles",
+    "tiles": [
+     [
+      -2,
+      -2
+     ],
+     [
+      -2,
+      -1
+     ],
+     [
+      -2,
+      0
+     ],
+     [
+      -2,
+      1
+     ],
+     [
+      -2,
+      2
+     ],
+     [
+      -1,
+      -2
+     ],
+     [
+      -1,
+      -1
+     ],
+     [
+      -1,
+      0
+     ],
+     [
+      -1,
+      1
+     ],
+     [
+      -1,
+      2
+     ],
+     [
+      0,
+      -2
+     ],
+     [
+      0,
+      -1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      -2
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      -2
+     ],
+     [
+      2,
+      -1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "(O)710",
+   "name": "Crab Pot",
+   "category": "Machines",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 224,
+    "y": 464,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "requires": "water"
+   }
+  },
+  {
+   "id": "(O)746",
+   "name": "Jack-O-Lantern",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 32,
+    "y": 496,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)922",
+   "name": "SupplyCrate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 160,
+    "y": 608,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "ambiguous": "breakable loot crate (Object.performToolAction), only spawned by the game"
+   }
+  },
+  {
+   "id": "(O)923",
+   "name": "SupplyCrate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 176,
+    "y": 608,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "ambiguous": "breakable loot crate (Object.performToolAction), only spawned by the game"
+   }
+  },
+  {
+   "id": "(O)924",
+   "name": "SupplyCrate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 192,
+    "y": 608,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   },
+   "meta": {
+    "ambiguous": "breakable loot crate (Object.performToolAction), only spawned by the game"
+   }
+  },
+  {
+   "id": "(O)925",
+   "name": "Slime Crate",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 208,
+    "y": 608,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)927",
+   "name": "Camping Stove",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 240,
+    "y": 608,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  },
+  {
+   "id": "(O)929",
+   "name": "Hedge",
+   "category": "Decor",
+   "kind": "object",
+   "layer": "main",
+   "footprint": {
+    "w": 1,
+    "h": 1
+   },
+   "passable": false,
+   "sprite": {
+    "texture": "game-data/stardew/textures/Maps/springobjects.png",
+    "x": 272,
+    "y": 608,
+    "w": 16,
+    "h": 16,
+    "offsetX": 0,
+    "offsetY": 0
+   }
+  }
+ ]
+}

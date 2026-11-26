@@ -35,3 +35,28 @@ export interface FarmMap {
   /** URLs (relative to the app base) of baked PNGs. */
   backgrounds: Record<Season, { below: string; above: string }>;
 }
+
+export type PlacementKind = 'building'|'object'|'flooring'|'fence'|'hoedirt'|'crop'|'fruitTree'|'wildTree'|'bush'|'furniture';
+export type Layer = 'ground'|'main';             // ground: flooring, hoedirt; main: everything else (crops sit on hoedirt)
+/** Texture URL relative to the app base; x,y,w,h = source rect in px; offsets (px) of the sprite's top-left from the footprint top-left. */
+export interface SpriteRef { texture: string; x: number; y: number; w: number; h: number; offsetX: number; offsetY: number }
+export type Aoe =
+  | { kind: 'tiles'; tiles: [number, number][] }  // relative to footprint top-left (sprinklers)
+  | { kind: 'radius'; r: number; metric: 'euclid' | 'manhattan' }  // as the game measures it
+  | { kind: 'square'; minX: number; minY: number; maxX: number; maxY: number }; // relative (Junimo hut)
+export interface CatalogItem {
+  id: string;                    // qualified: "(BLD)Barn", "(BC)10", "(O)645", "(FL)...", "(F)...", "crop:<seedId>", "tree:<id>"
+  name: string;                  // English display name from game strings
+  category: string;              // palette group, e.g. "Buildings", "Sprinklers", "Machines", "Decor", "Crops"
+  kind: PlacementKind;
+  layer: Layer;
+  footprint: { w: number; h: number };
+  blocked?: [number, number][];  // building collision tiles relative to top-left, when not full footprint
+  doors?: { human?: [number, number]; animal?: [number, number] };
+  passable: boolean;
+  sprite: SpriteRef;
+  aoe?: Aoe;
+  onePerFarm?: boolean;
+  meta?: Record<string, string | number | boolean>; // kind-specific fields needed by rules
+}
+export interface Catalog { items: CatalogItem[] }
