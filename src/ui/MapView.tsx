@@ -8,6 +8,7 @@
  *   gesture as a paint stroke (for touch deferral, palm rejection and edge scroll); the target follows the pointer
  *   with a live canPlace(ignoreUid) ghost, and the drop commits it or snaps back.
  */
+import { installGestureGuards } from '../pwa/hardening';
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { clampCamera, fitCamera, screenToTile, TILE, zoomAt, type Camera } from '../core/grid/camera';
 import { InputController, type InputAction, type PointerLike, type ToolMode } from '../core/input/controller';
@@ -243,6 +244,7 @@ export function MapView({ store, catalog, apiRef }: { store: PlannerStore; catal
     canvas.addEventListener('pointerleave', onLeave, o);
     canvas.addEventListener('wheel', onWheel, { signal: ac.signal, passive: false });
     canvas.addEventListener('contextmenu', noMenu, o);
+    installGestureGuards(host, ac.signal);
     window.addEventListener('keydown', onKey, o);
     window.addEventListener('keyup', onKey, o);
     window.addEventListener('blur', resetAll, o);
