@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { describe, it, expect } from 'vitest';
 import type { FarmMap } from '../../src/stardew/data/types';
 import { CONTENT_DIR, FARMS } from '../../tools/extract/config';
-import { buildableRect, defaultBuildings, isBushDestroyable, seasonalSheet, FARMS_OUT_DIR, SEASONS } from '../../tools/extract/maps';
+import { buildableRect, defaultBuildings, isBushDestroyable, seasonalSheet, warps, FARMS_OUT_DIR, SEASONS } from '../../tools/extract/maps';
 import { parseTmx } from '../../tools/extract/tmx';
 
 const contentPresent = existsSync(CONTENT_DIR);
@@ -21,6 +21,25 @@ describe('farm maps (generated output)', () => {
     expect(farm.defaultBuildings.map((b) => b.typeId)).toEqual(['Farmhouse', 'Greenhouse', 'Shipping Bin', 'Pet Bowl']);
     expect(farm.hasBack).toHaveLength(80 * 65);
     expect(farm.hasBuildingsTile).toHaveLength(80 * 65);
+  });
+
+  it.each(FARMS.map((f) => f.id))('%s warps: BusStop, Forest and Backwoods exits plus the FarmCave entrance', (id) => {
+    const farm = load(id);
+    const targets = new Set(farm.warps.map((w) => w.target));
+    expect([...targets].sort()).toEqual(['Backwoods', 'BusStop', 'FarmCave', 'Forest']);
+    if (contentPresent) {
+      const tmx = parseTmx(readFileSync(join(CONTENT_DIR, 'Maps', `${FARMS.find((f) => f.id === id)!.mapFile}.tmx`), 'utf8'));
+      expect(farm.warps).toEqual(warps(tmx.properties));
+    }
+  });
+
+  it('standard farm warps match Farm.tmx', () => {
+    expect(load('standard').warps).toEqual([
+      { x: 80, y: 15, target: 'BusStop' }, { x: 80, y: 18, target: 'BusStop' }, { x: 80, y: 16, target: 'BusStop' },
+      { x: 80, y: 17, target: 'BusStop' }, { x: 40, y: 65, target: 'Forest' }, { x: 41, y: 65, target: 'Forest' },
+      { x: 42, y: 65, target: 'Forest' }, { x: 40, y: -1, target: 'Backwoods' }, { x: 41, y: -1, target: 'Backwoods' },
+      { x: 34, y: 5, target: 'FarmCave' },
+    ]);
   });
 
   it('beach farm has water tiles', () => {
@@ -62,6 +81,14 @@ describe('ported game rules', () => {
       { typeId: 'Coop', x: 54, y: 9 },
     ]);
     expect(load('beach').defaultBuildings[3]).toEqual({ typeId: 'Pet Bowl', x: 78, y: 21 });
+  });
+
+  it('warps (GameLocation.updateWarps): NPCWarp then Warp, 5-field groups, bad groups skipped', () => {
+    expect(warps({})).toEqual([]);
+    expect(warps({ Warp: '1 2 A 3 4  5 6 B 7 8', NPCWarp: '9 9 N 0 0' })).toEqual([
+      { x: 9, y: 9, target: 'N' }, { x: 1, y: 2, target: 'A' }, { x: 5, y: 6, target: 'B' },
+    ]);
+    expect(warps({ Warp: '1 x A 3 4 5 6 B 7 8 9 9 C' })).toEqual([{ x: 5, y: 6, target: 'B' }]);
   });
 
   it('buildable rect from ValidBuildRect, Empty = whole map', () => {

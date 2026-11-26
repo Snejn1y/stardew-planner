@@ -105,15 +105,102 @@ describe('tile predicates (synthetic map)', () => {
     expect(isTilePlaceable(nf, 1, 0, true)).toBe(false);
     expect(isTilePlaceable(map, 3, 0, false)).toBe(true);
   });
-  it('isDiggable: any Diggable value on Back', () => {
+  it('isDiggable: any Diggable value on Back, on a passable tile with no bush (makeHoeDirt)', () => {
     expect(isDiggable(map, 2, 0)).toBe(true);
     expect(isDiggable(map, 1, 0)).toBe(true);
     expect(isDiggable(map, 0, 0)).toBe(false);
+    const dig = (extra: Partial<FarmMap>) => ({ ...map, ...extra }) as FarmMap;
+    expect(isDiggable(dig({ hasBuildingsTile: [0, 0, 1, 0, 0, 0, 0, 0, 0] }), 2, 0)).toBe(false);
+    expect(isDiggable(dig({ permanentBushes: [{ x: 1, y: 0, size: 1 }] }), 2, 0)).toBe(false);
+    const back = dig({ props: { ...props, Back: { ...props.Back, 2: { index: { Diggable: 'T', Passable: 'T' } } } } });
+    expect(isDiggable(back, 2, 0)).toBe(false);
+  });
+  it('isDiggable on real data: standard (39,1..3) are Diggable but under Buildings-layer tiles', () => {
+    const std = loadFarm('standard');
+    for (const y of [1, 2, 3]) {
+      expect(std.props.Back[y * std.width + 39]?.index?.Diggable).toBe('T');
+      expect(isDiggable(std, 39, y)).toBe(false);
+    }
   });
   it('buildableRect limits isBuildableTile', () => {
     const r = { ...map, buildableRect: { x: 1, y: 0, w: 2, h: 1 } } as FarmMap;
     expect(isBuildableTile(r, 0, 0)).toBe(false);
     expect(isBuildableTile(r, 2, 0)).toBe(true);
+  });
+});
+
+describe('permanent bushes (real data)', () => {
+  it('a Barn over a permanent bush on otherwise buildable tiles → mapObstacle with exactly the bush tiles', () => {
+    const sizes: number[] = [];
+    for (const farm of FARMS) {
+      const map = loadFarm(farm);
+      const noBush: FarmMap = { ...map, permanentBushes: [] };
+      const taken = defaultTaken(map);
+      const base = defaults(map);
+      for (const b of map.permanentBushes) {
+        const bw = b.size === 2 ? 3 : b.size === 1 || b.size === 4 ? 2 : 1;
+        const bushTiles = rectTiles(b.x, b.y, bw, 1);
+        const others = map.permanentBushes.filter((o) => o !== b);
+        let done = false;
+        for (let y = b.y - 3; y <= b.y && !done; y++) {
+          for (let x = b.x + bw - 7; x <= b.x && !done; x++) {
+            const tiles = [...rectTiles(x, y, 7, 4), [x + 1, y + 4] as [number, number]];
+            const clear = tiles.every((t) => isBuildableTile(noBush, t[0], t[1]) && !taken.has(key(t))
+              && !others.some((o) => t[1] === o.y && t[0] >= o.x && t[0] < o.x + 3));
+            if (!clear) continue;
+            done = true;
+            sizes.push(b.size);
+            expect([farm, b, canPlace(ctxOf(map, base), BARN, x, y)])
+              .toEqual([farm, b, { ok: false, reason: 'mapObstacle', badTiles: bushTiles }]);
+            expect(canPlace(ctxOf(noBush, base), BARN, x, y)).toEqual({ ok: true, badTiles: [] });
+          }
+        }
+      }
+    }
+    expect(sizes.some((sz) => sz === 1 || sz === 2)).toBe(true);
+  });
+});
+
+describe('Farmhouse move: path from the door to a warp (CarpenterMenu.ConfirmBuildingAccessibility)', () => {
+  const map = loadFarm('standard');
+  const base = defaults(map);
+  const fh = base.find((p) => p.itemId === '(BLD)Farmhouse')!;
+  const FH = '(BLD)Farmhouse';
+
+  it('warps are exported from the map (FarmCave excluded by the rule, not the data)', () => {
+    expect(map.warps).toContainEqual({ x: 80, y: 15, target: 'BusStop' });
+    expect(map.warps).toContainEqual({ x: 34, y: 5, target: 'FarmCave' });
+  });
+
+  it('the default Farmhouse can be moved one tile left (path exists)', () => {
+    expect(canPlace(ctxOf(map, base), FH, fh.x - 1, fh.y, { ignoreUid: fh.uid })).toEqual({ ok: true, badTiles: [] });
+  });
+
+  // The path starts below the door at (fh.x+5, fh.y+3), in the porch pocket; it only opens down through (fh.x+4..6, fh.y+5).
+  const walls = () => [pl('(BLD)Shipping Bin', fh.x + 3, fh.y + 5), pl('(BLD)Shipping Bin', fh.x + 6, fh.y + 5), pl('(BLD)Shipping Bin', fh.x + 5, fh.y + 6)];
+
+  it('walling the door off with buildings → noPathToExit at the door tile', () => {
+    const ctx = ctxOf(map, [...base, ...walls()]);
+    expect(canPlace(ctx, FH, fh.x, fh.y, { ignoreUid: fh.uid })).toEqual({ ok: false, reason: 'noPathToExit', badTiles: [[fh.x + 5, fh.y + 3]] });
+    // New construction never runs the check.
+    expect(canPlace(ctxOf(map, [...base.filter((p) => p !== fh), ...walls()]), FH, fh.x, fh.y)).toEqual({ ok: true, badTiles: [] });
+  });
+
+  it('fences and objects do not count (VerifyTileAccessibility ignores them)', () => {
+    const fences = [pl('fence:298', fh.x + 4, fh.y + 5), pl('fence:298', fh.x + 6, fh.y + 5), pl('(BC)130', fh.x + 5, fh.y + 6)];
+    expect(canPlace(ctxOf(map, [...base, ...fences]), FH, fh.x, fh.y, { ignoreUid: fh.uid })).toEqual({ ok: true, badTiles: [] });
+  });
+
+  it('map walls count: Buildings-layer tiles around the door → noPathToExit', () => {
+    const ring = [[fh.x + 4, fh.y + 5], [fh.x + 6, fh.y + 5], [fh.x + 5, fh.y + 6]].map(([x, y]) => y * map.width + x);
+    const walled: FarmMap = { ...map, hasBuildingsTile: Array.from(map.hasBuildingsTile, (v, i) => (ring.includes(i) ? 1 : v)) };
+    expect(canPlace(ctxOf(walled, base), FH, fh.x, fh.y, { ignoreUid: fh.uid }))
+      .toEqual({ ok: false, reason: 'noPathToExit', badTiles: [[fh.x + 5, fh.y + 3]] });
+  });
+
+  it('only FarmCave as an exit → noPathToExit', () => {
+    const caveOnly: FarmMap = { ...map, warps: map.warps.filter((w) => w.target === 'FarmCave') };
+    expect(canPlace(ctxOf(caveOnly, base), FH, fh.x, fh.y, { ignoreUid: fh.uid }).reason).toBe('noPathToExit');
   });
 });
 
@@ -242,14 +329,6 @@ describe.each(FARMS)('building placement on %s', (farm) => {
     expect(canPlace(ctx, BARN, spot.x + 1, spot.y, { ignoreUid: barn.uid })).toEqual({ ok: true, badTiles: [] });
     expect(canPlace(ctxOf(wet, base), BARN, spot.x + 1, spot.y))
       .toEqual({ ok: false, reason: 'water', badTiles: [[spot.x + 3, spot.y + 1]] });
-  });
-
-  it('permanent bushes are map obstacles', () => {
-    const b = map.permanentBushes[0];
-    const r = canPlace(ctxOf(map, []), BARN, b.x - 3, b.y - 1);
-    expect(r.ok).toBe(false);
-    expect(new Set(r.badTiles.map(key)).has(key([b.x, b.y]))).toBe(true);
-    if (r.reason !== 'mapObstacle') expect(['outOfBounds', 'water']).toContain(r.reason);
   });
 
   it('a tile with no Buildable/Diggable property → notBuildable', () => {

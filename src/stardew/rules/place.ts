@@ -7,16 +7,24 @@ import type { CatalogItem } from '../data/types';
 import {
   buildablePropsAllow, inBuildableRect, isPermanentBushAt, isTileOnMap, isTilePassable, tilePlaceableFailure,
 } from './tiles';
+import { confirmBuildingAccessibility } from './access';
 import {
   buildingBlocksTile, catalogItem, getBuildingAt, makeWorld, occupantsAt, occupiesTile, type RuleContext, type World,
 } from './world';
 
 export type { RuleContext } from './world';
-export type RejectReason = 'outOfBounds'|'notBuildable'|'water'|'mapObstacle'|'occupied'|'notDiggable'|'needsHoeDirt'|'tooCloseToTree'|'noFurnitureHere';
+export type RejectReason = 'outOfBounds'|'notBuildable'|'water'|'mapObstacle'|'occupied'|'notDiggable'|'needsHoeDirt'|'tooCloseToTree'|'noFurnitureHere'|'noPathToExit';
 export interface PlacementCheck { ok: boolean; reason?: RejectReason; badTiles: [number, number][] }
 
-/** When tiles fail for different reasons, the reported reason is the first of these present. */
-const PRIORITY: RejectReason[] = ['outOfBounds', 'water', 'mapObstacle', 'noFurnitureHere', 'notBuildable', 'occupied'];
+/** When tiles fail for different reasons, the reported reason is the first of these present (every reason is listed). */
+const PRIORITY = [
+  'outOfBounds', 'water', 'mapObstacle', 'noFurnitureHere', 'notBuildable', 'notDiggable', 'needsHoeDirt',
+  'tooCloseToTree', 'occupied', 'noPathToExit',
+] as const satisfies readonly RejectReason[];
+// Compile-time check that PRIORITY covers the whole union.
+type Missing = Exclude<RejectReason, (typeof PRIORITY)[number]>;
+const _covered: Missing extends never ? true : never = true;
+void _covered;
 
 /**
  * GameLocation.isBuildable(tile, onlyNeedsToBePassable: false) ~L17123. Returns why it fails, or null.
@@ -74,8 +82,8 @@ function isPath(w: World, x: number, y: number): boolean {
  * passable, and buildStructure then removes terrain features under the footprint (flooring stays when
  * AllowsFlooringUnderneath).
  *
- * Not ported: CarpenterMenu.ConfirmBuildingAccessibility (moving the Farmhouse needs a walkable path from its
- * door to a map warp) — FarmMap carries no warps.
+ * Moving the Farmhouse also runs CarpenterMenu.ConfirmBuildingAccessibility first (see access.ts); when it
+ * fails the reason is noPathToExit and the tile below the door is reported.
  */
 function canPlaceBuilding(ctx: RuleContext, item: CatalogItem, x: number, y: number, ignoreUid?: string): PlacementCheck {
   const w = makeWorld(ctx, ignoreUid);
@@ -107,9 +115,14 @@ function canPlaceBuilding(ctx: RuleContext, item: CatalogItem, x: number, y: num
     if (!self(tx, ty) && !isPath(w, tx, ty)) fail(tx, ty, isMove ? buildableFailure(w, tx, ty) : passableFailure(w, tx, ty));
   }
 
+  if (isMove && item.id === '(BLD)Farmhouse' && !confirmBuildingAccessibility(w, item, x, y)) {
+    const [dx, dy] = item.doors?.human ?? [-1, -1];
+    fail(x + dx, y + dy + 1, 'noPathToExit');
+  }
+
   if (bad.size === 0) return { ok: true, badTiles: [] };
   const entries = [...bad.values()];
-  const reason = PRIORITY.find((r) => entries.some((e) => e.reason === r))!;
+  const reason = PRIORITY.find((r) => entries.some((e) => e.reason === r)) ?? entries[0].reason;
   return { ok: false, reason, badTiles: entries.map((e) => e.t) };
 }
 

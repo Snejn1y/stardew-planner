@@ -58,6 +58,27 @@ export function buildableRect(mapProps: TileProps): Rect | null {
   return { x: r[0], y: r[1], w: r[2], h: r[3] };
 }
 
+/**
+ * GameLocation.updateWarps: "NPCWarp" then "Warp" map properties, split by spaces into
+ * "fromX fromY toLocation toX toY" groups; groups that are short or have a non-integer X/Y are skipped.
+ */
+export function warps(mapProps: TileProps): FarmMap['warps'] {
+  const out: FarmMap['warps'] = [];
+  const int = (s: string) => (/^[+-]?\d+$/.test(s.trim()) ? Number(s) : NaN);
+  for (const key of ['NPCWarp', 'Warp']) {
+    const raw = mapProps[key];
+    if (raw == null) continue;
+    const f = raw.split(' ').filter((t) => t.length > 0); // ArgUtility.SplitBySpace (RemoveEmptyEntries)
+    for (let j = 0; j < f.length; j += 5) {
+      if (f.length < j + 5) continue;
+      const [x, y, tx, ty] = [int(f[j]), int(f[j + 1]), int(f[j + 3]), int(f[j + 4])];
+      if ([x, y, tx, ty].some(Number.isNaN)) continue;
+      out.push({ x, y, target: f[j + 2] });
+    }
+  }
+  return out;
+}
+
 /** Paths-layer tile index → Bush size (GameLocation.loadPathsLayerObjectsInArea). */
 const BUSH_PATH_INDEX: Record<number, number> = { 24: 2, 25: 1, 26: 0, 33: 4 };
 
@@ -204,6 +225,7 @@ export async function buildFarmMap(id: FarmTypeId): Promise<FarmMap> {
     buildableRect: buildableRect(map.properties),
     defaultBuildings: defaultBuildings(id, map.properties),
     permanentBushes: permanentBushes(id, map),
+    warps: warps(map.properties),
     backgrounds,
   };
   mkdirSync(FARMS_OUT_DIR, { recursive: true });

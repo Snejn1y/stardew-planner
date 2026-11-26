@@ -115,11 +115,15 @@ export function isBuildableTile(map: FarmMap, x: number, y: number): boolean {
   return buildablePropsAllow(prop, x, y);
 }
 
-/** Hoe.DoFunction / GameLocation.makeHoeDirt property test: Back "Diggable" present. */
-export function isDiggableWith(prop: PropLookup, x: number, y: number): boolean {
-  return prop('Back', x, y, 'Diggable') !== undefined;
+/**
+ * Map part of GameLocation.makeHoeDirt ~L13562: Back "Diggable" present and
+ * !IsTileBlockedBy(tile, ~(Characters | Farmers)) — the map tile is passable (isTilePassable) and no permanent
+ * bush covers it. What the plan puts on the tile (objects, terrain features, buildings) is checked by the rules.
+ */
+export function isDiggableWith(map: FarmMap, prop: PropLookup, x: number, y: number): boolean {
+  return prop('Back', x, y, 'Diggable') !== undefined && isTilePassable(map, x, y) && !isPermanentBushAt(map, x, y);
 }
 
 export function isDiggable(map: FarmMap, x: number, y: number): boolean {
-  return isDiggableWith(mapProps(map), x, y);
+  return isDiggableWith(map, mapProps(map), x, y);
 }

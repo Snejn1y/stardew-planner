@@ -32,6 +32,8 @@ export interface FarmMap {
    * x,y = the bush's tile; size = Bush.size (0 small, 1 medium, 2 large, 4 walnut). Not drawn in backgrounds.
    */
   permanentBushes: { x: number; y: number; size: number }[];
+  /** GameLocation.warps from the NPCWarp/Warp map properties (from tile; may lie just off the map). */
+  warps: { x: number; y: number; target: string }[];
   /** URLs (relative to the app base) of baked PNGs. */
   backgrounds: Record<Season, { below: string; above: string }>;
 }
